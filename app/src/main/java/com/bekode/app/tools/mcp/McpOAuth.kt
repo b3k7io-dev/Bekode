@@ -76,7 +76,7 @@ object McpOAuth {
      * a native Android app and is accepted because we register it ourselves
      * during Dynamic Client Registration.
      */
-    const val REDIRECT_URI = "androidharness://mcp/oauth"
+    const val REDIRECT_URI = "bekode://mcp/oauth"
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -138,7 +138,7 @@ object McpOAuth {
             val endpoint = ctx.registrationEndpoint ?: return@withContext ctx
             val body = buildString {
                 append('{')
-                append("\"client_name\":\"AndroidHarness\",")
+                append("\"client_name\":\"Bekode\",")
                 append("\"redirect_uris\":[\"$REDIRECT_URI\"],")
                 append("\"grant_types\":[\"authorization_code\",\"refresh_token\"],")
                 append("\"response_types\":[\"code\"],")

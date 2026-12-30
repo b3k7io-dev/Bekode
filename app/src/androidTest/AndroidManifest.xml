@@ -8,12 +8,5 @@
             android:readPermission="com.bekode.fixture.READ_PLUGIN_DOCUMENTS"
             android:exported="true"
             android:grantUriPermissions="true" />
-        <!-- Read-only deterministic test data, present only in the instrumentation APK. -->
-        <provider
-            android:name="com.bekode.app.local.LocalImportFixtureProvider"
-            android:enabled="${localImportFixtureEnabled}"
-            android:authorities="com.bekode.localimport.fixture"
-            android:exported="true"
-            android:grantUriPermissions="true" />
     </application>
 </manifest>

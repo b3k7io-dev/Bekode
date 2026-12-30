@@ -56,12 +56,12 @@ data class PrivilegedResult(
 )
 
 /**
- * Bridges AndroidHarness to Shizuku. Once Shizuku is running AND the user has
+ * Bridges Bekode to Shizuku. Once Shizuku is running AND the user has
  * granted access, we bind an in-server "user service" ([HarnessUserService])
  * that executes shell commands as the shell (or root) uid, the only reliable
  * way to reach system paths, pm/am, and any folder on the device on modern
  * Android. Also deploys a copy of the app's Linux toolchain to
- * /data/local/tmp/androidharness (a location that uid can exec from).
+ * /data/local/tmp/bekode (a location that uid can exec from).
  */
 class ShizukuManager(
     private val context: Context,
@@ -107,7 +107,7 @@ class ShizukuManager(
 
     /**
      * True while the deploy script is gutting and re-extracting
-     * /data/local/tmp/androidharness: during that window the deployed prefix
+     * /data/local/tmp/bekode: during that window the deployed prefix
      * is partially absent even though [isTmpPrefixDeployed] stays true (the
      * hash matched at the last deploy), so status tools must not trust it.
      */
@@ -312,7 +312,7 @@ class ShizukuManager(
 
     /** Explicitly copied connection report, separate from the general report that excludes raw errors. */
     fun connectionReport(): String = buildString {
-        appendLine("AndroidHarness privileged connection")
+        appendLine("Bekode privileged connection")
         appendLine("Manager detected: $providerLabel")
         appendLine("Transport: $transportLabel")
         appendLine("App: ${com.bekode.app.BuildConfig.VERSION_NAME} (${com.bekode.app.BuildConfig.VERSION_CODE})")
@@ -598,7 +598,7 @@ class ShizukuManager(
 
     /**
      * Deploys (or refreshes) the shell-user toolchain at
-     * this build's own directory under /data/local/tmp/androidharness by
+     * this build's own directory under /data/local/tmp/bekode by
      * untarring the staging tarball
      * (shared storage, shell-readable) there. No-op when the deployed copy
      * already matches [tag], which is the package set plus the content hash of

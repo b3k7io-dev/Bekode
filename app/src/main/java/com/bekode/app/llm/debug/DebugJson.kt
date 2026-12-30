@@ -86,7 +86,7 @@ object DebugJson {
     fun export(traces: List<DebugTrace>): String = pretty.encodeToString(
         JsonElement.serializer(),
         buildJsonObject {
-            put("format", "androidharness-provider-log")
+            put("format", "bekode-provider-log")
             put("version", 1)
             put("entries", buildJsonArray { traces.forEach { add(entry(it)) } })
         },

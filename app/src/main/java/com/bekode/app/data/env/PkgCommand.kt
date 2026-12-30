@@ -7,12 +7,12 @@ import java.io.File
  * packages this app unpacks itself, so it can only fail here (#199). The replacement says what to use instead.
  */
 internal object PkgCommand {
-    private const val MARKER = "# AndroidHarness pkg notice v1"
+    private const val MARKER = "# Bekode pkg notice v1"
 
     val script = """
         #!/system/bin/sh
         $MARKER
-        printf '%s\n' 'pkg and apt do not manage packages in AndroidHarness.' \
+        printf '%s\n' 'pkg and apt do not manage packages in Bekode.' \
           'Ask the agent to install or remove a package (tools: pkg_search, pkg_install, pkg_remove, pkg_list).' \
           'You can also remove packages in Settings > Storage.' >&2
         exit 1
@@ -23,7 +23,7 @@ internal object PkgCommand {
         val command = File(prefix, "bin/pkg")
         if (!command.isFile || command.length() > 256 * 1024) return false
         val text = command.readText()
-        if (text == script || ("/data/data/com.termux/" !in text && "# AndroidHarness pkg notice" !in text)) return false
+        if (text == script || ("/data/data/com.termux/" !in text && "# Bekode pkg notice" !in text)) return false
         command.writeText(script)
         command.setExecutable(true, false)
         return true

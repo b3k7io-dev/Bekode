@@ -37,7 +37,7 @@ class PluginDownloads(
     }
     private suspend fun <T> request(url: String, headers: Map<String, String> = emptyMap(), read: (Response) -> T): T =
         suspendCancellableCoroutine { continuation ->
-            val request = Request.Builder().url(checked(url)).header("User-Agent", "AndroidHarness-Plugins")
+            val request = Request.Builder().url(checked(url)).header("User-Agent", "Bekode-Plugins")
             headers.forEach { (key, value) -> request.header(key, value) }
             val call = client.newCall(request.build())
             continuation.invokeOnCancellation { call.cancel() }
@@ -237,7 +237,7 @@ class PluginDownloads(
             .addQueryParameter("text", text).addQueryParameter("size", "40").addQueryParameter("from", (page * 40).toString()).build()
         val data = metadata(url.toString())
         val relevant = setOf("mcp", "mcp-server", "modelcontextprotocol", "claude", "claude-code", "claude-skill", "claude-plugin", "skill", "skills",
-            "agent-skills", "androidharness-plugin", "cursor", "ai-agent")
+            "agent-skills", "bekode-plugin", "cursor", "ai-agent")
         return data["objects"]?.jsonArray.orEmpty().mapNotNull { item ->
             val pkg = item.jsonObject["package"]?.jsonObject ?: return@mapNotNull null
             val name = pkg["name"]?.jsonPrimitive?.content ?: return@mapNotNull null

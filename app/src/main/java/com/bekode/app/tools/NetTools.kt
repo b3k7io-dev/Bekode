@@ -402,7 +402,7 @@ class WebSearchTool(
  * NEVER attached for any other host, whatever the arguments say.
  */
 internal val HTTP_TOOL_USER_AGENT: String =
-    "AndroidHarness/${com.bekode.app.BuildConfig.VERSION_NAME} (+https://github.com/Sanuu7/AndroidHarness)"
+    "Bekode/${com.bekode.app.BuildConfig.VERSION_NAME} (+https://github.com/b3k7io-dev/Bekode)"
 
 internal fun httpReason(code: Int): String? = when (code) {
     200 -> "OK"; 201 -> "Created"; 202 -> "Accepted"; 204 -> "No Content"

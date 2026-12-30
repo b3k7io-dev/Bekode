@@ -313,7 +313,7 @@ class BrowserController(
 
     /**
      * Captures the device's original mobile UA once so toggling desktop/mobile
-     * never duplicates the AndroidHarnessAgent/1.0 suffix.
+     * never duplicates the BekodeAgent/1.0 suffix.
      */
     private fun captureMobileUserAgent(currentUa: String?): String {
         defaultMobileUserAgent?.let { return it }
@@ -1640,7 +1640,7 @@ class BrowserController(
         /** Redirect-bounce retries in back()/forward() before giving up. */
         private const val MAX_HISTORY_STEPS = 5
 
-        const val AGENT_UA_SUFFIX = "AndroidHarnessAgent/1.0"
+        const val AGENT_UA_SUFFIX = "BekodeAgent/1.0"
         const val FALLBACK_MOBILE_UA =
             "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 

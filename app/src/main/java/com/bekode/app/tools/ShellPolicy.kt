@@ -450,8 +450,8 @@ object ShellPolicy {
             "/proc",
             "/sys",
             "/tmp",
-            "/data/local/tmp/androidharness",
-            "/data/local/tmp/androidharness-scratch",
+            "/data/local/tmp/bekode",
+            "/data/local/tmp/bekode-scratch",
             "/data/data/com.bekode/files/.harness-scratch",
             "/data/user/0/com.bekode/files/.harness-scratch",
             "/data/data/com.bekode.debug/files/.harness-scratch",
@@ -683,7 +683,7 @@ object ShellPolicy {
      * a deliberate carve-out for exactly this directory (and its app-private
      * mirror below); everything else outside the workspace stays blocked.
      */
-    const val SCRATCH_TMP = "/data/local/tmp/androidharness-scratch"
+    const val SCRATCH_TMP = "/data/local/tmp/bekode-scratch"
 
     /** Commands that only read their arguments, or run a script they are given. cp is handled separately. */
     private val SKILL_READERS = setOf(

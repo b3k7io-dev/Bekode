@@ -167,7 +167,7 @@ private fun ExportFlow(container: AppContainer, onWorking: (Boolean) -> Unit, on
     }
 
     val suggestedName = remember {
-        "androidharness-backup-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) +
+        "bekode-backup-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date()) +
             "." + ChatBackupArchive.EXTENSION
     }
     val createFile = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->

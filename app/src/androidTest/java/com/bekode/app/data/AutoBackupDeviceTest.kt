@@ -75,7 +75,7 @@ class AutoBackupDeviceTest {
     }
 
     @Test fun prunesOnlyItsOwnOldFiles(): Unit = runBlocking {
-        val mine = File(folder, "androidharness-auto-2020-01-01-0200.harnessbackup").apply { writeText("not made by this feature") }
+        val mine = File(folder, "bekode-auto-2020-01-01-0200.harnessbackup").apply { writeText("not made by this feature") }
         val first = backUp().files.single()
         repeat(3) { delay(1100); backUp() }
         val state = c.autoBackup.state.value

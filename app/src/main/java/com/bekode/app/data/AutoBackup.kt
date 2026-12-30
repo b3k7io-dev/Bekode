@@ -262,7 +262,7 @@ class AutoBackup(private val c: AppContainer) {
         internal const val NOTIFICATION_ID = 0x4155_5442
         const val EXTRA_OPEN = "open_auto_backup"
 
-        internal fun fileName(now: LocalDateTime): String = "androidharness-auto-" +
+        internal fun fileName(now: LocalDateTime): String = "bekode-auto-" +
             now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm", Locale.US)) + "." + ChatBackupArchive.EXTENSION
 
         /** Removing a workspace must not take away access to the same folder when backups go there. */

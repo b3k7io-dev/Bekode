@@ -45,7 +45,7 @@ object HookEvents {
 
 /** What a hook run knows about the run that fired it. */
 data class HookContext(
-    val sessionId: String = "androidharness",
+    val sessionId: String = "bekode",
     /** The open project folder, which is the working folder of command hooks; null when the workspace has no real folder. */
     val projectDir: String? = null,
     val transcriptPath: String? = null,

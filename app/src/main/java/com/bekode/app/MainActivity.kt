@@ -299,10 +299,10 @@ class MainActivity : AppCompatActivity() {
         container.pendingSessionId.tryEmit(sessionId)
     }
 
-    /** Completes the MCP OAuth browser round-trip (androidharness://mcp/oauth?code=…). */
+    /** Completes the MCP OAuth browser round-trip (bekode://mcp/oauth?code=…). */
     private fun handleMcpOAuth(intent: Intent?) {
         val data = intent?.data ?: return
-        if (data.scheme != "androidharness" || data.host != "mcp") return
+        if (data.scheme != "bekode" || data.host != "mcp") return
         kotlinx.coroutines.MainScope().launch {
             container.mcp.completeAuthentication(
                 stateParam = data.getQueryParameter("state"),

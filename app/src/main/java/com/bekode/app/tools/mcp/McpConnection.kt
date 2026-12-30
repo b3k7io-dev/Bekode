@@ -115,7 +115,7 @@ class McpConnection(
                     )
                     putJsonObject("capabilities") {}
                     putJsonObject("clientInfo") {
-                        put("name", "AndroidHarness")
+                        put("name", "Bekode")
                         put("version", "0.4-alpha")
                     }
                 },

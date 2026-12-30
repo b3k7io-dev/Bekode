@@ -78,8 +78,8 @@ class HarnessEnvironmentDeviceTest {
             assertTrue(requests[0].prompt.contains("Access mode: Auto"))
             assertTrue(requests[1].prompt.contains("Access mode: Normal"))
             for (request in requests) {
-                assertTrue(request.prompt.contains("## Live AndroidHarness environment"))
-                assertTrue(request.prompt.contains("## AndroidHarness operating guide"))
+                assertTrue(request.prompt.contains("## Live Bekode environment"))
+                assertTrue(request.prompt.contains("## Bekode operating guide"))
                 assertTrue(request.prompt.contains("Working inside AndroidHarness"))
                 assertTrue(request.prompt.contains(root.path))
                 assertTrue(request.prompt.contains("app-owned workspace uses the app UID"))
@@ -158,7 +158,7 @@ class HarnessEnvironmentDeviceTest {
             val request = requests.single()
             assertEquals(setOf("web_fetch", "view_chat_image", "zoom_chat_image"), request.names)
             assertTrue(request.prompt.contains("Section: Chat"))
-            assertFalse(request.prompt.contains("## AndroidHarness operating guide"))
+            assertFalse(request.prompt.contains("## Bekode operating guide"))
             assertFalse(request.prompt.contains(root.path))
             assertFalse(request.prompt.contains(c.linuxEnv.prefix.path))
             assertFalse(request.prompt.substringAfter("## Tools available for this request").contains("web_search"))
@@ -176,7 +176,7 @@ class HarnessEnvironmentDeviceTest {
             val request = requests.single()
             assertEquals(setOf("read_file"), request.names)
             assertTrue(request.prompt.contains("agent mode: PLAN"))
-            assertFalse(request.prompt.contains("## AndroidHarness operating guide"))
+            assertFalse(request.prompt.contains("## Bekode operating guide"))
             assertTrue(request.prompt.contains("Only read-only tools are exposed"))
         } finally { root.deleteRecursively() }
     }
@@ -231,7 +231,7 @@ class HarnessEnvironmentDeviceTest {
             assertEquals(3, requests.size)
             val nested = requests[1]
             assertTrue(nested.prompt.contains("read-only research subagent"))
-            assertTrue(nested.prompt.contains("## AndroidHarness operating guide"))
+            assertTrue(nested.prompt.contains("## Bekode operating guide"))
             assertTrue(nested.prompt.contains("agent mode: PLAN"))
             assertEquals(setOf("read_file"), nested.names)
         } finally { root.deleteRecursively() }

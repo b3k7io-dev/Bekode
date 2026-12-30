@@ -790,7 +790,7 @@ class McpManager(
     }
 
     /**
-     * Consumes the browser redirect (androidharness://mcp/oauth?code=…&state=…):
+     * Consumes the browser redirect (bekode://mcp/oauth?code=…&state=…):
      * verifies state, exchanges the code with PKCE, stores the tokens, and
      * reconnects so the status flips to connected. Returns the server name.
      */

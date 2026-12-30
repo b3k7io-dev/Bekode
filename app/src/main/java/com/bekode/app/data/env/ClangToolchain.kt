@@ -24,7 +24,7 @@ internal object ClangToolchain {
 
     /** clang reads <driver>.cfg from its own folder: cc and gcc load clang.cfg, g++ clang++.cfg, cpp clang-cpp.cfg. */
     val CONFIG_FILES = listOf("clang.cfg", "clang++.cfg", "clang-cpp.cfg")
-    const val CONFIG = "# Written by AndroidHarness: the prefix is not at Termux's sysroot.\n--sysroot=<CFGDIR>/../$SYSROOT\n"
+    const val CONFIG = "# Written by Bekode: the prefix is not at Termux's sysroot.\n--sysroot=<CFGDIR>/../$SYSROOT\n"
 
     /** usr/<name> inside the sysroot links to <prefix>/<name>. Neither folder contains share/, so the links make no loop. */
     val SYSROOT_LINKS = mapOf("usr/include" to "../../../include", "usr/lib" to "../../../lib")

@@ -61,7 +61,7 @@ data class BackupWorkProject(
  */
 @OptIn(ExperimentalSerializationApi::class)
 object ChatBackupArchive {
-    const val FORMAT = "androidharness-backup"
+    const val FORMAT = "bekode-backup"
     const val VERSION = 6
     const val EXTENSION = "harnessbackup"
     const val MANIFEST = "manifest.json"
