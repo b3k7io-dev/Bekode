@@ -91,10 +91,10 @@ private fun polygonFor(state: WorkState): RoundedPolygon = when (state) {
     WorkState.Idle -> MaterialShapes.Square
 }
 
-/** Springy spatial motion with a little overshoot, used for shape and size changes. */
-internal fun <T> bouncySpec() = spring<T>(dampingRatio = 0.62f, stiffness = 520f)
+/** Calm non-bouncy motion spec shared across cards and transcript rows. */
+internal fun <T> bouncySpec() = androidx.compose.animation.core.tween<T>(durationMillis = 150, easing = androidx.compose.animation.core.FastOutSlowInEasing)
 
-private fun <T> settleSpec() = spring<T>(dampingRatio = 0.82f, stiffness = 650f)
+private fun <T> settleSpec() = androidx.compose.animation.core.tween<T>(durationMillis = 150, easing = androidx.compose.animation.core.FastOutSlowInEasing)
 
 private val morphCache = HashMap<Pair<RoundedPolygon, RoundedPolygon>, Morph>()
 
@@ -242,37 +242,33 @@ internal fun CodeCard(
     onClick: (() -> Unit)? = null,
     expanded: Boolean = false,
     accent: WorkState? = null,
-    collapsedRadius: Dp = 22.dp,
-    expandedRadius: Dp = 28.dp,
+    collapsedRadius: Dp = 6.dp,
+    expandedRadius: Dp = 8.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val radius by animateDpAsState(
-        when {
-            pressed -> collapsedRadius + 8.dp
-            expanded -> expandedRadius
-            else -> collapsedRadius
-        },
-        bouncySpec(), label = "code card radius",
-    )
-    val scale by animateFloatAsState(if (pressed) 0.985f else 1f, bouncySpec(), label = "code card press")
     val color by animateColorAsState(
         when {
-            accent == WorkState.Failed -> scheme.errorContainer.copy(alpha = 0.32f)
+            accent == WorkState.Failed -> scheme.errorContainer.copy(alpha = 0.35f)
             accent == WorkState.Waiting -> scheme.surfaceContainerHigh
             expanded -> scheme.surfaceContainer
             else -> scheme.surfaceContainerLow
         },
         settleSpec(), label = "code card color",
     )
-    val shape = RoundedCornerShape(radius)
-    val layered = modifier
-        .fillMaxWidth()
-        .graphicsLayer { scaleX = scale; scaleY = scale }
+    val shape = RoundedCornerShape(if (expanded) expandedRadius else collapsedRadius)
+    val borderColor = if (accent == WorkState.Failed) scheme.error.copy(alpha = 0.45f) else scheme.outlineVariant
+    val layered = modifier.fillMaxWidth()
     if (onClick != null) {
-        Surface(onClick = onClick, shape = shape, color = color, interactionSource = interaction, modifier = layered) {
+        Surface(
+            onClick = onClick,
+            shape = shape,
+            color = color,
+            border = androidx.compose.foundation.BorderStroke(1.dp, borderColor),
+            interactionSource = interaction,
+            modifier = layered,
+        ) {
             Column(content = content)
         }
     } else {

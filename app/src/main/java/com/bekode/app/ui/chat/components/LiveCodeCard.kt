@@ -78,11 +78,10 @@ internal fun LiveCodeCard(draft: LiveCodeDraft, awaitingApproval: Boolean = fals
                 val streaming = !awaitingApproval && (draft.stage == CodeDraftStage.GENERATING || draft.stage == CodeDraftStage.WRITING)
                 CodeCard(onClick = { expanded = !expanded }, expanded = expanded,
                     accent = workState.takeIf { it == WorkState.Failed || it == WorkState.Waiting },
-                    modifier = Modifier.liveCodeGlow(streaming, if (expanded) 28.dp else 22.dp)
-                        .semantics { stateDescription = uiContext.localizedOptionLabel(draft.stage.label) }) {
-                    BoxWithConstraints(Modifier.padding(start = 10.dp, end = 12.dp, top = 10.dp, bottom = 10.dp)) {
+                    modifier = Modifier.semantics { stateDescription = uiContext.localizedOptionLabel(draft.stage.label) }) {
+                    BoxWithConstraints(Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 6.dp)) {
                         val narrow = maxWidth < 360.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             MorphingStatusBadge(workState, Icons.Outlined.Edit)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                 CodeFileName(file.path, Modifier, showFolder = !narrow)
@@ -92,19 +91,13 @@ internal fun LiveCodeCard(draft: LiveCodeDraft, awaitingApproval: Boolean = fals
                                     draft.tool == "write_file" || file.removed == 0 -> uiContext.getString(R.string.code_live_writing_line, file.added + 1)
                                     else -> uiContext.getString(R.string.code_live_editing_lines, file.removed)
                                 }
-                                androidx.compose.animation.AnimatedContent(liveAction, transitionSpec = {
-                                    (androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(180)) { it / 2 } +
-                                        fadeIn(androidx.compose.animation.core.tween(160))) togetherWith fadeOut(androidx.compose.animation.core.tween(90))
-                                }, label = "Live code action") { text ->
-                                    if (streaming) ChatShimmerText(text, running = true, style = MaterialTheme.typography.bodySmall)
-                                    else Text(text, style = MaterialTheme.typography.bodySmall,
-                                        color = if (draft.stage == CodeDraftStage.FAILED) scheme.error else scheme.onSurfaceVariant,
-                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
+                                Text(liveAction, style = MaterialTheme.typography.labelSmall,
+                                    color = if (draft.stage == CodeDraftStage.FAILED) scheme.error else scheme.onSurfaceVariant,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             if (draft.comparisonAvailable || draft.stage != CodeDraftStage.SAVED) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    modifier = Modifier.background(scheme.surfaceContainerHighest, CircleShape).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                                    modifier = Modifier.background(scheme.surfaceContainerHighest, androidx.compose.foundation.shape.RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp)) {
                                     if (file.added > 0 || file.removed == 0) AnimatedLineCount(file.added, '+', LocalStatusColors.current.success)
                                     if (file.removed > 0) AnimatedLineCount(file.removed, '−', scheme.error)
                                 }
@@ -133,7 +126,7 @@ internal fun LiveCodeCard(draft: LiveCodeDraft, awaitingApproval: Boolean = fals
                         Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text("${codeLanguage(file.path)} · ${file.path}", style = MaterialTheme.typography.labelSmall,
                                 color = scheme.onSurfaceVariant)
-                            Surface(color = scheme.surfaceContainerLowest, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)) {
+                            Surface(color = scheme.surfaceContainerLowest, shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)) {
                                 com.bekode.app.ui.common.LeftToRightContent {
                                     SelectionContainer {
                                         Column(Modifier.fillMaxWidth().heightIn(max = 220.dp).nestedScroll(observer)
@@ -257,7 +250,7 @@ private fun LiveCodeTail(file: LiveCodeFile) {
             durationMillis = 1000
             1f at 0; 1f at 499; 0f at 500; 0f at 999
         }), label = "Live code caret blink")
-    Surface(color = scheme.surfaceContainerLowest, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+    Surface(color = scheme.surfaceContainerLowest, shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
         modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, bottom = 10.dp)) {
         com.bekode.app.ui.common.LeftToRightContent {
             Column(Modifier.fillMaxWidth().height(86.dp).padding(vertical = 6.dp), verticalArrangement = Arrangement.Bottom) {

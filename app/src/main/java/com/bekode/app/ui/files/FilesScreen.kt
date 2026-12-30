@@ -52,6 +52,18 @@ import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.FileCopy
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.Sort
+import androidx.compose.material.icons.outlined.Unarchive
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import com.bekode.app.ui.common.ExpressiveDropdownMenu as DropdownMenu
@@ -59,11 +71,10 @@ import com.bekode.app.ui.common.ExpressiveDropdownMenuItem as DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.bekode.app.ui.theme.HarnessGlassModalBottomSheet as ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -168,6 +179,18 @@ fun FilesScreen(
     var loadError by remember { mutableStateOf<String?>(null) }
     var entries by remember { mutableStateOf<List<FileRow>>(emptyList()) }
 
+    val filesPrefs = remember(context) { context.getSharedPreferences("bekode_files_prefs", android.content.Context.MODE_PRIVATE) }
+    var sortMode by remember {
+        mutableStateOf(
+            runCatching {
+                FileSortMode.valueOf(filesPrefs.getString("sort_mode", FileSortMode.NAME_ASC.name).orEmpty())
+            }.getOrDefault(FileSortMode.NAME_ASC),
+        )
+    }
+    var showHidden by remember { mutableStateOf(filesPrefs.getBoolean("show_hidden", true)) }
+    var showSortDialog by remember { mutableStateOf(false) }
+    val clipboard = LocalClipboardManager.current
+
     var selecting by remember(sessionId, projectId, workspaceKey, currentPath) { mutableStateOf(false) }
     var selectedPaths by remember(sessionId, projectId, workspaceKey, currentPath) { mutableStateOf<Set<String>>(emptySet()) }
     var batchBusy by remember { mutableStateOf(false) }
@@ -221,7 +244,7 @@ fun FilesScreen(
         lastWorkspaceKey = key
     }
 
-    LaunchedEffect(fs, currentPath, refreshTick) {
+    LaunchedEffect(fs, currentPath, refreshTick, sortMode, showHidden) {
         val f = fs ?: return@LaunchedEffect
         loading = true
         loadError = null
@@ -232,7 +255,9 @@ fun FilesScreen(
             }.getOrElse { e ->
                 loadError = e.message ?: uiContext.getString(R.string.ui_could_not_list, (currentPath).toString())
                 emptyList()
-            }.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
+            }.let { list ->
+                if (showHidden) list else list.filterNot { it.name.startsWith(".") }
+            }.sortedWith(sortMode.comparator())
         }
         selectedPaths = selectedPaths.intersect(entries.map { it.relPath }.toSet())
         loading = false
@@ -310,6 +335,12 @@ fun FilesScreen(
     var creatingFile by remember { mutableStateOf(false) }
     var creatingFolder by remember { mutableStateOf(false) }
     var headerMenuOpen by remember { mutableStateOf(false) }
+    var compressTargets by remember { mutableStateOf<List<FsNode>?>(null) }
+    var extractTarget by remember { mutableStateOf<FsNode?>(null) }
+    var inspectZipTarget by remember { mutableStateOf<FsNode?>(null) }
+    var propertiesTarget by remember { mutableStateOf<FsNode?>(null) }
+    var zipProgress by remember { mutableStateOf<ZipProgress?>(null) }
+    var zipBusy by remember { mutableStateOf(false) }
     var workspaceTools by remember(workspaceKey) { mutableStateOf<WorkspaceToolMode?>(null) }
     workspaceTools?.let { mode ->
         WorkspaceToolsSheet(container, sessionId, projectId, mode, onDismiss = { workspaceTools = null },
@@ -403,6 +434,24 @@ fun FilesScreen(
                                     enabled = fs != null && !importing,
                                     onClick = { headerMenuOpen = false; importFolderPicker.launch(null) },
                                 )
+                                HorizontalDivider()
+                                DropdownMenuItem(
+                                    text = { Text("Сортировка: ${sortMode.label}") },
+                                    leadingIcon = { Icon(Icons.Outlined.Sort, null) },
+                                    onClick = { headerMenuOpen = false; showSortDialog = true },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(if (showHidden) "Скрыть скрытые файлы" else "Показать скрытые файлы") },
+                                    leadingIcon = {
+                                        Icon(if (showHidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, null)
+                                    },
+                                    onClick = {
+                                        headerMenuOpen = false
+                                        val next = !showHidden
+                                        showHidden = next
+                                        filesPrefs.edit().putBoolean("show_hidden", next).apply()
+                                    },
+                                )
                             }
                         }
                     }
@@ -411,8 +460,12 @@ fun FilesScreen(
         },
         bottomBar = {
             if (selecting) {
-                Surface(color = scheme.surfaceContainerHigh, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
-                    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp)) {
+                Surface(
+                    color = scheme.surfaceContainer,
+                    shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
+                    border = BorderStroke(1.dp, scheme.outlineVariant),
+                ) {
+                    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp)) {
                         if (batchBusy) AppLinearProgressIndicator(Modifier.fillMaxWidth())
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                             TextButton(enabled = selectedNodes.isNotEmpty() && !batchBusy, onClick = {
@@ -436,6 +489,9 @@ fun FilesScreen(
                             TextButton(enabled = selectedNodes.isNotEmpty() && !batchBusy, onClick = {
                                 batchTargets = selectedNodes.toList(); batchAction = "Move"
                             }) { Text(uiContext.getString(R.string.ui_move)) }
+                            TextButton(enabled = selectedNodes.isNotEmpty() && !batchBusy && !zipBusy, onClick = {
+                                compressTargets = selectedNodes.toList()
+                            }) { Text("ZIP") }
                             TextButton(enabled = selectedNodes.isNotEmpty() && !batchBusy, onClick = {
                                 batchTargets = selectedNodes.toList(); batchAction = "Delete"
                             }) { Text(uiContext.getString(R.string.settings_action_delete), color = if (selectedNodes.isNotEmpty() && !batchBusy) scheme.error else scheme.onSurfaceVariant) }
@@ -449,18 +505,19 @@ fun FilesScreen(
 
             if (!selecting && sessionId != null && onOpenChanges != null && activeChanges.isNotEmpty()) {
                 Surface(
-                    color = scheme.secondaryContainer,
-                    contentColor = scheme.onSecondaryContainer,
-                    shape = RoundedCornerShape(24.dp),
+                    color = scheme.surfaceContainer,
+                    contentColor = scheme.onSurface,
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, scheme.outlineVariant),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                        .clip(RoundedCornerShape(24.dp)),
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                        .clip(RoundedCornerShape(8.dp)),
                     onClick = onOpenChanges!!,
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                     ) {
                         Icon(
                             Icons.Outlined.Difference,
@@ -489,13 +546,23 @@ fun FilesScreen(
             }
 
             AnimatedVisibility(filterActive,
-                enter = expandVertically(expressiveSpatialSpec()) + fadeIn(expressiveEffectsSpec()),
-                exit = shrinkVertically(expressiveSpatialSpec()) + fadeOut(expressiveEffectsSpec())) {
+                enter = expandVertically(androidx.compose.animation.core.tween(160)) + fadeIn(androidx.compose.animation.core.tween(140)),
+                exit = shrinkVertically(androidx.compose.animation.core.tween(140)) + fadeOut(androidx.compose.animation.core.tween(100))) {
                 ExpressiveSearchField(filter, { filter = it }, uiContext.getString(R.string.wp_files_filter),
                     Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
             }
 
-            if (importing) AppLinearProgressIndicator(Modifier.fillMaxWidth())
+            if (importing || zipBusy) AppLinearProgressIndicator(Modifier.fillMaxWidth())
+            zipProgress?.let { progress ->
+                Text(
+                    "Обработано ${progress.current}: ${progress.currentName} (${formatFileSize(progress.bytes)})",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
 
             loadError?.let { err ->
                 Text(
@@ -508,23 +575,26 @@ fun FilesScreen(
 
             if (loading && entries.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    @OptIn(ExperimentalMaterial3ExpressiveApi::class) LoadingIndicator(Modifier.size(56.dp))
+                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp, color = scheme.primary)
                 }
             } else {
                 val visible = visibleEntries
-                LazyColumn(modifier = Modifier.fillMaxSize().motionBlur(), verticalArrangement = Arrangement.spacedBy(2.dp),
-                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 24.dp)) {
+                LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(2.dp),
+                    contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 20.dp)) {
                     if (currentPath != ".") {
                         item(key = "\u0000parent") {
                             val parent = parentOf(currentPath)
                             ExpressiveListRow(0, 1,
                                 uiContext.getString(R.string.wp_files_parent, if (parent == ".") uiContext.getString(R.string.wp_files_root) else parent.substringAfterLast('/')),
-                                dense = true, enabled = !selecting && !batchBusy, color = scheme.surfaceContainerHigh,
+                                dense = true, enabled = !selecting && !batchBusy, color = scheme.surfaceContainer,
                                 onClick = { currentPath = parent },
-                                modifier = Modifier.padding(bottom = 6.dp)
-                                    .animateItem(fadeInSpec = expressiveEffectsSpec(), placementSpec = expressiveSpatialSpec(), fadeOutSpec = expressiveEffectsSpec()),
-                                leading = { ExpressiveIconBadge(Icons.AutoMirrored.Outlined.DriveFileMove, size = 36.dp,
-                                    container = scheme.tertiaryContainer, tint = scheme.onTertiaryContainer) })
+                                modifier = Modifier.padding(bottom = 4.dp),
+                                leading = {
+                                    Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
+                                        Icon(Icons.AutoMirrored.Outlined.DriveFileMove, contentDescription = null,
+                                            modifier = Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
+                                    }
+                                })
                         }
                     }
 
@@ -540,7 +610,6 @@ fun FilesScreen(
                         ExpressiveListRow(index, visible.size, row.name, subtitle = subtitleFor(row), dense = true,
                             selected = picked, enabled = !batchBusy,
                             titleColor = if (row.isFile && change != null) statusSuccess else Color.Unspecified,
-                            modifier = Modifier.animateItem(fadeInSpec = expressiveEffectsSpec(), placementSpec = expressiveSpatialSpec(), fadeOutSpec = expressiveEffectsSpec()),
                             onClick = {
                                 if (selecting) {
                                     toggleSelection(node)
@@ -555,9 +624,14 @@ fun FilesScreen(
                             onLongClick = { toggleSelection(node) },
                             leading = {
                                 if (selecting) Checkbox(checked = picked, enabled = !batchBusy, onCheckedChange = { toggleSelection(node) })
-                                if (row.isDirectory) ExpressiveIconBadge(iconFor(row), size = 36.dp, selected = picked)
-                                else ExpressiveIconBadge(iconFor(row), size = 36.dp, selected = picked,
-                                    container = scheme.surfaceContainerHighest, tint = tintFor(row, change, scheme, statusSuccess))
+                                Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        iconFor(row),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                        tint = if (row.isDirectory) scheme.primary else tintFor(row, change, scheme, statusSuccess),
+                                    )
+                                }
                             },
                             trailing = {
                                 if (row.isFile && change != null) DiffStatText(change.added, change.removed)
@@ -584,10 +658,15 @@ fun FilesScreen(
 
     // ---- long-press sheet: fully expanded, divider-separated tap targets ----
     menuNode?.let { node ->
-        @OptIn(ExperimentalMaterial3Api::class) ModalBottomSheet(onDismissRequest = { menuNode = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        @OptIn(ExperimentalMaterial3Api::class) ModalBottomSheet(
+            onDismissRequest = { menuNode = null },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
+            containerColor = scheme.surfaceContainerLow,
+        ) {
             Text(
                 node.name,
-                style = MaterialTheme.typography.titleMediumEmphasized,
+                style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 20.dp),
@@ -623,6 +702,50 @@ fun FilesScreen(
                 pickMoveDest = node
             }
             divider(Modifier.padding(horizontal = 16.dp))
+            SheetAction(Icons.Outlined.FileCopy, "Дублировать") {
+                menuNode = null
+                perform("Дублирование «${node.name}»") {
+                    val parentDir = fs?.resolve(currentPath) ?: return@perform
+                    FileOps.duplicate(node, parentDir)
+                }
+            }
+            divider(Modifier.padding(horizontal = 16.dp))
+            SheetAction(Icons.Outlined.FolderZip, "Сжать в ZIP") {
+                menuNode = null
+                compressTargets = listOf(node)
+            }
+            if (node.isFile && FileOps.isZipArchiveName(node.name)) {
+                divider(Modifier.padding(horizontal = 16.dp))
+                SheetAction(Icons.Outlined.Unarchive, "Распаковать") {
+                    menuNode = null
+                    extractTarget = node
+                }
+                divider(Modifier.padding(horizontal = 16.dp))
+                SheetAction(Icons.Outlined.Info, "Содержимое архива") {
+                    menuNode = null
+                    inspectZipTarget = node
+                }
+            }
+            divider(Modifier.padding(horizontal = 16.dp))
+            SheetAction(Icons.Outlined.Link, "Копировать путь") {
+                menuNode = null
+                clipboard.setText(AnnotatedString(node.relPath))
+                toast("Путь скопирован: ${node.relPath}")
+            }
+            FileOps.realFileOrNull(node)?.absolutePath?.let { absPath ->
+                divider(Modifier.padding(horizontal = 16.dp))
+                SheetAction(Icons.Outlined.Link, "Копировать абсолютный путь") {
+                    menuNode = null
+                    clipboard.setText(AnnotatedString(absPath))
+                    toast("Абсолютный путь скопирован")
+                }
+            }
+            divider(Modifier.padding(horizontal = 16.dp))
+            SheetAction(Icons.Outlined.Info, "Свойства") {
+                menuNode = null
+                propertiesTarget = node
+            }
+            divider(Modifier.padding(horizontal = 16.dp))
             SheetAction(Icons.Outlined.Delete, uiContext.getString(R.string.settings_action_delete), tint = scheme.error) {
                 menuNode = null
                 deletingNode = node
@@ -654,13 +777,16 @@ fun FilesScreen(
         NameDialog(
             title = uiContext.getString(R.string.ui_rename_770, (node.name).toString()),
             initialName = node.name,
-            takenNames = entries.mapTo(HashSet()) { it.name } - setOf(node.name),
+            takenNames = entries.mapTo(HashSet()) { it.name },
             confirmLabel = uiContext.getString(R.string.ui_rename),
+            isDirectory = node.isDirectory,
+            isRename = true,
             onDismiss = { renamingNode = null },
             onConfirm = { newName ->
+                renamingNode = null
                 perform(uiContext.getString(R.string.ui_renamed)) {
-                    withContext(Dispatchers.IO) { node.renameTo(newName) }
-                    renamingNode = null
+                    val parentDir = fs?.resolve(currentPath) ?: throw com.bekode.app.tools.ToolFailure("Папка недоступна")
+                    FileOps.rename(node, parentDir, newName)
                 }
             },
         )
@@ -672,6 +798,7 @@ fun FilesScreen(
             initialName = "",
             takenNames = entries.mapTo(HashSet()) { it.name },
             confirmLabel = uiContext.getString(R.string.ui_create),
+            isDirectory = true,
             onDismiss = { creatingFolder = false },
             onConfirm = { name ->
                 perform(uiContext.getString(R.string.ui_created, (name).toString())) {
@@ -801,6 +928,143 @@ fun FilesScreen(
         )
     }
 
+    compressTargets?.let { nodes ->
+        CompressZipDialog(
+            defaultName = FileOps.defaultArchiveName(nodes),
+            itemCount = nodes.size,
+            onDismiss = { compressTargets = null },
+            onConfirm = { archiveName, excludeHeavy ->
+                compressTargets = null
+                val f = fs ?: return@CompressZipDialog
+                val targetPath = currentPath
+                zipBusy = true
+                zipProgress = null
+                scope.launch {
+                    try {
+                        val destDir = withContext(Dispatchers.IO) { f.resolve(targetPath) }
+                        val res = FileOps.compressToZip(
+                            nodes = nodes,
+                            destDir = destDir,
+                            archiveName = archiveName,
+                            excludeHeavyFolders = excludeHeavy,
+                            onProgress = { p -> scope.launch { zipProgress = p } },
+                        )
+                        toast("Архив создан: ${res.archive.name} (${res.fileCount} файлов)")
+                        if (selecting) closeSelection()
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        batchErrors = listOf(error.message ?: "Не удалось создать архив")
+                    } finally {
+                        zipBusy = false
+                        zipProgress = null
+                        refreshTick++
+                    }
+                }
+            },
+        )
+    }
+
+    extractTarget?.let { archive ->
+        ExtractZipDialog(
+            archiveName = archive.name,
+            subfolderName = FileOps.defaultExtractFolderName(archive.name),
+            onDismiss = { extractTarget = null },
+            onConfirm = { intoSubfolder ->
+                extractTarget = null
+                val f = fs ?: return@ExtractZipDialog
+                val targetPath = currentPath
+                zipBusy = true
+                zipProgress = null
+                scope.launch {
+                    try {
+                        val destDir = withContext(Dispatchers.IO) { f.resolve(targetPath) }
+                        val res = FileOps.extractZip(
+                            archive = archive,
+                            destDir = destDir,
+                            intoSubfolder = intoSubfolder,
+                            onProgress = { p -> scope.launch { zipProgress = p } },
+                        )
+                        toast("Распаковано файлов: ${res.extractedFiles}")
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        batchErrors = listOf(error.message ?: "Не удалось распаковать архив")
+                    } finally {
+                        zipBusy = false
+                        zipProgress = null
+                        refreshTick++
+                    }
+                }
+            },
+        )
+    }
+
+    inspectZipTarget?.let { archive ->
+        ZipContentsDialog(
+            archive = archive,
+            onDismiss = { inspectZipTarget = null },
+            onExtract = {
+                inspectZipTarget = null
+                extractTarget = archive
+            },
+        )
+    }
+
+    propertiesTarget?.let { node ->
+        FilePropertiesDialog(
+            node = node,
+            onCopy = { label, value ->
+                clipboard.setText(AnnotatedString(value))
+                toast("$label скопирован")
+            },
+            onDismiss = { propertiesTarget = null },
+        )
+    }
+
+    if (showSortDialog) {
+        AlertDialog(
+            onDismissRequest = { showSortDialog = false },
+            title = { Text("Сортировка") },
+            text = {
+                Column {
+                    FileSortMode.entries.forEach { mode ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    sortMode = mode
+                                    filesPrefs.edit().putString("sort_mode", mode.name).apply()
+                                    showSortDialog = false
+                                }
+                                .padding(vertical = 4.dp),
+                        ) {
+                            RadioButton(selected = sortMode == mode, onClick = {
+                                sortMode = mode
+                                filesPrefs.edit().putString("sort_mode", mode.name).apply()
+                                showSortDialog = false
+                            })
+                            Spacer(Modifier.width(8.dp))
+                            Text(mode.label, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Text(
+                        "Папки всегда отображаются сверху.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = scheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSortDialog = false }) {
+                    Text(uiContext.getString(R.string.settings_action_cancel))
+                }
+            },
+        )
+    }
+
     // ---- workspace switcher sheet + add/delete flows ----
     githubProject?.let { (id, name) ->
         com.bekode.app.ui.github.GitHubPublishDialog(container, id, name,
@@ -849,9 +1113,27 @@ fun DiffStatText(added: Long, removed: Long, modifier: Modifier = Modifier) {
 private fun SheetAction(icon: ImageVector, title: String, tint: Color = MaterialTheme.colorScheme.onSurface, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val danger = tint == scheme.error
-    ExpressiveListRow(0, 1, title, dense = true, onClick = onClick, titleColor = tint, modifier = Modifier.padding(horizontal = 16.dp),
-        leading = { ExpressiveIconBadge(icon, size = 36.dp, container = if (danger) scheme.errorContainer else scheme.surfaceContainerHighest,
-            tint = if (danger) scheme.onErrorContainer else scheme.onSurfaceVariant) })
+    ExpressiveListRow(0, 1, title, dense = true, onClick = onClick, titleColor = tint, modifier = Modifier.padding(horizontal = 12.dp),
+        leading = {
+            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp),
+                    tint = if (danger) scheme.error else scheme.onSurfaceVariant)
+            }
+        })
+}
+
+internal enum class FileSortMode(val label: String) {
+    NAME_ASC("По имени (А–Я / A–Z)"),
+    NAME_DESC("По имени (Я–А / Z–A)"),
+    MODIFIED_DESC("По дате изменения"),
+    SIZE_DESC("По размеру");
+
+    fun comparator(): Comparator<FileRow> = when (this) {
+        NAME_ASC -> compareBy<FileRow>({ !it.isDirectory }, { it.name.lowercase() })
+        NAME_DESC -> compareBy<FileRow> { !it.isDirectory }.thenByDescending { it.name.lowercase() }
+        MODIFIED_DESC -> compareBy<FileRow> { !it.isDirectory }.thenByDescending { it.lastModified }.thenBy { it.name.lowercase() }
+        SIZE_DESC -> compareBy<FileRow> { !it.isDirectory }.thenByDescending { it.size }.thenBy { it.name.lowercase() }
+    }
 }
 
 /** One listing entry, read once on the IO thread so drawing never touches the filesystem. */
@@ -862,6 +1144,7 @@ internal class FileRow(
     val isDirectory: Boolean,
     val isFile: Boolean,
     val size: Long,
+    val lastModified: Long,
     val childCount: Int?,
 )
 
@@ -869,7 +1152,7 @@ private fun FsNode.toRow(): FileRow {
     val directory = isDirectory
     // A real folder answers its child count with one read. SAF and SSH would need a full listing per row.
     val children = if (directory) (this as? com.bekode.app.workspace.FileFsNode)?.file?.list()?.size else null
-    return FileRow(this, relPath, name, directory, !directory && isFile, if (directory) 0L else length, children)
+    return FileRow(this, relPath, name, directory, !directory && isFile, if (directory) 0L else length, lastModified, children)
 }
 
 private fun iconFor(row: FileRow): ImageVector = when {
@@ -927,40 +1210,50 @@ fun NameDialog(
     initialName: String,
     takenNames: Set<String>,
     confirmLabel: String,
+    isDirectory: Boolean = false,
+    isRename: Boolean = false,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    var value by remember(title) { mutableStateOf(initialName) }
-    val trimmed = value.trim()
-    val isDuplicate = trimmed.isNotEmpty() &&
-        takenNames.any { it.equals(trimmed, ignoreCase = false) } && trimmed != initialName
-    val illegal = trimmed.isEmpty() || trimmed.contains('/') || trimmed.contains('\\') ||
-        trimmed == "." || trimmed == ".."
+    var value by remember(title, initialName) {
+        val end = if (isRename) FileNameRules.selectionEndForRename(initialName, isDirectory) else initialName.length
+        mutableStateOf(TextFieldValue(initialName, TextRange(0, end.coerceIn(0, initialName.length))))
+    }
+    val validation = FileNameRules.validate(
+        raw = value.text,
+        takenNames = takenNames,
+        currentName = if (isRename) initialName else null,
+        isDirectory = isDirectory,
+    )
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        shape = RoundedCornerShape(10.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        title = { Text(title, style = MaterialTheme.typography.titleMedium) },
         text = {
             Column {
                 OutlinedTextField(
                     value = value,
                     onValueChange = { value = it },
                     singleLine = true,
-                    isError = isDuplicate || illegal,
+                    shape = RoundedCornerShape(6.dp),
+                    isError = !validation.isValid,
                 )
-                if (isDuplicate) {
+                if (!validation.isValid) {
                     Text(
-                        uiContext.getString(R.string.ui_something_named_already_exists_here, (trimmed).toString()),
+                        validation.errorMessage ?: uiContext.getString(R.string.ui_that_name_isn_t_valid),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(top = 6.dp),
                     )
-                } else if (illegal && trimmed != initialName) {
+                } else if (validation.extensionChanged) {
+                    val fromLabel = validation.oldExtension.ifEmpty { "без расширения" }
+                    val toLabel = validation.newExtension.ifEmpty { "без расширения" }
                     Text(
-                        if (trimmed.isEmpty()) uiContext.getString(R.string.ui_enter_a_name)
-                        else uiContext.getString(R.string.ui_that_name_isn_t_valid),
+                        "Внимание: расширение изменится ($fromLabel → $toLabel).",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.colorScheme.tertiary,
                         modifier = Modifier.padding(top = 6.dp),
                     )
                 }
@@ -968,10 +1261,261 @@ fun NameDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = !illegal && !isDuplicate,
-                onClick = { onDismiss(); onConfirm(trimmed) },
+                enabled = validation.isValid,
+                onClick = { onDismiss(); onConfirm(validation.trimmed) },
             ) { Text(confirmLabel) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(uiContext.getString(R.string.settings_action_cancel)) } },
     )
+}
+
+@Composable
+private fun CompressZipDialog(
+    defaultName: String,
+    itemCount: Int,
+    onDismiss: () -> Unit,
+    onConfirm: (String, Boolean) -> Unit,
+) {
+    val uiContext = androidx.compose.ui.platform.LocalContext.current
+    var name by remember(defaultName) { mutableStateOf(defaultName) }
+    var excludeHeavy by remember { mutableStateOf(true) }
+    val trimmed = name.trim()
+    val valid = trimmed.isNotEmpty() && !trimmed.contains('/') && !trimmed.contains('\\') &&
+        !trimmed.contains('\u0000') && trimmed != "." && trimmed != ".."
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(10.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        title = { Text("Сжать в ZIP ($itemCount)", style = MaterialTheme.typography.titleMedium) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    singleLine = true,
+                    shape = RoundedCornerShape(6.dp),
+                    isError = !valid,
+                    label = { Text("Имя архива") },
+                )
+                if (!valid) {
+                    Text(
+                        "Введите корректное имя файла без / \\ и NUL.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().clickable { excludeHeavy = !excludeHeavy },
+                ) {
+                    Checkbox(checked = excludeHeavy, onCheckedChange = { excludeHeavy = it })
+                    Spacer(Modifier.width(8.dp))
+                    Text("Исключать .git и node_modules", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = valid, onClick = { onConfirm(trimmed, excludeHeavy) }) {
+                Text("Сжать")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(uiContext.getString(R.string.settings_action_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun ExtractZipDialog(
+    archiveName: String,
+    subfolderName: String,
+    onDismiss: () -> Unit,
+    onConfirm: (Boolean) -> Unit,
+) {
+    val uiContext = androidx.compose.ui.platform.LocalContext.current
+    var intoSubfolder by remember { mutableStateOf(true) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(10.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        title = { Text("Распаковать $archiveName", style = MaterialTheme.typography.titleMedium) },
+        text = {
+            Column {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().clickable { intoSubfolder = true },
+                ) {
+                    RadioButton(selected = intoSubfolder, onClick = { intoSubfolder = true })
+                    Spacer(Modifier.width(8.dp))
+                    Text("В подпапку «$subfolderName/»", style = MaterialTheme.typography.bodyMedium)
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().clickable { intoSubfolder = false },
+                ) {
+                    RadioButton(selected = !intoSubfolder, onClick = { intoSubfolder = false })
+                    Spacer(Modifier.width(8.dp))
+                    Text("В эту папку (без перезаписи)", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(intoSubfolder) }) { Text("Распаковать") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(uiContext.getString(R.string.settings_action_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun ZipContentsDialog(
+    archive: FsNode,
+    onDismiss: () -> Unit,
+    onExtract: () -> Unit,
+) {
+    val uiContext = androidx.compose.ui.platform.LocalContext.current
+    var loading by remember(archive.relPath) { mutableStateOf(true) }
+    var error by remember(archive.relPath) { mutableStateOf<String?>(null) }
+    var entries by remember(archive.relPath) { mutableStateOf<List<ZipEntryInfo>>(emptyList()) }
+    LaunchedEffect(archive.relPath) {
+        loading = true
+        error = null
+        entries = runCatching { FileOps.listZipEntries(archive) }
+            .getOrElse { e ->
+                error = e.message ?: "Не удалось прочитать архив"
+                emptyList()
+            }
+        loading = false
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(10.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        title = { Text("Содержимое: ${archive.name}", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        text = {
+            when {
+                loading -> Box(Modifier.fillMaxWidth().height(96.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(Modifier.size(28.dp))
+                }
+                error != null -> Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                entries.isEmpty() -> Text("Архив пуст.", style = MaterialTheme.typography.bodySmall)
+                else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
+                    items(entries) { entry ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        ) {
+                            Icon(
+                                if (entry.isDirectory) Icons.Outlined.Folder else Icons.AutoMirrored.Outlined.InsertDriveFile,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                entry.name,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontFamily = HarnessMono,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (!entry.isDirectory && entry.size >= 0L) {
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    formatFileSize(entry.size),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = !loading && error == null, onClick = onExtract) { Text("Распаковать") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(uiContext.getString(R.string.settings_action_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun FilePropertiesDialog(
+    node: FsNode,
+    onCopy: (String, String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val uiContext = androidx.compose.ui.platform.LocalContext.current
+    var props by remember(node.relPath) { mutableStateOf<FileProperties?>(null) }
+    var error by remember(node.relPath) { mutableStateOf<String?>(null) }
+    LaunchedEffect(node.relPath) {
+        error = null
+        props = runCatching { FileOps.propertiesOf(node) }
+            .getOrElse { e ->
+                error = e.message ?: "Не удалось прочитать свойства"
+                null
+            }
+    }
+    val dateFormat = remember {
+        java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(10.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        title = { Text("Свойства: ${node.name}", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+            ) {
+                if (error != null) {
+                    Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                } else if (props == null) {
+                    Box(Modifier.fillMaxWidth().height(72.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(Modifier.size(28.dp))
+                    }
+                } else {
+                    val p = props!!
+                    PropertyRow("Относительный путь", p.relPath)
+                    p.absolutePath?.let { PropertyRow("Абсолютный путь", it) }
+                    PropertyRow(
+                        "Размер",
+                        if (p.isDirectory) "${formatFileSize(p.sizeBytes)} (${p.fileCount} файлов, ${p.dirCount} папок)"
+                        else "${formatFileSize(p.sizeBytes)} (${p.sizeBytes} B)",
+                    )
+                    if (p.lastModified > 0L) {
+                        PropertyRow("Изменён", dateFormat.format(java.util.Date(p.lastModified)))
+                    }
+                    p.mimeType?.let { PropertyRow("MIME-тип", it) }
+                    p.sha256?.let { hash ->
+                        Column {
+                            Text("SHA-256", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(hash, style = MaterialTheme.typography.bodySmall, fontFamily = HarnessMono)
+                            TextButton(onClick = { onCopy("SHA-256", hash) }) {
+                                Icon(Icons.Outlined.ContentCopy, null, Modifier.size(14.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Копировать SHA-256")
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(uiContext.getString(R.string.ui_ok)) }
+        },
+    )
+}
+
+@Composable
+private fun PropertyRow(label: String, value: String) {
+    Column {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodySmall, fontFamily = HarnessMono)
+    }
 }

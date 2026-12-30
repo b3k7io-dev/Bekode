@@ -134,7 +134,13 @@ private fun cacheMoney(cost: Double): String = when {
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = false, speed: TurnSpeed? = null) {
+internal fun CacheUsageFooter(
+    @Suppress("UNUSED_PARAMETER") rows: List<UsageEventEntity>,
+    @Suppress("UNUSED_PARAMETER") running: Boolean = false,
+    @Suppress("UNUSED_PARAMETER") speed: TurnSpeed? = null,
+) {
+    // Hidden in the flat editorial UI to avoid stacked pills under the transcript.
+    return
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val speedLabel = turnPerformanceLabel(null, speed?.copy(firstTokenMs = null))
     if (rows.isEmpty() && speedLabel.isBlank()) return

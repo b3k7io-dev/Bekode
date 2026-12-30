@@ -43,8 +43,8 @@ data class AppSettings(
     /** Extra instructions appended to the built-in rewrite prompt, or the whole prompt when [promptImproveReplaceInstructions] is on. */
     val promptImproveInstructions: String = "",
     val promptImproveReplaceInstructions: Boolean = false,
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val dynamicColor: Boolean = true,
+    val themeMode: ThemeMode = ThemeMode.DARK,
+    val dynamicColor: Boolean = false,
     val colorPalette: ThemePalette = ThemePalette.BLUE,
     val customPalettes: List<CustomThemePalette> = emptyList(),
     /** Settings sections the user built for themselves, shown on the settings home. */
@@ -57,7 +57,7 @@ data class AppSettings(
     /** Motion blur that follows fast vertical scrolling. Only drawn on Android 12+. */
     val motionBlurEnabled: Boolean = false,
     val motionBlurIntensity: Float = 0.5f,
-    val progressBarStyle: ProgressBarStyle = ProgressBarStyle.SQUIGGLY,
+    val progressBarStyle: ProgressBarStyle = ProgressBarStyle.FLAT,
     val chatLayout: ChatLayoutStyle = ChatLayoutStyle(),
     val workspaceLayout: WorkspaceLayoutMode = WorkspaceLayoutMode.AUTO,
     val editorWordWrap: Boolean = false,
@@ -217,7 +217,7 @@ data class AppSettings(
     /** Set once the user agreed that bodies may hold prompts and replies. */
     val debugConsoleConsent: Boolean = false,
     val cavemanInstalled: Boolean = false,
-    val cavemanIntensity: com.bekode.app.caveman.CavemanIntensity = com.bekode.app.caveman.CavemanIntensity.OFF,
+    val cavemanIntensity: com.bekode.app.caveman.CavemanIntensity = com.bekode.app.caveman.CavemanIntensity.LITE,
     val cavemanWenyan: Boolean = false,
 ) {
     companion object {
@@ -400,8 +400,8 @@ class SettingsRepository(private val context: Context) {
             subagentCompletionNotifications = prefs[Keys.SUBAGENT_COMPLETION_NOTIFICATIONS] ?: true,
             themeMode = prefs[Keys.THEME_MODE]
                 ?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
-                ?: ThemeMode.SYSTEM,
-            dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: true,
+                ?: ThemeMode.DARK,
+            dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: false,
             colorPalette = ThemePalette.fromStored(prefs[Keys.COLOR_PALETTE]),
             customPalettes = runCatching { kotlinx.serialization.json.Json.decodeFromString<List<CustomThemePalette>>(prefs[Keys.CUSTOM_PALETTES] ?: "[]") }.getOrDefault(emptyList()),
             customSections = CustomSettingsSections.decode(prefs[Keys.CUSTOM_SECTIONS]),
@@ -413,9 +413,9 @@ class SettingsRepository(private val context: Context) {
             motionBlurEnabled = prefs[Keys.MOTION_BLUR_ENABLED] ?: false,
             motionBlurIntensity = (prefs[Keys.MOTION_BLUR_INTENSITY] ?: .5f).let { if (it.isFinite()) it.coerceIn(0f, 1f) else .5f },
             progressBarStyle = ProgressBarStyle.entries.firstOrNull { it.name == prefs[Keys.PROGRESS_BAR_STYLE] }
-                ?: ProgressBarStyle.SQUIGGLY,
+                ?: ProgressBarStyle.FLAT,
             chatLayout = ChatLayoutStyle(
-                density = ChatDensity.entries.firstOrNull { it.name == prefs[Keys.CHAT_DENSITY] } ?: ChatDensity.DEFAULT,
+                density = ChatDensity.entries.firstOrNull { it.name == prefs[Keys.CHAT_DENSITY] } ?: ChatDensity.COMPACT,
                 lineSpacing = ChatLayoutStyle.clampLineSpacing(prefs[Keys.CHAT_LINE_SPACING]),
                 sideMargin = ChatLayoutStyle.clampSideMargin(prefs[Keys.CHAT_SIDE_MARGIN]),
             ),
@@ -525,7 +525,7 @@ class SettingsRepository(private val context: Context) {
             cavemanInstalled = prefs[Keys.CAVEMAN_INSTALLED] ?: false,
             cavemanIntensity = prefs[Keys.CAVEMAN_INTENSITY]?.let {
                 runCatching { com.bekode.app.caveman.CavemanIntensity.valueOf(it) }.getOrNull()
-            } ?: com.bekode.app.caveman.CavemanIntensity.OFF,
+            } ?: com.bekode.app.caveman.CavemanIntensity.LITE,
             cavemanWenyan = prefs[Keys.CAVEMAN_WENYAN] ?: false,
             debugConsoleEnabled = prefs[Keys.DEBUG_CONSOLE_ENABLED] ?: false,
             debugConsoleBodies = prefs[Keys.DEBUG_CONSOLE_BODIES] ?: false,

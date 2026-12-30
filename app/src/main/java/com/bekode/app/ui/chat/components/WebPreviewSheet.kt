@@ -69,7 +69,9 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.DesktopWindows
 import androidx.compose.material.icons.outlined.DeveloperMode
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Fullscreen
 import androidx.compose.material.icons.outlined.FullscreenExit
@@ -571,15 +573,16 @@ private fun CollapsibleSection(
                 )
                 if (count > 0) {
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(4.dp),
                         color = scheme.surfaceContainerHighest,
+                        border = BorderStroke(1.dp, scheme.outlineVariant),
                         modifier = Modifier.padding(end = 6.dp),
                     ) {
                         Text(
                             count.toString(),
                             style = MaterialTheme.typography.labelSmall,
                             fontFamily = HarnessMono,
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
                         )
                     }
                 }
@@ -755,6 +758,13 @@ private fun WebPageView(
     // Agent control state: banner strip + expandable activity trail
     var showAgentTrack by remember { mutableStateOf(false) }
     var browserToolbarMenu by remember { mutableStateOf(false) }
+    var fallbackDesktopMode by remember { mutableStateOf(false) }
+    var fallbackMobileUa by remember { mutableStateOf<String?>(null) }
+    val desktopModeFlow = remember(browserController) {
+        browserController?.desktopMode ?: kotlinx.coroutines.flow.MutableStateFlow(false)
+    }
+    val controllerDesktopMode by desktopModeFlow.collectAsState()
+    val desktopMode = if (browserController != null) controllerDesktopMode else fallbackDesktopMode
     val controlActiveFlow = remember(browserController) {
         browserController?.isAgentControlling ?: kotlinx.coroutines.flow.MutableStateFlow(false)
     }
@@ -936,6 +946,47 @@ private fun WebPageView(
                                 },
                             )
                             DropdownMenuItem(
+                                text = { Text("Версия для ПК") },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Outlined.DesktopWindows,
+                                        contentDescription = null,
+                                        tint = if (desktopMode) scheme.primary else scheme.onSurfaceVariant,
+                                    )
+                                },
+                                trailingIcon = if (desktopMode) {
+                                    { Icon(Icons.Outlined.Check, contentDescription = "Включено", tint = scheme.primary) }
+                                } else null,
+                                onClick = {
+                                    browserToolbarMenu = false
+                                    val next = !desktopMode
+                                    if (browserController != null) {
+                                        browserController.setDesktopMode(next, webViewRef)
+                                    } else {
+                                        fallbackDesktopMode = next
+                                        webViewRef?.let { wv ->
+                                            val baseMobile = fallbackMobileUa ?: wv.settings.userAgentString
+                                                .orEmpty()
+                                                .replace(BrowserController.AGENT_UA_SUFFIX, "")
+                                                .trim()
+                                                .ifEmpty { BrowserController.FALLBACK_MOBILE_UA }
+                                                .also { fallbackMobileUa = it }
+                                            wv.settings.userAgentString = if (next) {
+                                                BrowserController.buildDesktopUserAgent(baseMobile)
+                                            } else {
+                                                "$baseMobile ${BrowserController.AGENT_UA_SUFFIX}".trim()
+                                            }
+                                            wv.settings.useWideViewPort = true
+                                            wv.settings.loadWithOverviewMode = true
+                                            wv.settings.setSupportZoom(true)
+                                            wv.settings.builtInZoomControls = true
+                                            wv.settings.displayZoomControls = false
+                                            if (!wv.url.isNullOrBlank() && wv.url != "about:blank") wv.reload()
+                                        }
+                                    }
+                                },
+                            )
+                            DropdownMenuItem(
                                 text = { Text(if (isFullscreen) uiContext.getString(R.string.ui_exit_fullscreen) else uiContext.getString(R.string.ui_fullscreen)) },
                                 leadingIcon = {
                                     Icon(
@@ -1090,12 +1141,14 @@ private fun WebPageView(
                             cacheMode = WebSettings.LOAD_DEFAULT
                             loadWithOverviewMode = true
                             useWideViewPort = true
+                            setSupportZoom(true)
                             builtInZoomControls = true
                             displayZoomControls = false
                             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                             allowFileAccess = false
                             allowContentAccess = false
                         }
+                        browserController?.applyDesktopMode(this)
 
                         webViewClient = object : WebViewClient() {
                             override fun onRenderProcessGone(
@@ -1126,6 +1179,7 @@ private fun WebPageView(
 
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 isLoading = false
+                                browserController?.injectViewportForMode(view)
                                 browserController?.notePageFinished(url)
                                 canGoBack = canGoBack()
                                 canGoForward = canGoForward()

@@ -285,6 +285,7 @@ class BrowserController(
         // it keeps rendering for screenshots.
         mainHandler.post {
             if (headlessWebView !== wv) return@post
+            applyDesktopMode(wv)
             runCatching { (wv.parent as? android.view.ViewGroup)?.removeView(wv) }
             offscreen.host(wv)
         }
@@ -304,6 +305,99 @@ class BrowserController(
     private val _isAgentControlling = MutableStateFlow(false)
     val isAgentControlling: StateFlow<Boolean> = _isAgentControlling
     private var controlIdleJob: Job? = null
+
+    private val _desktopMode = MutableStateFlow(false)
+    val desktopMode: StateFlow<Boolean> = _desktopMode
+    @Volatile
+    private var defaultMobileUserAgent: String? = null
+
+    /**
+     * Captures the device's original mobile UA once so toggling desktop/mobile
+     * never duplicates the AndroidHarnessAgent/1.0 suffix.
+     */
+    private fun captureMobileUserAgent(currentUa: String?): String {
+        defaultMobileUserAgent?.let { return it }
+        val cleaned = currentUa.orEmpty()
+            .replace(AGENT_UA_SUFFIX, "")
+            .trim()
+        val resolved = cleaned.ifEmpty { FALLBACK_MOBILE_UA }
+        defaultMobileUserAgent = resolved
+        return resolved
+    }
+
+    /** Applies the current desktop/mobile UA and zoom settings to [webView]. */
+    fun applyDesktopMode(webView: WebView, enabled: Boolean = _desktopMode.value) {
+        val baseMobile = captureMobileUserAgent(runCatching { webView.settings.userAgentString }.getOrNull())
+        runCatching {
+            webView.settings.apply {
+                userAgentString = if (enabled) {
+                    buildDesktopUserAgent(baseMobile)
+                } else {
+                    "$baseMobile $AGENT_UA_SUFFIX".trim()
+                }
+                useWideViewPort = true
+                loadWithOverviewMode = true
+                setSupportZoom(true)
+                builtInZoomControls = true
+                displayZoomControls = false
+            }
+        }
+    }
+
+    /** Adjusts viewport meta tag for desktop sites that rely on screen width rather than UA. */
+    fun injectViewportForMode(webView: WebView?, enabled: Boolean = _desktopMode.value) {
+        val view = webView ?: return
+        val url = runCatching { view.url }.getOrNull().orEmpty()
+        if (url.isBlank() || url == "about:blank" || url.startsWith("data:")) return
+        val script = if (enabled) {
+            """
+            (function(){
+              var meta = document.querySelector('meta[name="viewport"]');
+              if (meta) {
+                if (!meta.hasAttribute('data-bekode-mobile-vp')) {
+                  meta.setAttribute('data-bekode-mobile-vp', meta.getAttribute('content') || '');
+                }
+                meta.setAttribute('content', 'width=1280');
+              } else if (document.head) {
+                meta = document.createElement('meta');
+                meta.setAttribute('name', 'viewport');
+                meta.setAttribute('data-bekode-created', '1');
+                meta.setAttribute('content', 'width=1280');
+                document.head.appendChild(meta);
+              }
+            })();
+            """.trimIndent()
+        } else {
+            """
+            (function(){
+              var meta = document.querySelector('meta[name="viewport"]');
+              if (!meta) return;
+              if (meta.hasAttribute('data-bekode-created')) {
+                meta.remove();
+              } else if (meta.hasAttribute('data-bekode-mobile-vp')) {
+                meta.setAttribute('content', meta.getAttribute('data-bekode-mobile-vp') || '');
+                meta.removeAttribute('data-bekode-mobile-vp');
+              }
+            })();
+            """.trimIndent()
+        }
+        runCatching { view.evaluateJavascript(script, null) }
+    }
+
+    /** Switches desktop/mobile mode, updates active WebViews, and reloads the current page. */
+    fun setDesktopMode(enabled: Boolean, targetWebView: WebView? = null) {
+        _desktopMode.value = enabled
+        mainHandler.post {
+            val views = listOfNotNull(targetWebView, activeWebViewRef?.get(), headlessWebView).distinct()
+            for (wv in views) {
+                applyDesktopMode(wv, enabled)
+                val url = runCatching { wv.url }.getOrNull()
+                if (!url.isNullOrBlank() && url != "about:blank") {
+                    runCatching { wv.reload() }
+                }
+            }
+        }
+    }
 
     /** How long the "agent is controlling" banner stays up after the last action. */
     private val controlIdleResetMs = 10_000L
@@ -330,6 +424,7 @@ class BrowserController(
      */
     fun bindActiveWebView(webView: WebView) {
         activeWebViewRef = WeakReference(webView)
+        applyDesktopMode(webView)
         // The preview sheet has its own WebViewClient, so a main-frame download
         // there is invisible to us unless we set the listener ourselves; without
         // it an attachment navigation looks like a successful, unchanged page.
@@ -388,7 +483,7 @@ class BrowserController(
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
-            settings.userAgentString = "${settings.userAgentString} AndroidHarnessAgent/1.0"
+            applyDesktopMode(this)
             // Ensure headless webview has layout bounds for screenshots/rendering
             layout(0, 0, 1080, 1920)
 
@@ -426,6 +521,7 @@ class BrowserController(
 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
+                    injectViewportForMode(view)
                     notePageFinished(url)
                 }
 
@@ -1543,6 +1639,19 @@ class BrowserController(
 
         /** Redirect-bounce retries in back()/forward() before giving up. */
         private const val MAX_HISTORY_STEPS = 5
+
+        const val AGENT_UA_SUFFIX = "AndroidHarnessAgent/1.0"
+        const val FALLBACK_MOBILE_UA =
+            "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+
+        internal fun buildDesktopUserAgent(mobileUa: String?): String {
+            val chromeVersion = Regex("Chrome/([0-9.]+)")
+                .find(mobileUa.orEmpty())
+                ?.groupValues
+                ?.getOrNull(1)
+                ?: "131.0.0.0"
+            return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chromeVersion Safari/537.36"
+        }
 
         /** The in-page view of a document: where it is, and whether it is done. */
         private val DOCUMENT_PROBE_SCRIPT =

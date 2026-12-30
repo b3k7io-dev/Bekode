@@ -63,53 +63,15 @@ private var lastTipShownAt = Long.MIN_VALUE / 2
  */
 @Composable
 internal fun RunTipHost(
-    busy: Boolean,
-    isChat: Boolean,
-    settings: AppSettings,
-    onShown: (cursor: Int) -> Unit,
-    onOpen: (RunTip) -> Unit,
-    onTurnOff: () -> Unit,
+    @Suppress("UNUSED_PARAMETER") busy: Boolean,
+    @Suppress("UNUSED_PARAMETER") isChat: Boolean,
+    @Suppress("UNUSED_PARAMETER") settings: AppSettings,
+    @Suppress("UNUSED_PARAMETER") onShown: (cursor: Int) -> Unit,
+    @Suppress("UNUSED_PARAMETER") onOpen: (RunTip) -> Unit,
+    @Suppress("UNUSED_PARAMETER") onTurnOff: () -> Unit,
 ) {
-    var tipId by rememberSaveable { mutableStateOf<String?>(null) }
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    // Kept after dismissal so the exit animation still has content.
-    var shown by remember { mutableStateOf<RunTip?>(null) }
-    val latest by rememberUpdatedState(settings)
-    val latestShown by rememberUpdatedState(onShown)
-    LaunchedEffect(tipId) { tipId?.let { id -> RunTips.all.firstOrNull { it.id == id }?.let { shown = it } } }
-    LaunchedEffect(busy, isChat, expanded) {
-        if (busy) {
-            if (tipId != null) return@LaunchedEffect
-            delay(RunTips.DELAY_MS)
-            val now = SystemClock.elapsedRealtime()
-            if (now - lastTipShownAt < RunTips.COOLDOWN_MS) return@LaunchedEffect
-            RunTips.next(latest, isChat)?.let { (tip, cursor) ->
-                lastTipShownAt = now
-                expanded = false
-                tipId = tip.id
-                latestShown(cursor)
-            }
-        } else if (tipId != null && !expanded) {
-            delay(RunTips.LINGER_MS)
-            tipId = null
-        }
-    }
-    AnimatedVisibility(
-        visible = tipId != null && settings.runTipsEnabled,
-        enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
-        exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom),
-    ) {
-        shown?.let { tip ->
-            RunTipCard(
-                tip = tip,
-                expanded = expanded,
-                onToggle = { expanded = !expanded },
-                onDismiss = { tipId = null },
-                onOpen = { tipId = null; onOpen(tip) },
-                onTurnOff = { tipId = null; onTurnOff() },
-            )
-        }
-    }
+    // Hidden in the flat editorial UI to keep the transcript chrome minimal.
+    return
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

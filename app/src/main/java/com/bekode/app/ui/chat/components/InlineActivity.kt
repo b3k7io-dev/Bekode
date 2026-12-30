@@ -91,12 +91,7 @@ internal fun InlineActivityRow(
         WorkState.Running -> scheme.primary
         else -> scheme.onSurfaceVariant
     }
-    val breathe = if (working) {
-        val pulse by rememberInfiniteTransition(label = "activity icon").animateFloat(0.45f, 1f,
-            infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Reverse), label = "activity icon pulse")
-        pulse
-    } else 1f
-    val turn by animateFloatAsState(if (expanded) 180f else 0f, bouncySpec(), label = "activity chevron")
+    val turn by animateFloatAsState(if (expanded) 180f else 0f, fastEffectsSpec(), label = "activity chevron")
     val status = when (state) {
         WorkState.Failed -> context.getString(R.string.ui_failed_64)
         WorkState.Waiting, WorkState.Running -> context.getString(R.string.chat_working)
@@ -104,15 +99,15 @@ internal fun InlineActivityRow(
     }
     Column(modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().heightIn(min = 30.dp).clip(RoundedCornerShape(6.dp))
                 .then(if (content != null) Modifier.clickable(role = Role.Button,
                     onClickLabel = context.getString(if (expanded) R.string.ui_collapse else R.string.ui_expand), onClick = onToggle) else Modifier)
                 .semantics { status?.let { stateDescription = it } }
-                .padding(horizontal = 6.dp, vertical = 6.dp),
+                .padding(horizontal = 6.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(icon, null, Modifier.size(18.dp).graphicsLayer { alpha = breathe }, tint = tint)
+            Icon(icon, null, Modifier.size(15.dp), tint = tint)
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val titleStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
                 Box(Modifier.weight(1f, fill = false)) {
@@ -129,8 +124,8 @@ internal fun InlineActivityRow(
                     color = scheme.onSurfaceVariant.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (count != null && count > 1) Text("$count", style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant, modifier = Modifier.clip(RoundedCornerShape(50))
-                    .background(scheme.surfaceContainerHigh).padding(horizontal = 7.dp, vertical = 2.dp))
+                color = scheme.onSurfaceVariant, modifier = Modifier.clip(RoundedCornerShape(4.dp))
+                    .background(scheme.surfaceContainerHigh).padding(horizontal = 5.dp, vertical = 1.dp))
             if (state == WorkState.Failed) Text(context.getString(R.string.ui_failed_64),
                 style = MaterialTheme.typography.labelSmall, color = scheme.error)
             trailing?.invoke()
@@ -162,7 +157,15 @@ internal fun InlineActivityRow(
 
 @Composable
 private fun InlineTitle(text: String, working: Boolean, state: WorkState, style: androidx.compose.ui.text.TextStyle) {
-    if (working) ChatShimmerText(text, running = true, style = style)
-    else Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        color = if (state == WorkState.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+    Text(
+        text,
+        style = style,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        color = when {
+            state == WorkState.Failed -> MaterialTheme.colorScheme.error
+            working -> MaterialTheme.colorScheme.onSurface
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        },
+    )
 }

@@ -11,6 +11,11 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.OutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+import kotlinx.coroutines.currentCoroutineContext
 
 /**
  * File-manager operations layered on [FsNode] primitives so they behave the
@@ -65,6 +70,126 @@ object FileOps {
             }
             moved
         }
+
+    /**
+     * Safely renames [node] inside [parentDir] using [FileNameRules].
+     * Case-only renames (e.g. readme.md -> README.md) go through a temporary
+     * sibling name so case-insensitive filesystems do not fail or lose data.
+     */
+    suspend fun rename(node: FsNode, parentDir: FsNode, rawNewName: String): FsNode =
+        withContext(Dispatchers.IO) {
+            val siblings = parentDir.list().mapTo(HashSet()) { it.name }
+            val validation = FileNameRules.validate(
+                raw = rawNewName,
+                takenNames = siblings,
+                currentName = node.name,
+                isDirectory = node.isDirectory,
+            )
+            if (!validation.isValid) {
+                throw ToolFailure(validation.errorMessage ?: "Недопустимое имя: $rawNewName")
+            }
+            val newName = validation.trimmed
+            if (newName == node.name) return@withContext node
+
+            val isCaseOnly = newName.equals(node.name, ignoreCase = true)
+            if (isCaseOnly) {
+                val tempName = uniqueWithin(".bekode-rename-${System.nanoTime()}") { it !in siblings }
+                if (!node.renameTo(tempName)) {
+                    throw ToolFailure("Не удалось переименовать «${node.name}»")
+                }
+                val tempNode = node.resolveSiblingIn(parentDir, tempName)
+                if (!tempNode.renameTo(newName)) {
+                    // Best-effort rollback so the item is never left under a temp name.
+                    runCatching { tempNode.renameTo(node.name) }
+                    throw ToolFailure("Не удалось изменить регистр имени на «$newName»")
+                }
+                return@withContext tempNode.resolveSiblingIn(parentDir, newName)
+            }
+
+            if (!node.renameTo(newName)) {
+                throw ToolFailure("Не удалось переименовать «${node.name}» в «$newName»")
+            }
+            node.resolveSiblingIn(parentDir, newName)
+        }
+
+    /** Duplicates [src] inside [parentDir] using [copy] and [uniqueChildName]. */
+    suspend fun duplicate(src: FsNode, parentDir: FsNode): FsNode =
+        copy(src, parentDir, src.name, preserveAll = true)
+
+    /** Collects file/folder metadata including recursive folder size and SHA-256 for files. */
+    suspend fun propertiesOf(node: FsNode): FileProperties = withContext(Dispatchers.IO) {
+        val ctx = currentCoroutineContext()
+        val real = realFileOrNull(node)
+        if (node.isDirectory) {
+            var totalSize = 0L
+            var files = 0
+            var dirs = 0
+            fun walk(dir: FsNode, depth: Int) {
+                if (depth > 100) return
+                for (child in dir.list()) {
+                    ctx.ensureActive()
+                    val childFile = realFileOrNull(child)
+                    if (childFile != null && java.nio.file.Files.isSymbolicLink(childFile.toPath())) continue
+                    if (child.isDirectory) {
+                        dirs++
+                        walk(child, depth + 1)
+                    } else {
+                        files++
+                        totalSize += child.length.coerceAtLeast(0L)
+                    }
+                }
+            }
+            walk(node, 0)
+            FileProperties(
+                name = node.name,
+                relPath = node.relPath,
+                absolutePath = real?.absolutePath,
+                isDirectory = true,
+                sizeBytes = totalSize,
+                fileCount = files,
+                dirCount = dirs,
+                lastModified = node.lastModified,
+                mimeType = null,
+                sha256 = null,
+            )
+        } else {
+            val size = node.length.coerceAtLeast(0L)
+            val hash = if (size <= MAX_HASH_BYTES) {
+                runCatching {
+                    val digest = java.security.MessageDigest.getInstance("SHA-256")
+                    val buf = ByteArray(16 * 1024)
+                    val stream = node.openInputStream() ?: return@runCatching null
+                    stream.buffered().use { input ->
+                        while (true) {
+                            ctx.ensureActive()
+                            val read = input.read(buf)
+                            if (read < 0) break
+                            digest.update(buf, 0, read)
+                        }
+                    }
+                    digest.digest().joinToString("") { "%02x".format(it) }
+                }.getOrNull()
+            } else {
+                null
+            }
+            FileProperties(
+                name = node.name,
+                relPath = node.relPath,
+                absolutePath = real?.absolutePath,
+                isDirectory = false,
+                sizeBytes = size,
+                fileCount = 1,
+                dirCount = 0,
+                lastModified = node.lastModified,
+                mimeType = mimeTypeFor(node.name),
+                sha256 = hash,
+            )
+        }
+    }
+
+    private const val MAX_HASH_BYTES = 200L * 1024L * 1024L
+
+    fun mimeTypeFor(name: String): String = mimeForName(name)
 
     private fun checkDestination(src: FsNode, dest: FsNode) {
         val source = com.bekode.app.workspace.normalizeRelPath(src.relPath)
@@ -169,26 +294,347 @@ object FileOps {
         })
     }
 
-    internal fun writeShareZip(nodes: List<FsNode>, output: java.io.OutputStream) {
-        java.util.zip.ZipOutputStream(output).use { zip ->
+    const val MAX_ZIP_ENTRIES = 10_000
+    const val MAX_ZIP_UNCOMPRESSED_BYTES = 512L * 1024L * 1024L
+    const val MAX_ZIP_COMPRESSION_RATIO = 100L
+    private const val ZIP_RATIO_CHECK_THRESHOLD = 1L * 1024L * 1024L
+
+    fun isZipArchiveName(name: String): Boolean {
+        val ext = name.substringAfterLast('.', "").lowercase()
+        return name.contains('.') && (ext == "zip" || ext == "jar")
+    }
+
+    fun defaultArchiveName(nodes: List<FsNode>): String {
+        val raw = when (nodes.size) {
+            1 -> nodes.first().name.trim().ifEmpty { "archive" }
+            else -> "archive"
+        }
+        return if (raw.endsWith(".zip", ignoreCase = true)) raw else "$raw.zip"
+    }
+
+    fun defaultExtractFolderName(archiveName: String): String {
+        val trimmed = archiveName.trim()
+        val base = when {
+            trimmed.endsWith(".zip", ignoreCase = true) -> trimmed.dropLast(4)
+            trimmed.endsWith(".jar", ignoreCase = true) -> trimmed.dropLast(4)
+            else -> trimmed
+        }.trim()
+        return base.takeIf { it.isNotEmpty() && it != "." && it != ".." } ?: "extracted"
+    }
+
+    /**
+     * Normalizes and validates a ZIP entry path, blocking Zip Slip traversal,
+     * absolute paths, drive prefixes, and NUL bytes. Returns empty string for
+     * harmless root directory markers.
+     */
+    internal fun validateZipEntryPath(entryName: String): String {
+        if (entryName.contains('\u0000')) {
+            throw ToolFailure("Небезопасная запись в архиве (NUL): $entryName")
+        }
+        val unified = entryName.replace('\\', '/')
+        if (unified.startsWith("/") || Regex("^[A-Za-z]:").containsMatchIn(unified)) {
+            throw ToolFailure("Небезопасный абсолютный путь в архиве: $entryName")
+        }
+        val rawSegments = unified.split('/')
+        val clean = mutableListOf<String>()
+        for (segment in rawSegments) {
+            if (segment.isEmpty()) continue
+            if (segment == "." || segment == "..") {
+                throw ToolFailure("Заблокирован небезопасный путь в архиве (Zip Slip): $entryName")
+            }
+            clean += segment
+        }
+        return clean.joinToString("/")
+    }
+
+    internal fun checkZipBomb(
+        entryCount: Int,
+        totalBytes: Long,
+        entryCompressed: Long,
+        entryUncompressed: Long,
+    ) {
+        if (entryCount > MAX_ZIP_ENTRIES) {
+            throw ToolFailure("Архив содержит слишком много записей (лимит $MAX_ZIP_ENTRIES).")
+        }
+        if (totalBytes > MAX_ZIP_UNCOMPRESSED_BYTES) {
+            throw ToolFailure("Превышен лимит распакованного размера (${MAX_ZIP_UNCOMPRESSED_BYTES / (1024 * 1024)} МБ).")
+        }
+        if (entryCompressed > 0L && entryUncompressed > ZIP_RATIO_CHECK_THRESHOLD &&
+            entryUncompressed / entryCompressed > MAX_ZIP_COMPRESSION_RATIO
+        ) {
+            throw ToolFailure("Обнаружен подозрительный коэффициент сжатия (возможная zip-бомба).")
+        }
+    }
+
+    internal fun writeShareZip(nodes: List<FsNode>, output: OutputStream) {
+        writeZipEntries(
+            nodes = nodes,
+            output = output,
+            excludeHeavyFolders = false,
+            excludeRelPath = null,
+            onProgress = null,
+        )
+    }
+
+    private fun writeZipEntries(
+        nodes: List<FsNode>,
+        output: OutputStream,
+        excludeHeavyFolders: Boolean,
+        excludeRelPath: String?,
+        checkCancelled: (() -> Unit)? = null,
+        onProgress: ((ZipProgress) -> Unit)?,
+    ): Pair<Int, Long> {
+        var fileCount = 0
+        var totalBytes = 0L
+        val normalizedExclude = excludeRelPath?.let { com.bekode.app.workspace.normalizeRelPath(it) }
+        val buffer = ByteArray(16 * 1024)
+        ZipOutputStream(output).use { zip ->
             fun append(node: FsNode, path: String, depth: Int) {
-                require(depth < 100) { "Folder nesting is too deep to share." }
+                checkCancelled?.invoke()
+                require(depth < 100) { "Слишком глубокая вложенность папок для архивации." }
+                val normalizedNode = com.bekode.app.workspace.normalizeRelPath(node.relPath)
+                if (normalizedExclude != null && normalizedNode == normalizedExclude) return
                 realFileOrNull(node)?.let {
-                    require(!java.nio.file.Files.isSymbolicLink(it.toPath())) { "Cannot archive symbolic link: ${node.name}" }
+                    require(!java.nio.file.Files.isSymbolicLink(it.toPath())) {
+                        "Невозможно добавить символическую ссылку в архив: ${node.name}"
+                    }
                 }
                 if (node.isDirectory) {
-                    zip.putNextEntry(java.util.zip.ZipEntry("$path/"))
+                    if (excludeHeavyFolders && depth > 0 && skip(node.name)) return
+                    zip.putNextEntry(ZipEntry("$path/"))
                     zip.closeEntry()
-                    node.list().forEach { append(it, "$path/${it.name}", depth + 1) }
+                    node.list().forEach { child ->
+                        if (excludeHeavyFolders && skip(child.name)) return@forEach
+                        append(child, "$path/${child.name}", depth + 1)
+                    }
                 } else {
-                    zip.putNextEntry(java.util.zip.ZipEntry(path))
-                    node.openInputStream()?.use { it.copyTo(zip) }
-                        ?: throw ToolFailure("Could not read ${node.name}")
+                    zip.putNextEntry(ZipEntry(path))
+                    val stream = node.openInputStream()
+                        ?: throw ToolFailure("Не удалось прочитать ${node.name}")
+                    stream.use { input ->
+                        while (true) {
+                            checkCancelled?.invoke()
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            zip.write(buffer, 0, read)
+                            totalBytes += read
+                        }
+                    }
                     zip.closeEntry()
+                    fileCount++
+                    onProgress?.invoke(ZipProgress(fileCount, 0, node.name, totalBytes))
                 }
             }
-            nodes.forEach { append(it, it.name, 0) }
+            nodes.forEach { node ->
+                if (excludeHeavyFolders && skip(node.name)) return@forEach
+                append(node, node.name, 0)
+            }
         }
+        return fileCount to totalBytes
+    }
+
+    /**
+     * Compresses [nodes] into a ZIP file inside [destDir]. Writes to a temporary
+     * file first so failed or cancelled runs never leave a partial archive.
+     */
+    suspend fun compressToZip(
+        nodes: List<FsNode>,
+        destDir: FsNode,
+        archiveName: String,
+        excludeHeavyFolders: Boolean = true,
+        onProgress: ((ZipProgress) -> Unit)? = null,
+    ): ZipCompressResult = withContext(Dispatchers.IO) {
+        if (nodes.isEmpty()) throw ToolFailure("Выберите файлы или папки для сжатия.")
+        if (!destDir.isDirectory) throw ToolFailure("Целевая директория недоступна.")
+        val rawName = archiveName.trim().ifEmpty { defaultArchiveName(nodes) }
+        val normalizedName = if (rawName.endsWith(".zip", ignoreCase = true)) rawName else "$rawName.zip"
+        if (normalizedName.contains('/') || normalizedName.contains('\\') || normalizedName.contains('\u0000') ||
+            normalizedName == "." || normalizedName == ".."
+        ) {
+            throw ToolFailure("Недопустимое имя архива: $normalizedName")
+        }
+        val targetName = uniqueChildName(destDir, normalizedName)
+        val ctx = currentCoroutineContext()
+        val tempFile = File.createTempFile("bekode-zip-", ".zip")
+        var createdTarget: FsNode? = null
+        try {
+            val destRel = com.bekode.app.workspace.normalizeRelPath(destDir.relPath)
+            val plannedTargetRel = if (destRel == "." || destRel == "/") targetName else "$destRel/$targetName"
+            val (count, bytes) = tempFile.outputStream().buffered().use { out ->
+                writeZipEntries(
+                    nodes = nodes,
+                    output = out,
+                    excludeHeavyFolders = excludeHeavyFolders,
+                    excludeRelPath = plannedTargetRel,
+                    checkCancelled = { ctx.ensureActive() },
+                    onProgress = onProgress,
+                )
+            }
+            ctx.ensureActive()
+            val target = destDir.createFile(targetName)
+            createdTarget = target
+            tempFile.inputStream().buffered().use { input -> target.writeFrom(input) }
+            ZipCompressResult(target, count, bytes)
+        } catch (error: Exception) {
+            createdTarget?.let { runCatching { it.delete() } }
+            throw error
+        } finally {
+            runCatching { tempFile.delete() }
+        }
+    }
+
+    /** Lists entries inside a ZIP/JAR archive without extracting files. */
+    suspend fun listZipEntries(archive: FsNode): List<ZipEntryInfo> = withContext(Dispatchers.IO) {
+        if (!archive.isFile) throw ToolFailure("Архив не является файлом.")
+        val ctx = currentCoroutineContext()
+        val result = mutableListOf<ZipEntryInfo>()
+        val input = archive.openInputStream()
+            ?: throw ToolFailure("Не удалось открыть ${archive.name}")
+        input.buffered().use { buffered ->
+            ZipInputStream(buffered).use { zis ->
+                while (true) {
+                    ctx.ensureActive()
+                    val entry = zis.nextEntry ?: break
+                    val safeName = validateZipEntryPath(entry.name)
+                    if (safeName.isNotEmpty()) {
+                        result += ZipEntryInfo(
+                            name = safeName,
+                            isDirectory = entry.isDirectory,
+                            size = entry.size,
+                            compressedSize = entry.compressedSize,
+                        )
+                        if (result.size > MAX_ZIP_ENTRIES) {
+                            throw ToolFailure("Архив содержит слишком много записей (лимит $MAX_ZIP_ENTRIES).")
+                        }
+                    }
+                    zis.closeEntry()
+                }
+            }
+        }
+        result
+    }
+
+    /**
+     * Safely extracts a ZIP/JAR archive into [destDir] (or a unique subfolder inside it),
+     * enforcing Zip Slip path checks and real-byte zip-bomb limits.
+     */
+    suspend fun extractZip(
+        archive: FsNode,
+        destDir: FsNode,
+        intoSubfolder: Boolean = true,
+        onProgress: ((ZipProgress) -> Unit)? = null,
+    ): ZipExtractResult = withContext(Dispatchers.IO) {
+        if (!archive.isFile) throw ToolFailure("Архив не является файлом.")
+        if (!destDir.isDirectory) throw ToolFailure("Целевая папка недоступна.")
+        val ctx = currentCoroutineContext()
+        val rootDir = if (intoSubfolder) {
+            val folderName = uniqueChildName(destDir, defaultExtractFolderName(archive.name))
+            destDir.createDir(folderName)
+        } else {
+            destDir
+        }
+        val rootCanonical = realFileOrNull(rootDir)?.canonicalFile?.toPath()
+        val dirCache = hashMapOf("" to rootDir)
+
+        fun ensureDirectory(relDir: String): FsNode {
+            if (relDir.isEmpty()) return rootDir
+            dirCache[relDir]?.let { return it }
+            val parts = relDir.split('/')
+            var current = rootDir
+            var acc = ""
+            for (part in parts) {
+                acc = if (acc.isEmpty()) part else "$acc/$part"
+                val cached = dirCache[acc]
+                if (cached != null) {
+                    current = cached
+                } else {
+                    val existing = current.list().firstOrNull { it.name == part }
+                    val next = when {
+                        existing == null -> current.createDir(part)
+                        existing.isDirectory -> existing
+                        else -> current.createDir(uniqueChildName(current, part))
+                    }
+                    dirCache[acc] = next
+                    current = next
+                }
+            }
+            return current
+        }
+
+        val input = archive.openInputStream()
+            ?: throw ToolFailure("Не удалось открыть ${archive.name}")
+        var entryCount = 0
+        var fileCount = 0
+        var dirCount = 0
+        var totalBytes = 0L
+        val buffer = ByteArray(16 * 1024)
+        try {
+            input.buffered().use { buffered ->
+                ZipInputStream(buffered).use { zis ->
+                    while (true) {
+                        ctx.ensureActive()
+                        val entry = zis.nextEntry ?: break
+                        val safePath = validateZipEntryPath(entry.name)
+                        if (safePath.isEmpty()) {
+                            zis.closeEntry()
+                            continue
+                        }
+                        entryCount++
+                        checkZipBomb(entryCount, totalBytes, entry.compressedSize, entry.size.coerceAtLeast(0L))
+                        if (rootCanonical != null) {
+                            val candidate = rootCanonical.resolve(safePath).normalize()
+                            if (!candidate.startsWith(rootCanonical)) {
+                                throw ToolFailure("Заблокирован небезопасный путь в архиве (Zip Slip): ${entry.name}")
+                            }
+                        }
+                        if (entry.isDirectory) {
+                            ensureDirectory(safePath)
+                            dirCount++
+                        } else {
+                            val parentPath = safePath.substringBeforeLast('/', "")
+                            val fileName = safePath.substringAfterLast('/')
+                            val parentNode = ensureDirectory(parentPath)
+                            val targetName = if (intoSubfolder && parentNode.list().none { it.name == fileName }) {
+                                fileName
+                            } else {
+                                uniqueChildName(parentNode, fileName)
+                            }
+                            val targetFile = parentNode.createFile(targetName)
+                            val tempOut = File.createTempFile("bekode-extract-", ".tmp")
+                            var entryBytes = 0L
+                            try {
+                                tempOut.outputStream().buffered().use { out ->
+                                    while (true) {
+                                        ctx.ensureActive()
+                                        val read = zis.read(buffer)
+                                        if (read < 0) break
+                                        entryBytes += read
+                                        totalBytes += read
+                                        checkZipBomb(entryCount, totalBytes, entry.compressedSize, entryBytes)
+                                        out.write(buffer, 0, read)
+                                    }
+                                }
+                                tempOut.inputStream().buffered().use { src -> targetFile.writeFrom(src) }
+                                fileCount++
+                                onProgress?.invoke(ZipProgress(entryCount, 0, safePath, totalBytes))
+                            } catch (error: Exception) {
+                                runCatching { targetFile.delete() }
+                                throw error
+                            } finally {
+                                runCatching { tempOut.delete() }
+                            }
+                        }
+                        zis.closeEntry()
+                    }
+                }
+            }
+        } catch (error: Exception) {
+            if (intoSubfolder) {
+                runCatching { rootDir.delete() }
+            }
+            throw error
+        }
+        ZipExtractResult(rootDir, fileCount, dirCount, totalBytes)
     }
 
     /** Reads [node]'s bytes and stages them under cache/shared for sharing. */
@@ -309,3 +755,43 @@ object FileOps {
 }
 
 internal data class FileBatchResult(val completed: Set<String>, val failures: Map<String, String>)
+
+data class ZipEntryInfo(
+    val name: String,
+    val isDirectory: Boolean,
+    val size: Long,
+    val compressedSize: Long,
+)
+
+data class ZipProgress(
+    val current: Int,
+    val total: Int,
+    val currentName: String,
+    val bytes: Long,
+)
+
+data class ZipCompressResult(
+    val archive: FsNode,
+    val fileCount: Int,
+    val totalBytes: Long,
+)
+
+data class ZipExtractResult(
+    val targetDir: FsNode,
+    val extractedFiles: Int,
+    val extractedDirs: Int,
+    val totalBytes: Long,
+)
+
+data class FileProperties(
+    val name: String,
+    val relPath: String,
+    val absolutePath: String?,
+    val isDirectory: Boolean,
+    val sizeBytes: Long,
+    val fileCount: Int,
+    val dirCount: Int,
+    val lastModified: Long,
+    val mimeType: String?,
+    val sha256: String?,
+)

@@ -94,16 +94,18 @@ internal fun AgentStatusBar(action: String?, busy: Boolean, shape: LogoShape = L
             modifier = Modifier
                 .fillMaxWidth()
                 .background(scheme.surface)
-                .padding(horizontal = 14.dp, vertical = 6.dp),
+                .padding(horizontal = 14.dp, vertical = 4.dp),
         ) {
-            HarnessActivityLogo(shape, scheme.primary, Modifier.size(18.dp), animate = motion)
-            Spacer(Modifier.width(10.dp))
-            androidx.compose.animation.AnimatedContent(action.orEmpty(), transitionSpec = {
-                (androidx.compose.animation.slideInVertically(tween(240)) { it } + fadeIn(tween(200))) togetherWith
-                    (androidx.compose.animation.slideOutVertically(tween(180)) { -it } + fadeOut(tween(120)))
-            }, label = "Agent status line", modifier = Modifier.weight(1f)) { text ->
-                ChatShimmerText(text, running = motion, style = MaterialTheme.typography.labelMedium)
-            }
+            HarnessActivityLogo(shape, scheme.primary, Modifier.size(14.dp), animate = motion)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                action.orEmpty(),
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

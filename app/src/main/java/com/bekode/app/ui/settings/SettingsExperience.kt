@@ -30,24 +30,21 @@ import com.bekode.app.ui.theme.expressiveEffectsSpec
 internal fun SettingsFeatureRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit,
     expanded: Boolean? = null, modifier: Modifier = Modifier) {
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) .985f else 1f, expressiveSpatialSpec(), label = "Settings press")
     val stateLabel = stringResource(if (expanded == true) com.bekode.app.R.string.settings_disclosure_expanded else com.bekode.app.R.string.settings_disclosure_collapsed)
-    val rotation by animateFloatAsState(if (expanded == true) 180f else 0f, expressiveSpatialSpec(), label = "Settings disclosure")
-    val corner by animateDpAsState(if (pressed) 32.dp else SettingsOuterCorner, expressiveSpatialSpec(), label = "Settings corner")
+    val rotation by animateFloatAsState(if (expanded == true) 180f else 0f, androidx.compose.animation.core.tween(150), label = "Settings disclosure")
     Surface(onClick = onClick, interactionSource = interaction, color = MaterialTheme.colorScheme.surfaceContainer,
         border = settingsPanelBorder(),
-        shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)), modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale }
+        shape = RoundedCornerShape(SettingsOuterCorner), modifier = modifier.fillMaxWidth()
             .semantics { if (expanded != null) stateDescription = stateLabel }) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            SettingsIconBadge(icon, SettingsTone.PRIMARY, 44.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SettingsIconBadge(icon, SettingsTone.PRIMARY, 32.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(title, style = MaterialTheme.typography.bodyMedium)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(if (expanded == null) Icons.Rounded.ChevronRight else Icons.Rounded.ExpandMore, null,
-                Modifier.size(20.dp).graphicsLayer { rotationZ = rotation }, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Modifier.size(18.dp).graphicsLayer { rotationZ = rotation }, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

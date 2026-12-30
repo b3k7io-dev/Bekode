@@ -98,7 +98,7 @@ internal fun PermissionModeButton(
             glassDecoration = false,
             modifier = Modifier.size(size).testTag("composer-permission")
                 .semantics { contentDescription = label },
-            shape = CircleShape,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
             colors = IconButtonDefaults.iconButtonColors(containerColor = container, contentColor = tint),
         ) {
             AnimatedContent(

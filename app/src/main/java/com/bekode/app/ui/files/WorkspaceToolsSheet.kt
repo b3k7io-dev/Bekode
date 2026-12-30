@@ -204,7 +204,7 @@ internal fun WorkspaceToolsSheet(
         ModalBottomSheet(
             onDismissRequest = { if (!applying) onDismiss() },
             sheetState = sheetState,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             Column(Modifier.fillMaxWidth().fillMaxHeight(.94f).imePadding().padding(horizontal = 16.dp)) {
@@ -214,7 +214,7 @@ internal fun WorkspaceToolsSheet(
                             WorkspaceToolMode.FILES -> uiContext.getString(R.string.ui_quick_open)
                             WorkspaceToolMode.SEARCH -> uiContext.getString(R.string.ui_project_search)
                             WorkspaceToolMode.COMMANDS -> uiContext.getString(R.string.ui_command_palette)
-                        }, style = MaterialTheme.typography.headlineSmall)
+                        }, style = MaterialTheme.typography.titleMedium)
                         Text(if (preview != null) uiContext.getString(R.string.ui_choose_which_files_to_update) else uiContext.getString(R.string.ui_current_workspace), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -246,7 +246,7 @@ internal fun WorkspaceToolsSheet(
                                             }
                                         } else false
                                     }.semanticsDescription(when(mode) { WorkspaceToolMode.FILES -> uiContext.getString(R.string.ui_file_name_or_path); WorkspaceToolMode.SEARCH -> uiContext.getString(R.string.ui_find_in_project); WorkspaceToolMode.COMMANDS -> uiContext.getString(R.string.ui_search_commands) }),
-                                    enabled = !applying, singleLine = true, shape = CircleShape,
+                                    enabled = !applying, singleLine = true, shape = RoundedCornerShape(6.dp),
                                     label = { Text(when(mode) { WorkspaceToolMode.FILES -> uiContext.getString(R.string.ui_file_name_or_path); WorkspaceToolMode.SEARCH -> uiContext.getString(R.string.ui_find_in_project); WorkspaceToolMode.COMMANDS -> uiContext.getString(R.string.ui_search_commands) }) },
                                     leadingIcon = { Icon(if (mode == WorkspaceToolMode.COMMANDS) Icons.Outlined.Terminal else Icons.Outlined.Search, null) },
                                     trailingIcon = { if(query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, uiContext.getString(R.string.ui_clear_query)) } },
@@ -262,14 +262,14 @@ internal fun WorkspaceToolsSheet(
                                         FilterChip(replaceOpen, { replaceOpen = !replaceOpen }, label = { Text(uiContext.getString(R.string.ui_replace)) })
                                     }
                                     if (filtersOpen) {
-                                        OutlinedTextField(include, { include = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(uiContext.getString(R.string.ui_include_files)) }, placeholder = { Text("**/*.kt, **/*.js") }, shape = RoundedCornerShape(16.dp))
+                                        OutlinedTextField(include, { include = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(uiContext.getString(R.string.ui_include_files)) }, placeholder = { Text("**/*.kt, **/*.js") }, shape = RoundedCornerShape(6.dp))
                                         Spacer(Modifier.height(6.dp))
-                                        OutlinedTextField(exclude, { exclude = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(uiContext.getString(R.string.ui_exclude_files)) }, placeholder = { Text("**/generated/**") }, shape = RoundedCornerShape(16.dp))
+                                        OutlinedTextField(exclude, { exclude = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(uiContext.getString(R.string.ui_exclude_files)) }, placeholder = { Text("**/generated/**") }, shape = RoundedCornerShape(6.dp))
                                     }
                                     if (replaceOpen) {
                                         Spacer(Modifier.height(6.dp))
                                         OutlinedTextField(replacement, { replacement = it }, Modifier.fillMaxWidth().semanticsDescription(uiContext.getString(R.string.ui_replace_with)), singleLine = true, label = { Text(uiContext.getString(R.string.ui_replace_with)) },
-                                            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false), supportingText = if(regex) {{ Text(uiContext.getString(R.string.ui_use_1_for_capture_groups)) }} else null, shape = RoundedCornerShape(20.dp))
+                                            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false), supportingText = if(regex) {{ Text(uiContext.getString(R.string.ui_use_1_for_capture_groups)) }} else null, shape = RoundedCornerShape(6.dp))
                                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
                                             Button(onClick = ::review, enabled = !busy && resultOptions == options && result?.files?.isNotEmpty() == true && result?.limited == false) {
                                                 Icon(Icons.Outlined.Difference, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(uiContext.getString(R.string.ui_review_changes))
@@ -294,7 +294,12 @@ internal fun WorkspaceToolsSheet(
                             if (reviewed.isEmpty()) item { Text(uiContext.getString(R.string.ui_no_changes_the_replacement_produces_the_same)) }
                             items(reviewed, key = { it.change.source.path }) { row ->
                                 val path = row.change.source.path
-                                Surface(Modifier.padding(vertical = 3.dp), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+                                Surface(
+                                    Modifier.padding(vertical = 3.dp),
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainer,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                ) {
                                     Column(Modifier.fillMaxWidth()) {
                                         Row(Modifier.fillMaxWidth().padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                             Checkbox(path in selected, { checked -> selected = if(checked) selected + path else selected - path }, enabled = row.blocked == null && !applying)
@@ -330,21 +335,19 @@ internal fun WorkspaceToolsSheet(
                                 ExpressiveListRow(i, matchingCommands.size, command.title, subtitle = command.detail, selected = i == highlighted,
                                     onClick = command.action,
                                     modifier = Modifier.animateItem(fadeInSpec = expressiveEffectsSpec(), placementSpec = expressiveSpatialSpec(), fadeOutSpec = expressiveEffectsSpec()),
-                                    leading = { ExpressiveIconBadge(command.icon, selected = i == highlighted) },
-                                    trailing = { Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, Modifier.size(18.dp)) })
+                                    leading = { Icon(command.icon, null, Modifier.size(18.dp), tint = if (i == highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) },
+                                    trailing = { Icon(Icons.AutoMirrored.Outlined.ArrowForward, null, Modifier.size(16.dp)) })
                             }
                         }
                         mode == WorkspaceToolMode.FILES -> {
-                            item { Text(if(query.isBlank()) uiContext.getString(R.string.ui_project_files) else "${files.size} matching ${if(files.size == 1) "file" else "files"}", Modifier.padding(start = 16.dp, top = 6.dp, bottom = 8.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
+                            item { Text(if(query.isBlank()) uiContext.getString(R.string.ui_project_files) else "${files.size} matching ${if(files.size == 1) "file" else "files"}", Modifier.padding(start = 16.dp, top = 6.dp, bottom = 6.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
                             if(files.isEmpty() && index != null) item { ExpressiveEmptyState(Icons.Outlined.Search, uiContext.getString(R.string.ui_no_matching_files), seed = 4) }
                             itemsIndexed(files, key = { _, it -> it }) { i, path ->
                                 ExpressiveListRow(i, files.size, path.substringAfterLast('/'), dense = true, selected = i == highlighted,
                                     subtitle = path.substringBeforeLast('/', uiContext.getString(R.string.ui_workspace_root_732)),
                                     onClick = { open(path, line) },
-                                    modifier = Modifier.semanticsDescription(uiContext.getString(R.string.ui_open_file_907, (path).toString()))
-                                        .animateItem(fadeInSpec = expressiveEffectsSpec(), placementSpec = expressiveSpatialSpec(), fadeOutSpec = expressiveEffectsSpec()),
-                                    leading = { ExpressiveIconBadge(Icons.Outlined.Description, size = 36.dp, selected = i == highlighted,
-                                        container = MaterialTheme.colorScheme.surfaceContainerHighest, tint = MaterialTheme.colorScheme.onSurfaceVariant) })
+                                    modifier = Modifier.semanticsDescription(uiContext.getString(R.string.ui_open_file_907, (path).toString())),
+                                    leading = { Icon(Icons.Outlined.Description, null, Modifier.size(18.dp), tint = if (i == highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) })
                             }
                             if(index?.limited == true) item { Text(uiContext.getString(R.string.ui_file_list_limited_to_10_000_files), style = MaterialTheme.typography.bodySmall) }
                         }

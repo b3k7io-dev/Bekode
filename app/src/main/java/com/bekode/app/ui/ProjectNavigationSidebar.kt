@@ -11,6 +11,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ripple
 import com.bekode.app.ui.common.ExpressiveIconButton
@@ -176,30 +177,31 @@ internal fun ProjectNavigationSidebar(
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!chatOnly) {
                 val turn by androidx.compose.animation.core.animateFloatAsState(if (toolsOpen) 180f else 0f,
-                    androidx.compose.animation.core.spring(0.6f, 500f), label = "tools chevron")
-                val panelShape = RoundedCornerShape(if (toolsOpen) 26.dp else 22.dp)
-                Column(Modifier.fillMaxWidth().clip(panelShape).harnessGlass(scheme.surfaceContainer, panelShape)) {
+                    androidx.compose.animation.core.tween(150), label = "tools chevron")
+                val panelShape = RoundedCornerShape(8.dp)
+                Column(Modifier.fillMaxWidth().clip(panelShape).background(scheme.surfaceContainer)
+                    .border(androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant), panelShape)) {
                     Row(Modifier.fillMaxWidth().clickable { toolsOpen = !toolsOpen }
                         .semantics { stateDescription = if (toolsOpen) uiContext.getString(R.string.ui_expanded) else uiContext.getString(R.string.ui_collapsed) }
-                        .heightIn(min = 52.dp).padding(start = 10.dp, end = 14.dp),
+                        .heightIn(min = 44.dp).padding(start = 10.dp, end = 12.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.size(32.dp).background(scheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
+                        Box(Modifier.size(28.dp).background(scheme.primaryContainer, RoundedCornerShape(6.dp)),
                             contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.Widgets, null, Modifier.size(17.dp), tint = scheme.onPrimaryContainer)
+                            Icon(Icons.Outlined.Widgets, null, Modifier.size(16.dp), tint = scheme.onPrimaryContainer)
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(uiContext.getString(R.string.ui_tools), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(uiContext.getString(R.string.ui_tools), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
                             Text(changesSummary ?: workspaceSummary, style = MaterialTheme.typography.labelSmall,
                                 color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(20.dp).graphicsLayer { rotationZ = turn },
+                        Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(18.dp).graphicsLayer { rotationZ = turn },
                             tint = scheme.onSurfaceVariant)
                     }
                     androidx.compose.animation.AnimatedVisibility(toolsOpen,
-                        enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.spring(0.75f, 420f)) +
-                            androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)),
-                        exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.spring(0.9f, 700f)) +
-                            androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))) {
+                        enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(160)) +
+                            androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(140)),
+                        exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(140)) +
+                            androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100))) {
                         Column(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 SidebarToolTile("Terminal", Icons.Outlined.Terminal, Modifier.weight(1f),
@@ -267,9 +269,8 @@ internal fun ProjectNavigationSidebar(
                     Button(onClick = onNewChat, enabled = projectCreationEnabled,
                         colors = if (glass) ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Transparent,
                             contentColor = scheme.onPrimaryContainer) else ButtonDefaults.buttonColors(containerColor = scheme.primaryContainer,
-                            contentColor = scheme.onPrimaryContainer), shape = RoundedCornerShape(20.dp),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp).heightIn(min = 56.dp)
-                            .then(if (glass) Modifier.harnessGlass(scheme.primaryContainer, RoundedCornerShape(20.dp)) else Modifier)) {
+                            contentColor = scheme.onPrimaryContainer), shape = RoundedCornerShape(6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).heightIn(min = 44.dp)) {
                         Icon(Icons.Outlined.EditNote, null, Modifier.size(21.dp)); Spacer(Modifier.width(10.dp))
                         androidx.compose.animation.AnimatedContent(chatOnly, transitionSpec = {
                             (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180, 60)) +
@@ -493,7 +494,7 @@ private fun SidebarProjectRow(project: WorkProjectEntity, expanded: Boolean, pin
                     style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1)
             }
             if (pinned) Icon(Icons.Outlined.PushPin, null, Modifier.size(12.dp), tint = scheme.onSurfaceVariant)
-            Text(count.toString(), Modifier.background(scheme.surfaceContainerHighest, CircleShape).padding(horizontal = 8.dp, vertical = 2.dp),
+            Text(count.toString(), Modifier.background(scheme.surfaceContainerHighest, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
                 style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
         }
         Box {
@@ -552,7 +553,7 @@ private fun SidebarWorkspaceHeader(workspace: ProjectEntity?, count: Int, open: 
     val corner by animateDpAsState(if (open) 14.dp else 22.dp, expressiveSpatialSpec(), label = "workspace row shape")
     val fill by animateColorAsState(if (holdsSelection) scheme.secondaryContainer else if (open) scheme.surface else scheme.surfaceContainer,
         expressiveEffectsSpec(), label = "workspace row color")
-    val badgeShape = if (open) MaterialShapes.Cookie6Sided.toShape() else CircleShape
+    val badgeShape = RoundedCornerShape(4.dp)
     val icon = when (workspace?.kind) {
         "APP" -> Icons.Outlined.PhoneAndroid
         "SSH" -> Icons.Outlined.Dns
@@ -582,7 +583,7 @@ private fun SidebarWorkspaceHeader(workspace: ProjectEntity?, count: Int, open: 
                 (androidx.compose.animation.slideOutVertically(expressiveSpatialSpec()) { -it } + androidx.compose.animation.fadeOut(expressiveEffectsSpec()))
         }, label = "workspace count") { shown ->
             Text(shown.toString(), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant,
-                modifier = Modifier.background(scheme.surfaceContainerHighest, CircleShape).padding(horizontal = 8.dp, vertical = 2.dp))
+                modifier = Modifier.background(scheme.surfaceContainerHighest, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 1.dp))
         }
     }
 }

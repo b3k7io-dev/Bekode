@@ -326,7 +326,8 @@ internal fun FloatingTaskPill(
                 Surface(Modifier.width(width).heightIn(max = maxPanelHeight)
                     // Any touch on the open list keeps it open; the pill closes it.
                     .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false); touchList() } },
-                    shape = RoundedCornerShape(20.dp), color = scheme.surfaceContainerHigh, shadowElevation = 9.dp) {
+                    shape = RoundedCornerShape(10.dp), color = scheme.surfaceContainerHigh, shadowElevation = 0.dp,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant)) {
                     Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 6.dp)) {
                         // One line of header: the title and the count, then the collapse button.
                         Row(Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -368,7 +369,7 @@ internal fun FloatingTaskPill(
         val elevation by animateDpAsState(if (lifted) 10.dp else 3.dp, expressiveEffectsSpec(), label = "Task pill elevation")
         val edge by animateColorAsState(if (expanded) scheme.primary.copy(alpha = .8f) else scheme.outline.copy(alpha = .45f),
             expressiveEffectsSpec(), label = "Task pill edge")
-        val shape = RoundedCornerShape(corner)
+        val shape = RoundedCornerShape(6.dp)
         Box(Modifier.size(with(density) { pillSize.width.toDp() }, with(density) { pillSize.height.toDp() })
             .pointerInput(Unit) { detectDragGestures(onDragStart = { lifted = true; dragStart() }, onDragEnd = { lifted = false; dragEnd() },
                 onDragCancel = { lifted = false; dragEnd() }, onDrag = { change, delta -> change.consume(); dragMove(delta) }) }
@@ -380,9 +381,8 @@ internal fun FloatingTaskPill(
                 onClick(label = toggleLabel) { onToggle(); true }
             },
             contentAlignment = Alignment.Center) {
-            Surface(Modifier.fillMaxSize().graphicsLayer { scaleX = scale.value; scaleY = scale.value }
-                .border(1.dp, edge, shape),
-                shape = shape, color = scheme.surfaceContainerHighest, shadowElevation = elevation) {
+            Surface(Modifier.fillMaxSize().border(1.dp, if (expanded) scheme.primary else scheme.outlineVariant, shape),
+                shape = shape, color = scheme.surfaceContainerHigh, shadowElevation = 0.dp) {
                 Row(Modifier.padding(start = 5.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TaskRing(progress, done, todos.size, allDone, finishedTask, bump)

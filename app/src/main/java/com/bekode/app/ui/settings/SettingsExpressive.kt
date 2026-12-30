@@ -85,17 +85,17 @@ import com.bekode.app.ui.theme.LocalStatusColors
  */
 
 /** Outer corner of a panel or group, and the small corner between two segments of one group. */
-internal val SettingsOuterCorner = 24.dp
-internal val SettingsInnerCorner = 6.dp
-internal val SettingsSegmentGap = 2.dp
+internal val SettingsOuterCorner = 8.dp
+internal val SettingsInnerCorner = 2.dp
+internal val SettingsSegmentGap = 1.dp
 
-/** Rounder than the app scale, so stock cards, dialogs, sheets, menus and fields match the panels. */
+/** Calm editorial shape scale aligned with the app theme. */
 private val SettingsShapes = Shapes(
-    extraSmall = RoundedCornerShape(12.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(8.dp),
+    large = RoundedCornerShape(10.dp),
+    extraLarge = RoundedCornerShape(14.dp),
 )
 
 /** The colour behind the panels, used to cut a gap between two rows of one panel. Unspecified when there is none. */
@@ -104,7 +104,7 @@ internal val LocalSettingsBackdrop = staticCompositionLocalOf { Color.Unspecifie
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SettingsExpressiveTheme(content: @Composable () -> Unit) {
-    MaterialTheme(motionScheme = MotionScheme.expressive(), shapes = SettingsShapes) {
+    MaterialTheme(shapes = SettingsShapes) {
         val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
         CompositionLocalProvider(
             LocalSettingsBackdrop provides if (glass) Color.Unspecified else MaterialTheme.colorScheme.surface,
@@ -113,15 +113,14 @@ internal fun SettingsExpressiveTheme(content: @Composable () -> Unit) {
     }
 }
 
-/** Panels are tonal and borderless; true black needs a hairline because its containers are nearly black too. */
+/** Flat editorial panels use a crisp 1dp hairline border. */
 @Composable
-internal fun settingsPanelBorder(): androidx.compose.foundation.BorderStroke? {
+internal fun settingsPanelBorder(): androidx.compose.foundation.BorderStroke {
     val scheme = MaterialTheme.colorScheme
-    return if (scheme.surfaceContainer.luminance() < 0.01f)
-        androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)) else null
+    return androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant)
 }
 
-/** Shape of row [index] of [count] in a segmented group: big corners outside, small ones between rows. */
+/** Shape of row [index] of [count] in a segmented group. */
 internal fun settingsSegmentShape(index: Int, count: Int): Shape {
     val top = if (index == 0) SettingsOuterCorner else SettingsInnerCorner
     val bottom = if (index == count - 1) SettingsOuterCorner else SettingsInnerCorner
@@ -129,8 +128,7 @@ internal fun settingsSegmentShape(index: Int, count: Int): Shape {
 }
 
 /**
- * One row of a segmented group. Pressing or selecting it morphs the small inner
- * corners out to the full radius, which is the expressive list behaviour.
+ * One flat row of a segmented settings group with calm hover/selection tint.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -146,25 +144,17 @@ internal fun SettingsSegment(
     content: @Composable () -> Unit,
 ) {
     val interaction = interactionSource ?: remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val round = pressed || selected
-    val spec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
-    val top by animateDpAsState(if (round || index == 0) SettingsOuterCorner else SettingsInnerCorner, spec, label = "segmentTop")
-    val bottom by animateDpAsState(if (round || index == count - 1) SettingsOuterCorner else SettingsInnerCorner, spec, label = "segmentBottom")
-    // A spring can undershoot, and a corner size below zero is rejected.
-    val t = top.coerceAtLeast(0.dp)
-    val b = bottom.coerceAtLeast(0.dp)
-    val shape = RoundedCornerShape(topStart = t, topEnd = t, bottomStart = b, bottomEnd = b)
+    val shape = settingsSegmentShape(index, count)
     val fill by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.secondaryContainer else color,
-        MaterialTheme.motionScheme.defaultEffectsSpec(), label = "segmentFill",
+        if (selected) MaterialTheme.colorScheme.primaryContainer else color,
+        androidx.compose.animation.core.tween(130), label = "segmentFill",
     )
     val onTarget = when {
-        selected -> MaterialTheme.colorScheme.onSecondaryContainer
+        selected -> MaterialTheme.colorScheme.onPrimaryContainer
         contentColor != Color.Unspecified -> contentColor
         else -> MaterialTheme.colorScheme.onSurface
     }
-    val onFill by animateColorAsState(onTarget, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "segmentContent")
+    val onFill by animateColorAsState(onTarget, androidx.compose.animation.core.tween(130), label = "segmentContent")
     val border = settingsPanelBorder()
     if (onClick != null) HarnessGlassSurface(
         onClick = onClick, modifier = modifier.fillMaxWidth(), shape = shape, color = fill, contentColor = onFill,

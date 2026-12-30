@@ -32,6 +32,7 @@ interface FsNode {
     val isDirectory: Boolean
     val isFile: Boolean
     val length: Long
+    val lastModified: Long get() = 0L
     val fileType: String get() = when { isDirectory -> "directory"; isFile -> "file"; else -> "special" }
 
     fun list(): List<FsNode>
@@ -159,6 +160,7 @@ class FileFsNode(val file: File, private val rootPath: java.nio.file.Path) : FsN
     override val isDirectory: Boolean get() = attributes()?.isDirectory == true
     override val isFile: Boolean get() = attributes()?.isRegularFile == true
     override val length: Long get() = attributes()?.size() ?: 0L
+    override val lastModified: Long get() = attributes()?.lastModifiedTime()?.toMillis() ?: 0L
     override val fileType: String get() = attributes()?.let {
         when { it.isDirectory -> "directory"; it.isRegularFile -> "file"; else -> "special" }
     } ?: "missing"
@@ -383,6 +385,7 @@ class SafFsNode(
     override val isDirectory: Boolean get() = exists && doc.isDirectory
     override val isFile: Boolean get() = exists && doc.isFile
     override val length: Long get() = doc.length()
+    override val lastModified: Long get() = doc.lastModified()
 
     override fun list(): List<FsNode> {
         if (!isDirectory) return emptyList()

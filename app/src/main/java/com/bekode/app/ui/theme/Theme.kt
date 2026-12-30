@@ -16,26 +16,21 @@ import com.bekode.app.data.ThemeMode
 import com.bekode.app.data.ProgressBarStyle
 import com.bekode.app.data.ThemePalette
 
-val LocalProgressBarStyle = staticCompositionLocalOf { ProgressBarStyle.SQUIGGLY }
+val LocalProgressBarStyle = staticCompositionLocalOf { ProgressBarStyle.FLAT }
 
 /** Chat density, line spacing and side margin from Appearance settings. */
 val LocalChatLayout = androidx.compose.runtime.compositionLocalOf { com.bekode.app.data.ChatLayoutStyle() }
 
 /**
- * App theme: Material You dynamic color on Android 12+, with a Google-blue–seeded
- * palette as the fallback, selectable tonal palettes and Google Sans Flex typography.
- *
- * Motion uses the standard (non-expressive) scheme: the app ships its own subtle
- * spring/tween specs via [defaultSpatialSpec] & friends, and the standard scheme
- * keeps M3 components' internal transitions (button shape morphs, indicator
- * behavior) calm instead of playful.
+ * App theme: Claude + Linear warm graphite / warm paper palettes with muted
+ * terracotta accent, tight radii, and calm non-expressive motion.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HarnessTheme(
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
-    dynamicColor: Boolean = true,
-    progressBarStyle: ProgressBarStyle = ProgressBarStyle.SQUIGGLY,
+    themeMode: ThemeMode = ThemeMode.DARK,
+    dynamicColor: Boolean = false,
+    progressBarStyle: ProgressBarStyle = ProgressBarStyle.FLAT,
     colorPalette: ThemePalette = ThemePalette.BLUE,
     customPalette: com.bekode.app.data.CustomThemePalette? = null,
     canvasSeed: Long? = null,

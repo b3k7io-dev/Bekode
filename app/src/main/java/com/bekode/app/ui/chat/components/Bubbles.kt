@@ -37,7 +37,6 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ripple
 import androidx.compose.ui.draw.clip
-import com.bekode.app.ui.common.expressivePressFeedback
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -82,14 +81,12 @@ internal fun UserBubble(
     val press = remember { MutableInteractionSource() }
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
-    val bubbleShape = RoundedCornerShape(18.dp, 18.dp, 5.dp, 18.dp)
+    val bubbleShape = RoundedCornerShape(10.dp)
     val hasBubble = text.isNotBlank() || fileChips.isNotEmpty() || (images.isNotEmpty() && imageDir == null)
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val bubbleMaxWidth = minOf(560.dp, maxWidth * 0.88f)
+        val bubbleMaxWidth = minOf(560.dp, maxWidth * 0.82f)
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            // Photos sit above the bubble as their own media block, like a messaging app,
-            // instead of stacking full-width rows inside the text bubble.
             if (images.isNotEmpty() && imageDir != null) {
                 UserImageGallery(
                     images = images,
@@ -103,9 +100,10 @@ internal fun UserBubble(
                 color = scheme.surfaceContainerHigh,
                 contentColor = scheme.onSurface,
                 shape = bubbleShape,
+                border = BorderStroke(1.dp, scheme.outlineVariant),
                 modifier = Modifier.widthIn(max = bubbleMaxWidth).let { m ->
                     if (onLongPress != null) {
-                        m.expressivePressFeedback(press).clip(bubbleShape)
+                        m.clip(bubbleShape)
                             .combinedClickable(interactionSource = press, indication = ripple(color = scheme.primary),
                                 onClick = {}, onLongClick = onLongPress)
                     } else m
@@ -113,7 +111,7 @@ internal fun UserBubble(
             ) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(horizontal = 15.dp, vertical = 10.dp),
+                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
                 ) {
                     if (imageDir == null) images.forEach { img ->
                         AttachmentChip(
@@ -146,9 +144,9 @@ internal fun AttachmentChip(
 ) {
     val scheme = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(6.dp),
         color = scheme.surfaceContainer,
-        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.45f)),
+        border = BorderStroke(1.dp, scheme.outlineVariant),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -247,12 +245,12 @@ fun WebPreviewActionChip(
     val statusColors = LocalStatusColors.current
 
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(6.dp),
         color = scheme.surfaceContainerHigh,
         border = BorderStroke(
             1.dp,
-            if (target.isLive) statusColors.success.copy(alpha = 0.5f)
-            else scheme.outlineVariant.copy(alpha = 0.6f),
+            if (target.isLive) statusColors.success.copy(alpha = 0.6f)
+            else scheme.outlineVariant,
         ),
         modifier = modifier.clickable(onClick = onClick),
     ) {

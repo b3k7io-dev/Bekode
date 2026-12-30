@@ -422,7 +422,7 @@ private fun DesktopConversationHeader(
     val chatOnly = conversation.isChat
     val workspaceTools = com.bekode.app.ui.LocalWorkspaceHeaderTools.current
     Column {
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp),
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             ExpressiveIconButton(glassChrome = true, onClick = onOpenDrawer, modifier = Modifier.size(36.dp)) {
                 Icon(painterResource(R.drawable.ic_chat_menu), uiContext.getString(R.string.ui_open_navigation), Modifier.size(18.dp))
@@ -509,9 +509,9 @@ private fun HeaderModelPicker(label: String, onPickModel: () -> Unit, modifier: 
     Row(
         modifier.then(if (compact) Modifier.widthIn(max = 136.dp).semantics { contentDescription = label } else Modifier)
             .then(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF)
-                Modifier.harnessGlassChrome(Color.Transparent, RoundedCornerShape(50)) else Modifier)
-            .clip(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) RoundedCornerShape(50) else RoundedCornerShape(10.dp)).clickable(onClick = onPickModel)
-            .heightIn(min = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 40.dp else 36.dp).padding(horizontal = 6.dp, vertical = 2.dp),
+                Modifier.harnessGlassChrome(Color.Transparent, RoundedCornerShape(6.dp)) else Modifier)
+            .clip(RoundedCornerShape(6.dp)).clickable(onClick = onPickModel)
+            .heightIn(min = 34.dp).padding(horizontal = 6.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f, fill = false)) {
@@ -564,21 +564,21 @@ private fun SearchDepthControl(
     Box {
         Surface(
             chrome = true,
-            shape = RoundedCornerShape(50),
+            shape = RoundedCornerShape(6.dp),
             color = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) Color.Transparent else if (neutral) scheme.surfaceContainerHigh else scheme.primaryContainer,
             contentColor = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) scheme.onSurface else if (neutral) scheme.onSurfaceVariant else scheme.primary,
             modifier = Modifier
-                .clip(RoundedCornerShape(50))
+                .clip(RoundedCornerShape(6.dp))
                 .clickable { menu = true }
                 .semantics { contentDescription = uiContext.getString(R.string.ui_search_depth_current, label) },
         ) {
             Row(
-                Modifier.heightIn(min = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 40.dp else 32.dp).padding(horizontal = 9.dp),
+                Modifier.heightIn(min = 30.dp).padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Outlined.TravelExplore, contentDescription = null, modifier = Modifier.size(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 18.dp else 15.dp))
+                Icon(Icons.Outlined.TravelExplore, contentDescription = null, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(label, style = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall, maxLines = 1)
+                Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -746,7 +746,7 @@ private fun ThinkingMenuOption(label: String, isSelected: Boolean, onClick: () -
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     DropdownMenuItem(
-        modifier = Modifier.padding(horizontal = 6.dp).clip(RoundedCornerShape(10.dp))
+        modifier = Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(6.dp))
             .background(if (isSelected) scheme.secondaryContainer else Color.Transparent)
             .semantics { selected = isSelected },
         text = { Text(label, color = if (isSelected) scheme.onSecondaryContainer else scheme.onSurface,

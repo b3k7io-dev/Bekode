@@ -2189,30 +2189,29 @@ private fun AgentsInstructionsDialog(container: AppContainer, onDismiss: () -> U
 
 @Composable
 private fun AppearanceSection(container: AppContainer, settings: AppSettings, scope: kotlinx.coroutines.CoroutineScope) {
-    val uiContext = androidx.compose.ui.platform.LocalContext.current
-    WorkspaceLayoutSection(settings.workspaceLayout, extra = {
-        SettingsAnchor(R.string.motion_blur_title) { MotionBlurSection(settings, container.settings) }
-    }) { scope.launch { container.settings.setWorkspaceLayout(it) } }
+    WorkspaceLayoutSection(settings.workspaceLayout) {
+        scope.launch { container.settings.setWorkspaceLayout(it) }
+    }
     SettingsPanel(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SettingsAnchor(R.string.settings_anchor_theme) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.settings_anchor_theme), style = MaterialTheme.typography.titleSmall)
-                ThemeMode.entries.chunked(2).forEach { modes ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        modes.forEach { mode ->
-                            ThemeChoice(
-                                mode = mode,
-                                selected = settings.themeMode == mode,
-                                modifier = Modifier.weight(1f),
-                                onClick = { scope.launch { container.settings.setThemeMode(mode) } },
-                            )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(R.string.settings_anchor_theme), style = MaterialTheme.typography.titleSmall)
+                    ThemeMode.entries.chunked(2).forEach { modes ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            modes.forEach { mode ->
+                                ThemeChoice(
+                                    mode = mode,
+                                    selected = settings.themeMode == mode,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { scope.launch { container.settings.setThemeMode(mode) } },
+                                )
+                            }
                         }
                     }
                 }
             }
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             SettingsAnchor(R.string.settings_anchor_dynamic_color) {
                 ThemeColorSection(
                     palette = settings.colorPalette, useWallpaper = settings.dynamicColor, themeMode = settings.themeMode,
@@ -2221,31 +2220,10 @@ private fun AppearanceSection(container: AppContainer, settings: AppSettings, sc
                     presetActive = settings.activeCustomPaletteId == null && !settings.harnessCanvas.adaptColors,
                 )
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-            SettingsAnchor(R.string.theme_custom_title) {
-                CustomPaletteSection(settings.customPalettes, settings.activeCustomPaletteId.takeUnless { settings.dynamicColor || settings.harnessCanvas.adaptColors },
-                    onSave = { scope.launch { container.settings.saveCustomPalette(it) } },
-                    onSelect = { scope.launch { container.settings.selectCustomPalette(it) } },
-                    onRemove = { scope.launch { container.settings.removeCustomPalette(it) } })
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-            SettingsAnchor(R.string.settings_anchor_progress_bar_style) {
-                ProgressBarStyleSection(settings.progressBarStyle) {
-                    scope.launch { container.settings.setProgressBarStyle(it) }
-                }
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             SettingsAnchor(R.string.chat_layout_title) {
                 ChatLayoutSection(settings.chatLayout, container.settings)
             }
-        }
-    }
-    SettingsAnchor(R.string.theme_canvas_title) {
-        HarnessCanvasSection(settings.harnessCanvas, container.settings)
-    }
-    if (com.bekode.app.data.FeatureAvailability.HARNESS_GLASS) {
-        SettingsAnchor(R.string.glass_title) {
-            HarnessGlassSection(settings, container.settings)
         }
     }
 }

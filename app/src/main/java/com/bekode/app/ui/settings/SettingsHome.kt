@@ -2,7 +2,7 @@
 
 package com.bekode.app.ui.settings
 
-import com.bekode.app.ui.theme.HarnessGlassSurface as Surface
+import androidx.compose.material3.Surface
 import androidx.compose.material.icons.rounded.CloudSync
 
 import androidx.compose.foundation.BorderStroke
@@ -65,10 +65,10 @@ internal fun SettingsHome(
         settingsDisplayGroups(results.filterNot { query.isBlank() && it.page == SettingsPage.LEARN }).entries.toList()
     }
     LazyColumn(
-        modifier.motionBlur(state),
+        modifier,
         state = state,
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (query.isBlank()) item(key = "learn") {
             com.bekode.app.ui.learn.LearnEntryCard(onClick = { onOpen(SettingsPage.LEARN, null) }, modifier = Modifier.settingsEntrance(0))
@@ -85,37 +85,37 @@ internal fun SettingsHome(
                     }
                 },
                 singleLine = true,
-                shape = CircleShape,
+                shape = RoundedCornerShape(6.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = colors.surfaceContainerHigh,
-                    focusedContainerColor = colors.surfaceContainerHigh,
-                    unfocusedBorderColor = Color.Transparent,
+                    unfocusedContainerColor = colors.surfaceContainer,
+                    focusedContainerColor = colors.surfaceContainer,
+                    unfocusedBorderColor = colors.outlineVariant,
+                    focusedBorderColor = colors.primary,
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        // Same footprint as the search field above it, so the two read as a pair.
         if (query.isBlank()) item(key = "add-section") {
             FilledTonalButton(
                 onClick = onAddSection,
-                colors = ButtonDefaults.filledTonalButtonColors(containerColor = colors.primaryContainer, contentColor = colors.onPrimaryContainer),
-                modifier = Modifier.fillMaxWidth().height(56.dp),
+                colors = ButtonDefaults.filledTonalButtonColors(containerColor = colors.surfaceContainerHigh, contentColor = colors.onSurface),
+                modifier = Modifier.fillMaxWidth().height(42.dp),
             ) {
-                Icon(Icons.Rounded.Add, null, Modifier.size(22.dp))
+                Icon(Icons.Rounded.Add, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.custom_sections_add), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.custom_sections_add), style = MaterialTheme.typography.labelLarge)
             }
         }
         if (sections.isNotEmpty()) item(key = "custom-sections") { CustomSectionsHomeGroup(sections, onOpenSection) }
         if (results.isEmpty() && sections.isEmpty()) item(key = "empty") {
             Column(
-                Modifier.fillMaxWidth().padding(vertical = 32.dp),
+                Modifier.fillMaxWidth().padding(vertical = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                SettingsHeroBadge(seed = 3, size = 72.dp, settingsScreen = true) { tint -> Icon(Icons.Rounded.Search, null, tint = tint, modifier = Modifier.size(32.dp)) }
-                Text(stringResource(R.string.settings_search_empty_title), style = MaterialTheme.typography.titleMediumEmphasized)
-                Text(stringResource(R.string.settings_search_empty_hint), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                Icon(Icons.Rounded.Search, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(28.dp))
+                Text(stringResource(R.string.settings_search_empty_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.settings_search_empty_hint), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
         }
         groups.forEachIndexed { groupIndex, (group, entries) ->
@@ -326,35 +326,34 @@ internal fun ThemeChoice(
         com.bekode.app.data.ThemeMode.DARK -> stringResource(R.string.settings_theme_dark)
         com.bekode.app.data.ThemeMode.AMOLED -> stringResource(R.string.settings_theme_amoled)
     }
-    val corner by animateDpAsState(if (selected) 28.dp else 16.dp, MaterialTheme.motionScheme.fastSpatialSpec(), label = "themeChoiceCorner")
-    val fill by animateColorAsState(if (selected) colors.secondaryContainer else colors.surfaceContainerHigh,
-        MaterialTheme.motionScheme.defaultEffectsSpec(), label = "themeChoiceFill")
+    val fill by animateColorAsState(if (selected) colors.primaryContainer else colors.surfaceContainer,
+        androidx.compose.animation.core.tween(130), label = "themeChoiceFill")
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)),
+        shape = RoundedCornerShape(8.dp),
         color = fill,
-        contentColor = if (selected) colors.onSecondaryContainer else colors.onSurface,
-        border = if (selected) BorderStroke(2.dp, colors.primary) else null,
+        contentColor = if (selected) colors.onSurface else colors.onSurface,
+        border = BorderStroke(1.dp, if (selected) colors.primary else colors.outlineVariant),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val swatch = when (mode) {
-                com.bekode.app.data.ThemeMode.LIGHT -> androidx.compose.ui.graphics.Color(0xFFF5F5F5)
-                com.bekode.app.data.ThemeMode.DARK -> androidx.compose.ui.graphics.Color(0xFF25252A)
+                com.bekode.app.data.ThemeMode.LIGHT -> androidx.compose.ui.graphics.Color(0xFFF7F5F0)
+                com.bekode.app.data.ThemeMode.DARK -> androidx.compose.ui.graphics.Color(0xFF1A1917)
                 com.bekode.app.data.ThemeMode.AMOLED -> androidx.compose.ui.graphics.Color.Black
                 else -> colors.surfaceContainerHigh
             }
             Column(
-                Modifier.fillMaxWidth().background(swatch, RoundedCornerShape(12.dp)).padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
+                Modifier.fillMaxWidth().background(swatch, RoundedCornerShape(6.dp)).padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Box(Modifier.fillMaxWidth(0.55f).height(5.dp).background(colors.primary, RoundedCornerShape(3.dp)))
-                Box(Modifier.fillMaxWidth(0.85f).height(5.dp).background(colors.primary.copy(alpha = 0.25f), RoundedCornerShape(3.dp)))
-                Box(Modifier.fillMaxWidth(0.7f).height(5.dp).background(colors.primary.copy(alpha = 0.25f), RoundedCornerShape(3.dp)))
+                Box(Modifier.fillMaxWidth(0.55f).height(4.dp).background(colors.primary, RoundedCornerShape(2.dp)))
+                Box(Modifier.fillMaxWidth(0.85f).height(4.dp).background(colors.primary.copy(alpha = 0.25f), RoundedCornerShape(2.dp)))
+                Box(Modifier.fillMaxWidth(0.7f).height(4.dp).background(colors.primary.copy(alpha = 0.25f), RoundedCornerShape(2.dp)))
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                if (selected) Icon(Icons.Rounded.CheckCircle, stringResource(R.string.settings_selected), tint = colors.primary, modifier = Modifier.size(20.dp))
+                Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+                if (selected) Icon(Icons.Rounded.CheckCircle, stringResource(R.string.settings_selected), tint = colors.primary, modifier = Modifier.size(16.dp))
             }
         }
     }

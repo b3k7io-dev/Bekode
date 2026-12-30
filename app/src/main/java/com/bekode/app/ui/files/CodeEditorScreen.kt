@@ -707,24 +707,37 @@ internal fun CodeEditorScreen(
     }
 
     selection?.let { captured ->
-        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { selection = null },
-            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
+        androidx.compose.material3.ModalBottomSheet(
+            onDismissRequest = { selection = null },
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
+            containerColor = scheme.surfaceContainerLow,
+            sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(uiContext.getString(R.string.ui_ask_about_selected_code), style = MaterialTheme.typography.titleLarge)
+                Text(uiContext.getString(R.string.ui_ask_about_selected_code), style = MaterialTheme.typography.titleMedium)
                 Text(captured.location, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-                Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), color = scheme.surfaceContainer) {
+                Surface(
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                    color = scheme.surfaceContainer,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant),
+                ) {
                     Text(captured.text.take(700) + if (captured.text.length > 700) "\n…" else "",
                         fontFamily = com.bekode.app.ui.theme.HarnessMono, style = MaterialTheme.typography.bodySmall,
-                        maxLines = 7, modifier = Modifier.padding(12.dp))
+                        maxLines = 7, modifier = Modifier.padding(10.dp))
                 }
                 Text(uiContext.getString(R.string.ui_choose_an_action_then_review_and_send), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                 CodeAction.entries.forEach { action ->
-                    Surface(onClick = {
-                        selection = null
-                        requestNavigation { onAskAgent?.invoke(sourceProject?.id, captured.prompt(action)) }
-                    }, shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp), color = scheme.surfaceContainerLow) {
-                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Surface(
+                        onClick = {
+                            selection = null
+                            requestNavigation { onAskAgent?.invoke(sourceProject?.id, captured.prompt(action)) }
+                        },
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                        color = scheme.surfaceContainerLow,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant),
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
                             Text(action.label, style = MaterialTheme.typography.titleSmall)
                             Text(action.description, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                         }

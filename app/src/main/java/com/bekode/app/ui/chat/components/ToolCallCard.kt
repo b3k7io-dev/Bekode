@@ -175,7 +175,7 @@ internal fun ToolCallCard(
         }),
     ) {
         when {
-            patchDiff != null -> Surface(color = scheme.surfaceContainerLowest, shape = RoundedCornerShape(16.dp)) {
+            patchDiff != null -> Surface(color = scheme.surfaceContainerLowest, shape = RoundedCornerShape(8.dp)) {
                 Box(Modifier.padding(6.dp)) {
                     VisualDiffViewer(
                         diffText = patchDiff,
@@ -193,7 +193,7 @@ internal fun ToolCallCard(
             val label = uiContext.getString(if (it.isError) R.string.ui_failed_64 else R.string.ui_output_1407)
             val tone = if (it.isError) WorkState.Failed else null
             if (call.name in listOf("grep", "search_files", "web_search")) {
-                Surface(color = scheme.surfaceContainerLowest, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                Surface(color = scheme.surfaceContainerLowest, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                         PanelCaption(label, tone, shown.meta())
                         ClickableOutput(shown.output.take(4000), onOpenFile)
@@ -471,7 +471,7 @@ internal fun ToolResultImage(ref: ImageRef, previewHeight: androidx.compose.ui.u
                 previewHeight != null -> minOf(natural, previewHeight)
                 else -> natural
             }
-            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(10.dp))
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(6.dp))
                 .background(scheme.surfaceContainerHigh))
         }
     }
@@ -485,9 +485,9 @@ internal fun ToolResultImage(ref: ImageRef, previewHeight: androidx.compose.ui.u
                 .fillMaxWidth()
                 .then(if (fillPreviewWidth) Modifier.height((maxWidth * bmp.height.toFloat() / bmp.width.coerceAtLeast(1)).coerceIn(120.dp, previewHeight ?: 420.dp))
                     else if (previewHeight != null) Modifier.heightIn(max = previewHeight) else Modifier)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(6.dp))
                 .then(if (previewHeight != null) Modifier.clickable(onClickLabel = context.getString(R.string.ui_open_image)) { fullScreen = true } else Modifier)
-                .border(1.dp, scheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(10.dp)),
+                .border(1.dp, scheme.outlineVariant, RoundedCornerShape(6.dp)),
         )
         }
     }

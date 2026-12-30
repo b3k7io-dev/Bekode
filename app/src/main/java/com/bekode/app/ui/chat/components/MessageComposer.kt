@@ -28,6 +28,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -268,7 +269,7 @@ internal fun MessageComposer(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(26.dp))
+                .clip(RoundedCornerShape(10.dp))
                 .background(Color.Transparent),
         ) {
             Row(
@@ -368,11 +369,11 @@ internal fun MessageComposer(
                     .border(
                         width = 1.dp,
                         color = if (desktop) Color.Transparent else if (ringAlpha > 0f) {
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.55f * ringAlpha)
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.7f * ringAlpha)
                         } else {
-                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                            MaterialTheme.colorScheme.outlineVariant
                         },
-                        shape = RoundedCornerShape(26.dp),
+                        shape = RoundedCornerShape(10.dp),
                     ),
             )
         }
@@ -510,44 +511,25 @@ internal fun MessageComposer(
     val scheme = MaterialTheme.colorScheme
     val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
     if (!desktop) {
-        val expanded = focused
-        val inset by animateDpAsState(if (glass) 16.dp else if (expanded) 10.dp else 16.dp, expressiveSpatialSpec(), label = "composerInset")
-        val pillCorner by animateDpAsState(if (glass) 32.dp else if (expanded) 30.dp else 28.dp, expressiveSpatialSpec(), label = "composerCorner")
-        val elevation by animateDpAsState(if (expanded && !glass) 2.dp else 0.dp, expressiveSpatialSpec(), label = "composerElevation")
-        val outline by animateColorAsState(
-            when {
-                glass -> if (expanded) scheme.primary.copy(alpha = .18f) else Color.Transparent
-                expanded -> scheme.primary.copy(alpha = .55f)
-                else -> scheme.outlineVariant.copy(alpha = .55f)
-            },
-            expressiveEffectsSpec(),
-            label = "composerOutline",
-        )
+        val shape = RoundedCornerShape(12.dp)
+        val outline = if (focused) scheme.primary else scheme.outlineVariant
         Column(
             modifier.fillMaxWidth()
-                .padding(horizontal = inset, vertical = 8.dp * com.bekode.app.ui.theme.LocalChatLayout.current.density.scale)
+                .padding(horizontal = 12.dp, vertical = 6.dp)
                 .testTag("message-composer")
-                .shadow(elevation, RoundedCornerShape(pillCorner), clip = false)
-                .harnessGlassChrome(
-                    if (glass) Color.Transparent else scheme.surfaceContainerHigh,
-                    RoundedCornerShape(pillCorner),
-                    centerOpacityFloor = if (glass) .32f else 0f,
-                )
-                .border(1.dp, outline, RoundedCornerShape(pillCorner)),
+                .background(scheme.surfaceContainerLow, shape)
+                .border(1.dp, outline, shape),
         ) { composerContent() }
     } else {
+        val shape = RoundedCornerShape(12.dp)
         Column(
             modifier.fillMaxWidth()
-                .padding(horizontal = if (desktopInput) 12.dp else 20.dp, vertical = if (desktopInput) 6.dp else 12.dp)
-                .harnessGlassChrome(
-                    if (glass) Color.Transparent else scheme.surfaceContainerHigh,
-                    RoundedCornerShape(if (glass) 24.dp else 14.dp),
-                    centerOpacityFloor = if (glass) .32f else 0f,
-                )
+                .padding(horizontal = if (desktopInput) 12.dp else 16.dp, vertical = if (desktopInput) 6.dp else 8.dp)
+                .background(scheme.surfaceContainerLow, shape)
                 .border(
                     1.dp,
                     if (focused) scheme.primary else scheme.outlineVariant,
-                    RoundedCornerShape(14.dp),
+                    shape,
                 ),
         ) { composerContent() }
     }
@@ -566,9 +548,10 @@ private fun AttachedSkillsRow(skills: List<String>, onRemove: (String) -> Unit) 
         skills.forEach { skill ->
             androidx.compose.runtime.key(skill) {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(6.dp),
                     color = MaterialTheme.colorScheme.secondaryContainer,
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     onClick = { onRemove(skill) },
                 ) {
                     Row(
@@ -800,11 +783,7 @@ private fun QueueSendButton(
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val held = pressed || menuOpen
-    val corner by animateDpAsState(if (held) 12.dp else size / 2, expressiveSpatialSpec(), label = "queueSendCorner")
-    val scale by animateFloatAsState(if (pressed) .9f else 1f, expressiveSpatialSpec(), label = "queueSendScale")
-    val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
-    val face = if (glass) 40.dp else size
-    val shape = RoundedCornerShape(corner.coerceAtMost(face / 2))
+    val shape = RoundedCornerShape(8.dp)
     val fill = if (enabled) scheme.primary else scheme.primary.copy(alpha = .38f)
     val sendLabel = uiContext.getString(R.string.ui_queue_message)
     val chooseLabel = uiContext.getString(R.string.steering_send_menu_label)
@@ -826,15 +805,13 @@ private fun QueueSendButton(
             contentAlignment = Alignment.Center,
         ) {
             Box(
-                Modifier.size(face)
-                    .graphicsLayer { scaleX = scale; scaleY = scale }
-                    .then(if (glass) Modifier.harnessGlass(fill, shape) else Modifier)
+                Modifier.size(32.dp)
                     .clip(shape)
-                    .background(if (glass) fill.copy(alpha = fill.alpha * .88f) else fill)
+                    .background(fill)
                     .indication(interactions, ripple(color = scheme.onPrimary)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.ic_chat_arrow_up), null, Modifier.size(20.dp), tint = scheme.onPrimary)
+                Icon(painterResource(R.drawable.ic_chat_arrow_up), null, Modifier.size(18.dp), tint = scheme.onPrimary)
             }
         }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {

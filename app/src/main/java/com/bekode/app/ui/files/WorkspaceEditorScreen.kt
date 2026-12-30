@@ -154,9 +154,9 @@ internal fun WorkspaceEditorScreen(
         Column {
             AppHeader(title = uiContext.getString(R.string.ui_editor), subtitle = if(state?.paths?.size == 1) active else project?.name ?: identity?.substringBefore(" [primary=")?.substringAfterLast('/') ?: "Workspace", onBack = { actions.close?.invoke(onBack) ?: onBack() },
                 actions = {
-                    FilledTonalButton(onClick = { openFiles = true }, contentPadding = PaddingValues(horizontal = 12.dp),
-                        modifier = Modifier.heightIn(min = 44.dp).semantics { contentDescription = uiContext.getString(R.string.ui_open_files_open, (state?.paths?.size ?: 0).toString()) }) {
-                        Icon(Icons.Outlined.Tab, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text((state?.paths?.size ?: 0).toString())
+                    TextButton(onClick = { openFiles = true }, contentPadding = PaddingValues(horizontal = 8.dp),
+                        modifier = Modifier.heightIn(min = 34.dp).semantics { contentDescription = uiContext.getString(R.string.ui_open_files_open, (state?.paths?.size ?: 0).toString()) }) {
+                        Icon(Icons.Outlined.Tab, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text((state?.paths?.size ?: 0).toString(), style = MaterialTheme.typography.labelMedium)
                     }
                     ExpressiveIconButton(onClick = { active?.let(::close) }, enabled = active != null && !saving) { Icon(Icons.Outlined.Close, uiContext.getString(R.string.ui_close_current_file)) }
                 })
@@ -185,7 +185,7 @@ internal fun WorkspaceEditorScreen(
                 Modifier.padding(horizontal = 16.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
     }
-    MaterialTheme(motionScheme = MotionScheme.expressive()) {
+    MaterialTheme {
         Box(Modifier.fillMaxSize().onPreviewKeyEvent { event ->
             if(event.isCtrlPressed && !event.isAltPressed) {
                 val mode = when { event.key == Key.P && event.isShiftPressed -> WorkspaceToolMode.COMMANDS; event.key == Key.P -> WorkspaceToolMode.FILES; event.key == Key.F && event.isShiftPressed -> WorkspaceToolMode.SEARCH; else -> null }
@@ -211,24 +211,28 @@ internal fun WorkspaceEditorScreen(
             }
         }
         if(openFiles && state != null) ModalBottomSheet(onDismissRequest = { openFiles = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+            shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                Text(uiContext.getString(R.string.ui_open_files_925), style = MaterialTheme.typography.titleLargeEmphasized)
+                Text(uiContext.getString(R.string.ui_open_files_925), style = MaterialTheme.typography.titleMedium)
                 Text(uiContext.getString(R.string.ui_open_unsaved, (state.paths.size).toString(), (state.paths.count { state.buffers[it]?.dirty?.value == true }).toString()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(12.dp))
-                LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Spacer(Modifier.height(10.dp))
+                LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     items(state.paths, key = { it }) { tab ->
-                        Surface(color = if(tab == active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(18.dp)) {
+                        Surface(
+                            color = if(tab == active) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = RoundedCornerShape(6.dp),
+                            border = if (tab == active) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+                        ) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Surface(onClick = { openFiles = false; select(tab) }, Modifier.weight(1f), color = androidx.compose.ui.graphics.Color.Transparent) {
-                                    Row(Modifier.heightIn(min = 66.dp).padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        Icon(Icons.Outlined.Description, null, Modifier.size(21.dp))
+                                    Row(Modifier.heightIn(min = 42.dp).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Icon(Icons.Outlined.Description, null, Modifier.size(18.dp))
                                         Column(Modifier.weight(1f)) {
-                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                Text(tab.substringAfterLast('/'), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                Text(tab.substringAfterLast('/'), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                                                 if(state.buffers[tab]?.dirty?.value == true) Surface(Modifier.size(6.dp), shape = CircleShape, color = MaterialTheme.colorScheme.primary) {}
                                             }
-                                            Text(tab.substringBeforeLast('/', "."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            Text(tab.substringBeforeLast('/', "."), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }
                                     }
                                 }
