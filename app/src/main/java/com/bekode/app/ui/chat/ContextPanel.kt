@@ -91,8 +91,7 @@ fun ContextUsageContent(state: ChatUiState) {
         .coerceAtLeast(0)
     val model = state.effectiveModel
     val providerKey = state.activeProvider?.let { com.bekode.app.llm.ModelsDev.providerKeyFor(it.baseUrl) }
-    val usesChatGptPlan = state.sessionModelUsage.any { it.providerName.startsWith("ChatGPT · ") }
-    val estimatedCost: Double? = if (usesChatGptPlan) null else if (state.sessionModelUsage.isNotEmpty()) {
+    val estimatedCost: Double? = if (state.sessionModelUsage.isNotEmpty()) {
         state.sessionModelUsage.sumOf { row ->
             val pKey = com.bekode.app.llm.ModelsDev.providerKeyFor(row.providerName)
             ModelPrices.estimateSplit(
@@ -194,11 +193,10 @@ fun ContextUsageContent(state: ChatUiState) {
                 Text(uiContext.getString(R.string.ui_estimated_cost), style = MaterialTheme.typography.labelLarge, color = scheme.onPrimaryContainer)
                 val shown = remember { Animatable(0f) }
                 LaunchedEffect(estimatedCost) { shown.animateTo((estimatedCost ?: 0.0).toFloat(), spring(dampingRatio = 1f, stiffness = 60f)) }
-                Text(if (usesChatGptPlan) "ChatGPT plan" else "$%.4f".format(if (shown.isRunning) shown.value.toDouble() else estimatedCost ?: 0.0),
+                Text("$%.4f".format(if (shown.isRunning) shown.value.toDouble() else estimatedCost ?: 0.0),
                     style = MaterialTheme.typography.headlineMedium, fontFamily = HarnessMono, fontWeight = FontWeight.SemiBold,
                     color = scheme.onPrimaryContainer)
                 Text(when {
-                    usesChatGptPlan -> uiContext.getString(R.string.ui_review_plan_usage_and_credits_in_chatgpt)
                     state.sessionModelUsage.size > 1 -> uiContext.getString(R.string.ui_sum_across_models_used_in_this_session, (state.sessionModelUsage.size).toString())
                     else -> uiContext.getString(R.string.ui_calculated_from_rates, (model ?: "current model").toString())
                 }, style = MaterialTheme.typography.labelSmall, color = scheme.onPrimaryContainer.copy(alpha = 0.75f))

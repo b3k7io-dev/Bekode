@@ -155,7 +155,7 @@ fun ModelPickerSheet(
         includeDisabled = showAll || searching || listedProvider?.enabled == false || activeCollection != "All",
         visibility = if (showAll || searching) null else visible,
     ).filter { !thinkOnly || ModelCapabilities.of(it.model, it.provider).thinking.supported == true }.let { results ->
-        if (searching || activeCollection == "All") results.sortedWith { a, b -> newestChatGptFirst.compare(a.model, b.model) }
+        if (searching || activeCollection == "All") results.sortedWith { a, b -> newestGptFirst.compare(a.model, b.model) }
         else results
     }
     LaunchedEffect(providers.map { it.id }, listedId) {
@@ -576,7 +576,7 @@ private fun AddCustomModelDialog(
     )
 }
 
-private val newestChatGptFirst = Comparator<ModelEntry> { left, right ->
+private val newestGptFirst = Comparator<ModelEntry> { left, right ->
     fun version(entry: ModelEntry) = entry.id.lowercase().removePrefix("gpt-")
         .substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
     val leftVersion = version(left)

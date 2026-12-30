@@ -825,13 +825,6 @@ class ChatViewModel(
             executionModel = selection.execution?.model,
             planningModelsPromoSeen = settings.planningModelsPromoSeen,
             forkPromoSeen = settings.forkPromoSeen,
-            voiceEngine = settings.voiceEngine,
-            groqWhisperModel = settings.groqWhisperModel,
-            voiceSelections = settings.voiceSelections,
-            voicePromoSeen = settings.voicePromoSeen,
-            voiceAutoSend = settings.voiceAutoSend,
-            voiceAutoSendShowInPlus = settings.voiceAutoSendShowInPlus,
-            voiceAutoSendTimeoutMs = settings.voiceAutoSendTimeoutMs,
         ) }
     }
 
@@ -2365,15 +2358,6 @@ class ChatViewModel(
     fun dismissForkPromo() {
         _state.update { it.copy(showForkPromo = false, pendingForkMessage = null) }
         viewModelScope.launch { c.settings.setForkPromoSeen(true) }
-    }
-
-    fun promptVoicePromo() {
-        _state.update { it.copy(showVoicePromo = true) }
-    }
-
-    fun dismissVoicePromo() {
-        _state.update { it.copy(showVoicePromo = false) }
-        viewModelScope.launch { c.settings.setVoicePromoSeen(true) }
     }
 
     private fun forkFrom(messageId: String, onForked: (String) -> Unit) {

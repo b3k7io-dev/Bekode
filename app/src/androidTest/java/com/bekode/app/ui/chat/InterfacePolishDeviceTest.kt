@@ -20,7 +20,6 @@ import com.bekode.app.R
 import com.bekode.app.agent.AgentMode
 import com.bekode.app.agent.PermissionMode
 import com.bekode.app.agent.ThinkingLevel
-import com.bekode.app.data.AppSettings
 import com.bekode.app.data.ConversationConfig
 import com.bekode.app.data.ConversationKind
 import com.bekode.app.data.ThemeMode
@@ -40,54 +39,6 @@ import java.util.concurrent.atomic.AtomicInteger
 class InterfacePolishDeviceTest {
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     private val context get() = instrumentation.targetContext
-
-    @Test fun queuedDraftKeepsVoiceAndStopReachableOnPhoneAndBothDesktopLayouts() {
-        val layout = mutableStateOf(0)
-        val engine = mutableStateOf(AppSettings.VOICE_ENGINE_INBUILT)
-        val recording = mutableStateOf(GroqRecordState.IDLE)
-        val draft = mutableStateOf(TextFieldValue("Add this after the current task"))
-        val queues = AtomicInteger(); val stops = AtomicInteger(); val voices = AtomicInteger()
-        ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
-            scenario.onActivity { activity -> activity.setContent {
-                val density = LocalDensity.current
-                CompositionLocalProvider(LocalDensity provides Density(density.density, 1.5f),
-                    LocalDesktopLayout provides (layout.value != 0), LocalDesktopInput provides (layout.value == 2)) {
-                    HarnessTheme(ThemeMode.DARK, dynamicColor = false) {
-                        Surface(Modifier.fillMaxSize().systemBarsPadding()) {
-                            Column(Modifier.widthIn(max = 320.dp).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
-                                MessageComposer(true, draft.value, emptyList(), { draft.value = it }, {},
-                                    onSend = { queues.incrementAndGet(); draft.value = TextFieldValue() },
-                                    onStop = { stops.incrementAndGet() }, onAttachImage = {}, onAttachFile = {},
-                                    voiceEngine = engine.value, groqRecordState = recording.value,
-                                    onToggleInbuiltVoice = { voices.incrementAndGet() },
-                                    onStartGroqRecord = { voices.incrementAndGet(); recording.value = GroqRecordState.LOCKED })
-                            }
-                        }
-                    }
-                }
-            } }
-            for (mode in 0..2) for (voiceEngine in listOf(AppSettings.VOICE_ENGINE_INBUILT, AppSettings.VOICE_ENGINE_GROQ)) {
-                scenario.onActivity {
-                    layout.value = mode; engine.value = voiceEngine; recording.value = GroqRecordState.IDLE
-                    draft.value = TextFieldValue("Add this after the current task")
-                }
-                await("Add this after the current task")
-                val queue = context.getString(R.string.ui_queue_message)
-                val voice = context.getString(if (voiceEngine == AppSettings.VOICE_ENGINE_GROQ) R.string.ui_tap_to_lock_recording_hold_to_record else R.string.settings_page_voice_title)
-                await(queue); await(voice)
-                assertFalse("Queue and voice targets overlap on layout $mode", Rect.intersects(bounds(queue), bounds(voice)))
-                assertOnScreen(voice); assertOnScreen(queue)
-                val sent = queues.get(); click(queue)
-                waitFor { queues.get() == sent + 1 }
-                await(context.getString(R.string.settings_action_stop)); await(voice)
-                assertEquals("Queueing must not stop the agent", 0, stops.get())
-                val spoken = voices.get(); click(voice)
-                waitFor { voices.get() == spoken + 1 }
-                assertEquals("Voice must not trigger Stop", 0, stops.get())
-                screenshot("queue-voice-$mode-${if (voiceEngine == AppSettings.VOICE_ENGINE_GROQ) "groq" else "inbuilt"}")
-            }
-        }
-    }
 
     @Test fun headerAndBottomMenusStayOnScreenAndDispatchTheirOwnActionsAtLargeText() {
         val kind = mutableStateOf(ConversationKind.CODE)

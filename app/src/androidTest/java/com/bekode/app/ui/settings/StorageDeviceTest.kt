@@ -44,8 +44,7 @@ class StorageDeviceTest {
             assertNotNull(workspaces.first { it.key == b.id }.bytes)
             val chosen = inventory.plan.entries.filter { it.kind == com.bekode.app.data.storage.CleanupKind.DOWNLOADS }
             assertEquals(1, chosen.size)
-            assertTrue(inventory.plan.entries.none { it.item.role == com.bekode.app.data.storage.StorageRole.ROUTER ||
-                it.item.role == com.bekode.app.data.storage.StorageRole.WORKSPACE })
+            assertTrue(inventory.plan.entries.none { it.item.role == com.bekode.app.data.storage.StorageRole.WORKSPACE })
             c.runManager.runningSessionIds.value = setOf("storage-test-busy")
             try { assertTrue(runCatching { c.storage.cleanUp(chosen) }.isFailure) }
             finally { c.runManager.runningSessionIds.value = emptySet() }

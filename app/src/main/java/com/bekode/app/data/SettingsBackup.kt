@@ -89,7 +89,7 @@ object SettingsBackupPolicy {
 /** Never show raw exceptions: provider URLs and file-provider errors may contain secrets. */
 fun settingsBackupExportError(error: Exception): String = when (error) {
     is SettingsBackupValidationException -> "Export failed. ${error.problem.hint}"
-    is SettingsBackupCredentialsException -> "Export failed. Saved credentials could not be read. Check your API connections and search or voice keys."
+    is SettingsBackupCredentialsException -> "Export failed. Saved credentials could not be read. Check your API connections and search keys."
     is SecurityException -> "Export failed. Choose a destination you can write to."
     is java.io.IOException -> "Export failed. Check the destination and available space, then retry. The file may be incomplete."
     is java.security.GeneralSecurityException -> "Export failed. Password encryption is unavailable on this device."
@@ -102,7 +102,6 @@ enum class SettingsBackupProblem(val hint: String) {
     CONNECTION_COUNT("The backup supports up to 100 API providers and 100 MCP servers."),
     SKILLS("Some disabled skill names are too long or there are too many. Review Skills settings."),
     MODEL_SELECTION("A selected model ID is too long. Review your model selections."),
-    VOICE("A saved voice setting is unsupported. Choose the voice engine and model again in Voice settings."),
     PROVIDERS("A saved provider is invalid or duplicated. Review Manage providers in Models settings."),
     SEARCH("A saved search setting is unsupported. Review Web search settings."),
     MODEL_LIMITS("Saved model limits are outside the backup range. Review Run limits in Agent settings."),

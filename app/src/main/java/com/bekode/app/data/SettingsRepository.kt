@@ -226,30 +226,9 @@ data class AppSettings(
         const val DEFAULT_QUIET_START = 23 * 60
         const val DEFAULT_QUIET_END = 7 * 60
         const val DEFAULT_MAX_ITERATIONS = 0 // unlimited
-        const val VOICE_ENGINE_INBUILT = "inbuilt"
-        const val VOICE_ENGINE_GROQ = "groq"
-        const val GROQ_MODEL_WHISPER_V3 = "whisper-large-v3"
-        const val GROQ_MODEL_WHISPER_TURBO = "whisper-large-v3-turbo"
-        const val TTS_ENGINE_SYSTEM = "system"
-        const val TTS_ENGINE_GROQ = "groq"
-        const val VOICE_PROVIDER_GROQ = "groq"
-        const val DEFAULT_TTS_GROQ_MODEL = "playai-tts"
-        const val DEFAULT_TTS_GROQ_VOICE = "Fritz-PlayAI"
         const val MAX_PROMPT_IMPROVE_INSTRUCTIONS = 2_000
     }
 }
-
-/**
- * Model and voice the user picked for one voice provider. Stored as a map so
- * adding a provider never needs a new settings field, and a provider that is
- * removed simply leaves an unused entry behind.
- */
-@kotlinx.serialization.Serializable
-data class VoiceSelection(
-    val sttModel: String = "",
-    val ttsModel: String = "",
-    val ttsVoice: String = "",
-)
 
 class SettingsRepository(private val context: Context) {
     suspend fun setFallbackPolicy(policy: com.bekode.app.llm.FallbackPolicy) {
@@ -262,27 +241,6 @@ class SettingsRepository(private val context: Context) {
 
     private fun decodeCustomLevels(raw: String?): Map<String, String> =
         raw?.let { kotlinx.serialization.json.Json.decodeFromString(it) } ?: emptyMap()
-
-    private fun decodeVoiceSelections(raw: String?): Map<String, VoiceSelection> =
-        raw?.let {
-            runCatching {
-                kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
-                    .decodeFromString<Map<String, VoiceSelection>>(it)
-            }.getOrNull()
-        } ?: emptyMap()
-
-    private fun encodeVoiceSelections(selections: Map<String, VoiceSelection>): String =
-        kotlinx.serialization.json.Json.encodeToString(selections)
-
-    private fun updateVoiceSelection(
-        raw: String?,
-        providerId: String,
-        transform: (VoiceSelection) -> VoiceSelection,
-    ): String {
-        val saved = decodeVoiceSelections(raw).toMutableMap()
-        saved[providerId] = transform(saved[providerId] ?: VoiceSelection())
-        return encodeVoiceSelections(saved)
-    }
 
     suspend fun setReasoningConfig(key: String, config: com.bekode.app.agent.CustomReasoningConfig?) {
         context.settingsStore.edit { prefs ->

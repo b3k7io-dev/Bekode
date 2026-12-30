@@ -124,7 +124,7 @@ class ChatAppearanceDeviceTest {
                     assertTrue("Answer precedes file receipt", answer.top < file.top)
                     assertTrue("File receipt precedes work summary", file.top < activity.top)
                 }
-                await("Thinking level"); await("Message actions"); await(voiceLabel)
+                await("Thinking level"); await("Message actions")
                 reveal("50 tk/s"); reveal("Cache hit · 40%")
                 if (find(instrumentation.uiAutomation.rootInActiveWindow, "Scroll to latest", false) != null) {
                     tap("Scroll to latest")
@@ -165,30 +165,27 @@ class ChatAppearanceDeviceTest {
         }
     }
 
-    @Test fun composerRetainsAttachmentVoiceSendQueueAndStopActions() {
+    @Test fun composerRetainsAttachmentSendQueueAndStopActions() {
         val value = mutableStateOf(TextFieldValue("Refine the spacing"))
         val busy = mutableStateOf(false)
-        val sent = AtomicInteger(); val stopped = AtomicInteger(); val voice = AtomicInteger(); val images = AtomicInteger()
+        val sent = AtomicInteger(); val stopped = AtomicInteger(); val images = AtomicInteger()
         ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
             scenario.onActivity { activity -> activity.setContent { HarnessTheme { ChatAppearance {
                 Column(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
                     MessageComposer(busy = busy.value, value = value.value, attachedSkills = emptyList(),
                         onValueChange = { value.value = it }, onRemoveSkill = {}, onSend = { sent.incrementAndGet() },
                         onStop = { stopped.incrementAndGet() }, onAttachImage = { images.incrementAndGet() }, onAttachFile = {},
-                        onToggleInbuiltVoice = { voice.incrementAndGet() }, attachments = { Text("sample.kt") })
+                        attachments = { Text("sample.kt") })
                 }
             } } } }
             await("sample.kt")
-            tap(voiceLabel); assertEquals(1, voice.get())
             tap("Send message"); assertEquals(1, sent.get())
             tap("Message actions"); tap("Photo or image"); assertEquals(1, images.get())
             scenario.onActivity { busy.value = true }
             tap("Queue message"); assertEquals(2, sent.get())
             scenario.onActivity { value.value = TextFieldValue("") }
-            await(voiceLabel)
             tap("Stop"); assertEquals(1, stopped.get())
             scenario.onActivity { busy.value = false }
-            await(voiceLabel)
             val send = await("Send message")
             var action = send
             while (action.parent != null && !action.isClickable) action = action.parent
@@ -213,8 +210,6 @@ class ChatAppearanceDeviceTest {
         }
         throw AssertionError(message)
     }
-
-    private val voiceLabel get() = c.appContext.getString(com.bekode.app.R.string.settings_page_voice_title)
 
     private fun find(node: AccessibilityNodeInfo?, text: String, contains: Boolean): AccessibilityNodeInfo? {
         if (node == null) return null

@@ -25,9 +25,6 @@ import com.bekode.app.data.AppSettings
 import com.bekode.app.data.SteeringMode
 import com.bekode.app.ui.chat.components.RunTipHost
 import com.bekode.app.ui.settings.settingsTarget
-import com.bekode.app.data.audio.TtsError
-import com.bekode.app.data.audio.TtsPhase
-import com.bekode.app.ui.common.TtsTermsDialog
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -81,8 +78,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.outlined.ForkRight
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.StopCircle
-import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.MoreHoriz
@@ -301,15 +296,6 @@ private fun ChatScreenContent(
             onDismiss = { showCodeHandoff = false },
             onContinue = { projectId -> viewModel.continueInCode(projectId); showCodeHandoff = false })
     }
-    val ttsState by viewModel.container.tts.state.collectAsStateWithLifecycle()
-    var ttsTermsError by remember { mutableStateOf<TtsError?>(null) }
-    LaunchedEffect(Unit) {
-        viewModel.container.tts.errors.collect { error ->
-            if (error.termsRequired) ttsTermsError = error
-            else Toast.makeText(uiContext, error.message, Toast.LENGTH_LONG).show()
-        }
-    }
-    ttsTermsError?.let { TtsTermsDialog(it) { ttsTermsError = null } }
     val webPreviewAvailable by viewModel.webPreviewAvailable.collectAsStateWithLifecycle()
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_START) {
         viewModel.refreshWebPreviewSources()
@@ -529,29 +515,6 @@ private fun ChatScreenContent(
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.dismissForkPromo() }) { Text(uiContext.getString(R.string.settings_action_cancel)) }
-            },
-        )
-    }
-
-    if (state.showVoicePromo) {
-        AlertDialog(
-            onDismissRequest = { viewModel.dismissVoicePromo() },
-            title = { Text(uiContext.getString(R.string.ui_voice_speech_input)) },
-            text = { Text(uiContext.getString(R.string.settings_voice_promo_body)) },
-            confirmButton = {
-                // The safe choice comes first: the built-in recognizer needs no
-                // account and no key, so someone who only wants to dictate is
-                // never pushed into configuring a provider.
-                Button(onClick = {
-                    viewModel.selectVoiceEngineFromPromo(AppSettings.VOICE_ENGINE_INBUILT)
-                }) { Text(uiContext.getString(R.string.settings_voice_promo_device)) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    viewModel.dismissVoicePromo()
-                    viewModel.container.pendingSettingsScroll.value = "voice"
-                    onOpenSettings()
-                }) { Text(uiContext.getString(R.string.settings_voice_promo_cloud)) }
             },
         )
     }
@@ -1787,38 +1750,8 @@ private fun ChatScreenContent(
                     map
                 }
 
-                // "Speak every reply" reads each assistant block as it lands,
-                // including progress commentary between tool calls, not just
-                // the final answer. Blocks queue so they never cut each other off.
                 val appSettings by viewModel.container.settings.settings
                     .collectAsStateWithLifecycle(initialValue = AppSettings())
-                var autoSpokenIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-                LaunchedEffect(appSettings.ttsAlwaysSpeak, state.sessionId) {
-                    autoSpokenIds = if (appSettings.ttsAlwaysSpeak) {
-                        state.messages.mapNotNull { it.id }.toSet()
-                    } else {
-                        emptySet()
-                    }
-                }
-                LaunchedEffect(state.messages, appSettings.ttsAlwaysSpeak) {
-                    if (!appSettings.ttsAlwaysSpeak) return@LaunchedEffect
-                    val known = autoSpokenIds
-                    if (known.isEmpty() && state.messages.isNotEmpty()) {
-                        // Turned on with a chat already open: don't read history.
-                        autoSpokenIds = state.messages.mapNotNull { it.id }.toSet()
-                        return@LaunchedEffect
-                    }
-                    val fresh = state.messages.filter { it.id != null && it.id !in known }
-                    if (fresh.isEmpty()) return@LaunchedEffect
-                    autoSpokenIds = known + fresh.mapNotNull { it.id }
-                    fresh.forEach { message ->
-                        if (message.role == Role.ASSISTANT && message.toolCallId == null &&
-                            message.text.isNotBlank()
-                        ) {
-                            message.id?.let { viewModel.container.tts.enqueueAuto(it, message.text) }
-                        }
-                    }
-                }
 
                 Box(
                     modifier = Modifier
@@ -2145,10 +2078,6 @@ private fun ChatScreenContent(
                                                         com.bekode.app.ui.chat.components.SaveAnswerIconButton(
                                                             saved = id in savedAnswerIds, onToggle = { toggleSavedAnswer(message) })
                                                     }
-                                                    message.id?.let { id -> SpeakIconButton(
-                                                        active = ttsState.messageId == id,
-                                                        preparing = ttsState.messageId == id && ttsState.phase == TtsPhase.PREPARING,
-                                                        onClick = { viewModel.container.tts.toggle(id, replyText) }) }
                                                     if (message.turnId != null && message.turnId == latestUserTurnId) {
                                                         IconButton(
                                                             onClick = { retryRequest = { model -> viewModel.regenerate(message, model) } },
@@ -2274,16 +2203,6 @@ private fun ChatScreenContent(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                 ) {
                                                     CopyIconButton(message.text)
-                                                    message.id?.let { messageId ->
-                                                        val isThisMessage = ttsState.messageId == messageId
-                                                        SpeakIconButton(
-                                                            active = isThisMessage,
-                                                            preparing = isThisMessage && ttsState.phase == TtsPhase.PREPARING,
-                                                            onClick = {
-                                                                viewModel.container.tts.toggle(messageId, message.text)
-                                                            },
-                                                        )
-                                                    }
                                                     ResponseActions(
                                                         onFork = { viewModel.requestFork(message) { onNavigateToSession(it) } },
                                                         onUndo = if (canRewind) ({ message.turnId?.let { confirmRewindTurn = it } }) else null,
@@ -2950,7 +2869,6 @@ private fun ChatScreenContent(
                     onPasteImages = { uris -> uris.forEach { viewModel.attachImage(it) } },
                     onAttachImage = { galleryLauncher.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     onAttachFile = { fileLauncher.launch("*/*") },
-                    showMicButton = false,
                     onImprovePrompt = if (state.promptImprovement == null && globalSettings.promptImproveEnabled) {
                         { viewModel.improvePrompt(composerText) }
                     } else null,
@@ -2989,29 +2907,6 @@ internal fun CopyIconButton(text: String) {
         if (copied) {
             delay(1500)
             copied = false
-        }
-    }
-}
-
-/** Read-aloud control: speaker, spinner while a Groq voice is generated, stop while playing. */
-@Composable
-internal fun SpeakIconButton(active: Boolean, preparing: Boolean, onClick: () -> Unit) {
-    val uiContext = androidx.compose.ui.platform.LocalContext.current
-    IconButton(onClick = onClick) {
-        when {
-            active && preparing -> CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
-            active -> Icon(
-                Icons.Outlined.StopCircle,
-                contentDescription = uiContext.getString(R.string.settings_tts_stop_reading),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(18.dp),
-            )
-            else -> Icon(
-                Icons.Outlined.VolumeUp,
-                contentDescription = uiContext.getString(R.string.settings_tts_read_aloud),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
         }
     }
 }
