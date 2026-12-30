@@ -12,7 +12,6 @@
     <string name="tip_steer_after">"你現在傳送的訊息會等到任務結束。切換到 AH Auto 即可在任務進行中引導智慧體。"</string>
     <string name="tip_permissions">"選擇智慧體在行動前詢問的頻率，從全部確認到完全訪問。"</string>
     <string name="tip_chat_agents">"儲存擁有獨立指令、模型、語氣和知識檔案的聊天智慧體，並在輸入框中選擇。"</string>
-    <string name="tip_rumble">"開啟 AH Rumble，用輕柔的振動感受工具呼叫和思考過程。"</string>
     <string name="tip_background">"離開應用後讓任務繼續執行。"</string>
     <string name="tip_plan">"輸入 /plan，讓智慧體先探索並制定計劃，不修改任何檔案。"</string>
     <string name="tip_cost">"輸入 /cost，檢視這個聊天的花費以及提示快取節省了多少。"</string>
@@ -43,7 +42,6 @@
     <string name="tip_live_code">"開啟顯示實時程式碼，觀看智慧體編寫程式碼的過程。"</string>
     <string name="tip_repo_map">"開啟倉庫地圖，讓智慧體獲得專案符號的索引。"</string>
     <string name="tip_caveman">"Caveman 讓回覆更簡短並提供 token 報告，從而節省輸出 token。"</string>
-    <string name="tip_telegram">"繫結 Telegram 機器人，就能在 Telegram 中繼續聊天和編輯專案。"</string>
     <string name="tip_config">"透過 harness.json 與倉庫共享專案設定。"</string>
     <string name="tip_shizuku">"設定 Shizuku，讓智慧體在你的裝置上使用更高許可權的 shell。"</string>
     <string name="tip_plugins">"在外掛頁面安裝外掛包，新增技能和工具。"</string>

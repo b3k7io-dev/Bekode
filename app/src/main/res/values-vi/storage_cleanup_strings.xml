@@ -24,8 +24,6 @@
     <string name="storage_cleanup_effect_plugin">"Gỡ cài đặt plugin"</string>
     <string name="storage_cleanup_effect_skill">"Xóa kỹ năng"</string>
     <string name="storage_cleanup_effect_package">"Gỡ cài đặt. Tác nhân có thể cài lại."</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"Bộ định tuyến và dữ liệu của nó không bao giờ bị dọn"</string>
     <string name="storage_keep_linux">"Môi trường Linux"</string>
     <string name="storage_keep_linux_note">"Shell và các công cụ của tác nhân chạy trên đó"</string>
     <string name="storage_keep_secrets">"Khóa, nhà cung cấp và đăng nhập"</string>

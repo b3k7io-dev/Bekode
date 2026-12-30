@@ -94,10 +94,6 @@
     <string name="storage_role_settings_note">Mga kagustuhan at configuration ng harness</string>
     <string name="storage_role_scratch">Scratch space ng shell</string>
     <string name="storage_role_scratch_note">Mga pansamantalang working folder para sa mga shell command</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">Pag-install ng router at ang data nito</string>
-    <string name="storage_role_telegram">Gateway ng Telegram</string>
-    <string name="storage_role_telegram_note">Estado ng gateway at mga nakabinbing sagot</string>
     <string name="storage_role_web_data">Data ng web page</string>
     <string name="storage_role_web_data_note">Mga cookie, site storage at cache para sa mga web page na binuksan sa app</string>
     <string name="storage_role_background_work">Mga background na gawain</string>

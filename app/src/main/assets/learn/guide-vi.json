@@ -43,7 +43,7 @@
     {
       "id": "automation",
       "title": "Lịch trình & làm việc từ xa",
-      "description": "Chạy các tác vụ sau, sử dụng Telegram và quản lý công việc ở chế độ nền."
+      "description": "Chạy các tác vụ sau và quản lý công việc ở chế độ nền."
     },
     {
       "id": "personal",
@@ -1033,63 +1033,6 @@
           "url": "https://developers.openai.com/siwc/quickstart"
         }
       ]
-    },
-    {
-      "id": "nine-router",
-      "category": "providers",
-      "title": "Sử dụng kết nối 9Router tùy chọn",
-      "summary": "Cài đặt và chạy dịch vụ định tuyến cục bộ khi bạn cần.",
-      "location": "Cài đặt → 9Router.",
-      "before": [
-        "Môi trường Linux đang hoạt động và có đủ quyền truy cập mạng/lưu trữ để cài đặt.",
-        "Bất kỳ tài khoản bên ngoài nào được yêu cầu bởi dịch vụ định tuyến."
-      ],
-      "steps": [
-        {
-          "title": "Cài đặt từ trang 9Router",
-          "body": "Đọc mô tả của trang và thực hiện hành động cài đặt. Đợi trạng thái cài đặt trước khi tiếp tục."
-        },
-        {
-          "title": "Bắt đầu dịch vụ địa phương",
-          "body": "Sử dụng Bắt đầu và đợi dịch vụ báo cáo đang chạy. Trang tổng quan là một trang cục bộ trên thiết bị này."
-        },
-        {
-          "title": "Định cấu hình bảng điều khiển của nó",
-          "body": "Mở bảng điều khiển và chỉ kết nối các dịch vụ mà bạn có quyền sử dụng. Làm theo hướng dẫn riêng của bộ định tuyến đối với các tài khoản và tuyến đường mô hình được hỗ trợ."
-        },
-        {
-          "title": "Sử dụng và dừng lại",
-          "body": "Sử dụng hành động kết nối của ứng dụng nếu có, sau đó chọn kiểu của ứng dụng đó trong bộ chọn. Quay lại đây để dừng dịch vụ hoặc xem lại nhật ký nếu bạn không cần nữa."
-        }
-      ],
-      "outcome": "Bộ định tuyến đang chạy cục bộ và có thể chọn tuyến đường tương thích làm nhà cung cấp.",
-      "limits": [
-        "Bộ định tuyến không cấp quyền truy cập trả phí, tạo tín dụng hoặc đảm bảo rằng dịch vụ bên ngoài hỗ trợ mục đích sử dụng của bạn.",
-        "Dịch vụ của nó phải luôn sẵn sàng trong khi có yêu cầu sử dụng nó. Đây là tùy chọn; kết nối nhà cung cấp thông thường không cần nó."
-      ],
-      "fixes": [
-        {
-          "problem": "Yêu cầu bảng thông tin hoặc mô hình không thành công",
-          "solution": "Kiểm tra trạng thái dịch vụ cục bộ và nhật ký, sau đó là cấu hình tài khoản/tuyến đường của bộ định tuyến. Chỉ khởi động lại sau khi đọc được thông báo lỗi."
-        }
-      ],
-      "related": [
-        "linux-packages",
-        "custom-endpoint",
-        "background"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "NINE_ROUTER",
-          "label": "Mở 9Router"
-        }
-      ],
-      "sources": [
-        "ui/settings/NineRouterSection.kt",
-        "router/NineRouterManager.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "chat-attachments",
@@ -4690,65 +4633,6 @@
       "keywords": ""
     },
     {
-      "id": "telegram",
-      "category": "automation",
-      "title": "Kiểm soát dự án từ Telegram",
-      "summary": "Ghép nối tài khoản của riêng bạn và sử dụng các cuộc trò chuyện đã lưu tương tự từ xa.",
-      "location": "Cài đặt → Telegram.",
-      "before": [
-        "Một bot bạn điều khiển, được tạo thông qua BotFather chính thức của Telegram.",
-        "Giữ điện thoại của bạn trực tuyến khi bật dịch vụ Telegram của AndroidHarness."
-      ],
-      "steps": [
-        {
-          "title": "Kết nối bot",
-          "body": "Sử dụng Tạo bot nếu bạn cần liên kết BotFather chính thức. Dán mã thông báo bot vào Connect bot và Xác minh. Giữ mã thông báo đó ở chế độ riêng tư."
-        },
-        {
-          "title": "Ghép nối tài khoản của bạn",
-          "body": "Bắt đầu ghép nối trong AndroidHarness, mở bot bằng liên kết/mã được cung cấp và xem lại danh tính người dùng Telegram trong ứng dụng trước khi phê duyệt."
-        },
-        {
-          "title": "Chọn bối cảnh công việc",
-          "body": "Đặt dự án, trò chuyện, nhà cung cấp/mô hình và Kế hoạch/Hành động trong trang cài đặt Telegram hoặc các điều khiển bot được hỗ trợ. Gửi tin nhắn kiểm tra trước khi thực hiện dự án từ xa."
-        },
-        {
-          "title": "Sử dụng điều khiển bot",
-          "body": "Gửi tin nhắn tác vụ thông thường, sử dụng /help cho các lệnh hiện tại và trả lời các nút phê duyệt/câu hỏi. /status hiển thị tiến trình; /stop ngừng hoạt động; /retry hoặc /resume xử lý công việc bị gián đoạn đã lưu nếu được cung cấp."
-        }
-      ],
-      "outcome": "Tài khoản Telegram được ghép nối của bạn có thể gửi công việc đến dự án/trò chuyện ứng dụng đã chọn và nhận tiến trình/kết quả.",
-      "limits": [
-        "Bot và điện thoại của bạn cần truy cập mạng. Telegram không thay mặt bạn thực hiện nhiệm vụ AndroidHarness.",
-        "Ghép nối, quyền công cụ ứng dụng, thanh toán kiểu máy và cài đặt nền vẫn được áp dụng. Không chạy một người tiêu dùng cạnh tranh khác có cùng mã thông báo bot."
-      ],
-      "fixes": [
-        {
-          "problem": "Thiếu phản hồi hoặc yêu cầu bị gián đoạn",
-          "solution": "Kiểm tra Tác phẩm đã lưu trong cài đặt Telegram. Phân biệt tác vụ Thử lại với Gửi lại thư trả lời và kiểm tra Telegram trước khi gửi lại để tránh nhầm lẫn."
-        }
-      ],
-      "related": [
-        "background",
-        "scheduled-messages",
-        "permissions"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "TELEGRAM",
-          "label": "Thiết lập Telegram"
-        }
-      ],
-      "sources": [
-        "ui/settings/TelegramSection.kt",
-        "telegram/TelegramSetupRepository.kt",
-        "telegram/TelegramGateway.kt",
-        "telegram/TelegramAgentBridge.kt"
-      ],
-      "keywords": ""
-    },
-    {
       "id": "background",
       "category": "automation",
       "title": "Duy trì công việc và quản lý thông báo",
@@ -4850,7 +4734,7 @@
         }
       ],
       "related": [
-        "rumble",
+        "motion_blur",
         "language",
         "startup"
       ],
@@ -4872,7 +4756,7 @@
       "keywords": ""
     },
     {
-      "id": "rumble",
+      "id": "motion_blur",
       "category": "personal",
       "title": "Điều chỉnh AH Rumble",
       "summary": "Cảm nhận sự tiến bộ mà không khiến mọi sự kiện bị phân tâm.",
@@ -4957,7 +4841,7 @@
       "outcome": "Ứng dụng tuân theo các tùy chọn khóa và chụp chung đã chọn, tùy thuộc vào bề mặt an toàn mà ứng dụng sử dụng.",
       "limits": [
         "Điều khiển khóa ứng dụng khi mở ứng dụng. Nó không mã hóa hoặc thu hồi các tin nhắn đã được gửi đến nhà cung cấp.",
-        "Một mô hình từ xa, dịch vụ MCP, công cụ web, Telegram hoặc proxy có thể nhận dữ liệu theo yêu cầu của nó. Chỉ suy luận cục bộ không làm cho tất cả các công cụ được kích hoạt ngoại tuyến."
+        "Một mô hình từ xa, dịch vụ MCP, công cụ web hoặc proxy có thể nhận dữ liệu theo yêu cầu của nó. Chỉ suy luận cục bộ không làm cho tất cả các công cụ được kích hoạt ngoại tuyến."
       ],
       "fixes": [
         {
@@ -6017,77 +5901,6 @@
         "ui/AppNav.kt",
         "data/PendingShare.kt"
       ]
-    },
-    {
-      "id": "screen-assistant",
-      "category": "chat",
-      "title": "Hỏi về bất kỳ màn hình nào với trợ lý",
-      "summary": "Đặt AndroidHarness làm trợ lý điện thoại và hỏi về ứng dụng bạn đang dùng.",
-      "location": "Cài đặt → Trợ lý trên các ứng dụng khác; sau đó giữ nút nguồn hoặc trang chủ, hoặc vuốt lên từ góc dưới.",
-      "before": [
-        "Chọn mô hình Chat và thêm khóa trước. Trợ lý dùng cùng mô hình và cài đặt như Chat.",
-        "Android phải cho phép AndroidHarness làm ứng dụng trợ lý số. Trên một số điện thoại, mục này nằm trong Ứng dụng mặc định."
-      ],
-      "steps": [
-        {
-          "title": "Đặt nó làm trợ lý",
-          "body": "Mở Cài đặt → Trợ lý trên các ứng dụng khác và nhấn Chọn ứng dụng trợ lý. Trong danh sách Android, chọn AndroidHarness làm ứng dụng trợ lý số rồi quay lại. Trang sẽ cho biết khi đã bật."
-        },
-        {
-          "title": "Gọi từ bất kỳ ứng dụng nào",
-          "body": "Giữ nút nguồn hoặc trang chủ, hoặc vuốt lên từ góc dưới, tùy điện thoại. Một sợi sáng chạy lên hai bên mép màn hình, ánh sáng dịu dâng từ dưới lên và một viên nhỏ mở ra trên đó."
-        },
-        {
-          "title": "Hỏi về màn hình",
-          "body": "Nhập câu hỏi hoặc nhấn gợi ý như Tóm tắt. Nó chỉ xem màn hình khi câu hỏi của bạn liên quan đến màn hình, và không có gì từ màn hình hiện trong bảng. Nó hoạt động như Chat, nên có thể tìm web, đọc trang và hiển thị nguồn."
-        },
-        {
-          "title": "Nói thay vì gõ",
-          "body": "Nhấn micrô để nói. Bật Bắt đầu bằng giọng nói trên trang Trợ lý nếu muốn nó nghe ngay khi mở. Gõ thay vào đó đưa bàn phím trở lại. Câu trả lời cho câu hỏi bằng giọng nói sẽ được đọc to trừ khi bạn tắt Đọc to câu trả lời."
-        },
-        {
-          "title": "Chọn mức suy luận",
-          "body": "Nhấn chip Suy luận ở đầu bảng, hoặc mở Cài đặt → Trợ lý trên các ứng dụng khác và chọn mức. Nó bắt đầu ở Thấp. Mô hình không có mức sẽ tự quyết định. Cài đặt cũng có hàng Mô hình nếu bạn muốn trợ lý dùng mô hình khác Chat."
-        },
-        {
-          "title": "Tiếp tục trong ứng dụng",
-          "body": "Bảng lớn dần theo câu trả lời và có thể kéo đến bất kỳ độ cao nào. Tiếp tục trong ứng dụng mở cùng cuộc trò chuyện trong Chat, nơi nó ở cùng các cuộc trò chuyện khác."
-        }
-      ],
-      "outcome": "Bạn có thể hỏi về ứng dụng trên màn hình mà không rời khỏi nó, và mỗi cuộc trò chuyện được lưu như một Chat bình thường.",
-      "limits": [
-        "Ứng dụng chặn ảnh chụp màn hình, như ứng dụng ngân hàng, và màn hình được Android bảo vệ không gửi ảnh hay văn bản. Bạn vẫn có thể hỏi.",
-        "Ảnh màn hình chỉ được gửi khi mô hình Chat đọc được ảnh. Nếu không, chỉ văn bản trên màn hình được gửi, và một số ứng dụng chia sẻ rất ít văn bản."
-      ],
-      "fixes": [
-        {
-          "problem": "Không có AndroidHarness trong danh sách trợ lý",
-          "solution": "Nhấn Chọn ứng dụng trợ lý lần nữa. Nếu Android mở trang khác, hãy tìm trong Cài đặt → Ứng dụng → Ứng dụng mặc định → Ứng dụng trợ lý số. Một số điện thoại gọi là Trợ giúp và nhập giọng nói."
-        },
-        {
-          "problem": "Câu trả lời nói không thấy màn hình",
-          "solution": "Trong cài đặt trợ lý của Android, bật Dùng văn bản trên màn hình và Dùng ảnh chụp màn hình."
-        }
-      ],
-      "related": [
-        "voice",
-        "chat-attachments",
-        "privacy"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "ASSISTANT",
-          "label": "Thiết lập trợ lý"
-        }
-      ],
-      "sources": [
-        "assistant/HarnessAssistantSession.kt",
-        "assistant/AssistantPanel.kt",
-        "assistant/AssistantController.kt",
-        "ui/settings/AssistantSetupSection.kt"
-      ],
-      "keywords": "assistant trợ lý trợ lý số ứng dụng nguồn trang chủ góc vuốt màn hình ảnh chụp overlay trên ứng dụng khác"
     }
   ]
 }

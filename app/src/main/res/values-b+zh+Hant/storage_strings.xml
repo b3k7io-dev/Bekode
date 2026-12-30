@@ -91,10 +91,6 @@
     <string name="storage_role_settings_note">偏好設定與 harness 組態</string>
     <string name="storage_role_scratch">Shell 暫存空間</string>
     <string name="storage_role_scratch_note">Shell 命令的暫存工作資料夾</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">路由器安裝及其資料</string>
-    <string name="storage_role_telegram">Telegram 閘道</string>
-    <string name="storage_role_telegram_note">閘道狀態與待處理的回覆</string>
     <string name="storage_role_web_data">網頁資料</string>
     <string name="storage_role_web_data_note">應用程式中開啟之網頁的 Cookie、網站儲存空間與快取</string>
     <string name="storage_role_background_work">背景工作</string>

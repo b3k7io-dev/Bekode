@@ -24,8 +24,6 @@
     <string name="storage_cleanup_effect_plugin">"ถอนการติดตั้งปลั๊กอิน"</string>
     <string name="storage_cleanup_effect_skill">"ลบทักษะ"</string>
     <string name="storage_cleanup_effect_package">"ถอนการติดตั้ง เอเจนต์ติดตั้งใหม่ได้"</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"เราเตอร์และข้อมูลจะไม่ถูกทำความสะอาด"</string>
     <string name="storage_keep_linux">"สภาพแวดล้อม Linux"</string>
     <string name="storage_keep_linux_note">"shell และเครื่องมือของเอเจนต์ทำงานอยู่บนนี้"</string>
     <string name="storage_keep_secrets">"คีย์ ผู้ให้บริการ และการเข้าสู่ระบบ"</string>

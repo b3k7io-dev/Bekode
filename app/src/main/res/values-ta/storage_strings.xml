@@ -94,10 +94,6 @@
     <string name="storage_role_settings_note">விருப்பங்கள் மற்றும் ஹார்னஸ் உள்ளமைவு</string>
     <string name="storage_role_scratch">ஷெல் தற்காலிக இடம்</string>
     <string name="storage_role_scratch_note">ஷெல் கட்டளைகளுக்கான தற்காலிக வேலைக் கோப்புறைகள்</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">ரவுட்டர் நிறுவல் மற்றும் அதன் தரவு</string>
-    <string name="storage_role_telegram">Telegram நுழைவாயில்</string>
-    <string name="storage_role_telegram_note">நுழைவாயில் நிலை மற்றும் நிலுவையில் உள்ள பதில்கள்</string>
     <string name="storage_role_web_data">வலைப்பக்க தரவு</string>
     <string name="storage_role_web_data_note">செயலியில் திறக்கப்பட்ட வலைப்பக்கங்களுக்கான குக்கீகள், தளச் சேமிப்பு மற்றும் தற்காலிகச் சேமிப்பு</string>
     <string name="storage_role_background_work">பின்னணிப் பணிகள்</string>

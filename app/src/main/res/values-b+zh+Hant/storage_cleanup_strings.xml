@@ -24,8 +24,6 @@
     <string name="storage_cleanup_effect_plugin">"解除安裝外掛"</string>
     <string name="storage_cleanup_effect_skill">"刪除技能"</string>
     <string name="storage_cleanup_effect_package">"解除安裝。代理可以重新安裝。"</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"路由器及其資料永遠不會被清理"</string>
     <string name="storage_keep_linux">"Linux 環境"</string>
     <string name="storage_keep_linux_note">"shell 與代理工具在其中執行"</string>
     <string name="storage_keep_secrets">"金鑰、供應商與登入"</string>

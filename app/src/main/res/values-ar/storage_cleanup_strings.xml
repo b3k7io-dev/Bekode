@@ -29,8 +29,6 @@
     <string name="storage_cleanup_effect_plugin">"يزيل الإضافة"</string>
     <string name="storage_cleanup_effect_skill">"يحذف المهارة"</string>
     <string name="storage_cleanup_effect_package">"يزيله. يمكن للوكيل تثبيته مرة أخرى."</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"لا يُنظّف الموجّه وبياناته أبدًا"</string>
     <string name="storage_keep_linux">"بيئة Linux"</string>
     <string name="storage_keep_linux_note">"يعمل عليها shell وأدوات الوكيل"</string>
     <string name="storage_keep_secrets">"المفاتيح والمزوّدون وعمليات تسجيل الدخول"</string>

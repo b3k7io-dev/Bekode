@@ -24,8 +24,6 @@
     <string name="storage_cleanup_effect_plugin">"プラグインをアンインストールします"</string>
     <string name="storage_cleanup_effect_skill">"スキルを削除します"</string>
     <string name="storage_cleanup_effect_package">"アンインストールします。エージェントが再インストールできます。"</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"ルーターとそのデータは決して整理されません"</string>
     <string name="storage_keep_linux">"Linux 環境"</string>
     <string name="storage_keep_linux_note">"シェルとエージェントのツールが動作します"</string>
     <string name="storage_keep_secrets">"キー、プロバイダー、サインイン"</string>

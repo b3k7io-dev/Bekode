@@ -12,7 +12,6 @@
     <string name="tip_steer_after">Pesan yang Anda kirim sekarang menunggu sampai tugas selesai. Beralih ke AH Auto untuk mengarahkan agen di tengah tugas.</string>
     <string name="tip_permissions">Pilih seberapa sering agen bertanya sebelum bertindak, dari konfirmasi semua hingga akses penuh.</string>
     <string name="tip_chat_agents">Simpan agen chat dengan instruksi, model, gaya bahasa, dan file pengetahuan sendiri, lalu pilih dari kolom pesan.</string>
-    <string name="tip_rumble">Aktifkan AH Rumble untuk merasakan panggilan alat dan proses berpikir sebagai getaran lembut.</string>
     <string name="tip_background">Biarkan tugas tetap berjalan saat Anda keluar dari aplikasi.</string>
     <string name="tip_plan">Ketik /plan agar agen menjelajah dan merencanakan dulu, tanpa mengubah file apa pun.</string>
     <string name="tip_cost">Ketik /cost untuk melihat biaya chat ini dan berapa banyak yang dihemat cache prompt.</string>
@@ -43,7 +42,6 @@
     <string name="tip_live_code">Aktifkan Tampilkan kode langsung untuk melihat kode ditulis saat agen menyusunnya.</string>
     <string name="tip_repo_map">Aktifkan peta repo agar agen mendapat indeks simbol proyek Anda.</string>
     <string name="tip_caveman">Caveman memberi balasan lebih singkat dan laporan token, sehingga menghemat token keluaran.</string>
-    <string name="tip_telegram">Pasangkan bot Telegram untuk melanjutkan chat dan mengedit proyek dari Telegram.</string>
     <string name="tip_config">Bagikan setelan proyek dengan repositori Anda melalui harness.json.</string>
     <string name="tip_shizuku">Siapkan Shizuku agar agen bisa memakai akses shell tingkat tinggi di perangkat Anda.</string>
     <string name="tip_plugins">Pasang paket plugin dari halaman Plugins untuk menambah skill dan alat.</string>

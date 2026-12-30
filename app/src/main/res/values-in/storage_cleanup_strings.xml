@@ -24,8 +24,6 @@
     <string name="storage_cleanup_effect_plugin">"Menghapus plugin"</string>
     <string name="storage_cleanup_effect_skill">"Menghapus skill"</string>
     <string name="storage_cleanup_effect_package">"Menghapus. Agen dapat memasangnya lagi."</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"Router dan datanya tidak pernah dibersihkan"</string>
     <string name="storage_keep_linux">"Lingkungan Linux"</string>
     <string name="storage_keep_linux_note">"Shell dan alat agen berjalan di atasnya"</string>
     <string name="storage_keep_secrets">"Kunci, penyedia, dan login"</string>

@@ -94,10 +94,6 @@
     <string name="storage_role_settings_note">পছন্দসমূহ এবং হার্নেস কনফিগারেশন</string>
     <string name="storage_role_scratch">শেল অস্থায়ী স্থান</string>
     <string name="storage_role_scratch_note">শেল কমান্ডের জন্য অস্থায়ী কাজের ফোল্ডার</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">রাউটার ইনস্টল এবং এর ডেটা</string>
-    <string name="storage_role_telegram">Telegram গেটওয়ে</string>
-    <string name="storage_role_telegram_note">গেটওয়ে অবস্থা এবং অপেক্ষমাণ উত্তর</string>
     <string name="storage_role_web_data">ওয়েব পেজ ডেটা</string>
     <string name="storage_role_web_data_note">অ্যাপে খোলা ওয়েব পেজের কুকি, সাইট স্টোরেজ ও ক্যাশ</string>
     <string name="storage_role_background_work">ব্যাকগ্রাউন্ড কাজ</string>

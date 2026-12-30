@@ -25,8 +25,6 @@
     <string name="storage_cleanup_effect_plugin">"افزونه را حذف می‌کند"</string>
     <string name="storage_cleanup_effect_skill">"مهارت را حذف می‌کند"</string>
     <string name="storage_cleanup_effect_package">"حذف می‌شود. عامل می‌تواند دوباره نصبش کند."</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"روتر و داده‌هایش هرگز پاکسازی نمی‌شوند"</string>
     <string name="storage_keep_linux">"محیط Linux"</string>
     <string name="storage_keep_linux_note">"shell و ابزارهای عامل روی آن اجرا می‌شوند"</string>
     <string name="storage_keep_secrets">"کلیدها، ارائه‌دهنده‌ها و ورودها"</string>

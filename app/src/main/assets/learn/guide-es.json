@@ -43,7 +43,7 @@
     {
       "id": "automation",
       "title": "Horarios y trabajo remoto",
-      "description": "Ejecute tareas más tarde, utilice Telegram y administre el trabajo en segundo plano."
+      "description": "Ejecute tareas más tarde y administre el trabajo en segundo plano."
     },
     {
       "id": "personal",
@@ -1033,63 +1033,6 @@
           "url": "https://developers.openai.com/siwc/quickstart"
         }
       ]
-    },
-    {
-      "id": "nine-router",
-      "category": "providers",
-      "title": "Utilice la conexión opcional 9Router",
-      "summary": "Instale y ejecute el servicio de enrutamiento local cuando lo necesite.",
-      "location": "Configuración → 9Router.",
-      "before": [
-        "Un entorno Linux que funcione y suficiente acceso a almacenamiento/red para la instalación.",
-        "Cualquier cuenta externa requerida por el servicio de enrutamiento."
-      ],
-      "steps": [
-        {
-          "title": "Instalar desde la página 9Router",
-          "body": "Lea la descripción de la página y ejecute su acción de instalación. Espere el estado de la instalación antes de continuar."
-        },
-        {
-          "title": "Iniciar el servicio local",
-          "body": "Utilice Inicio y espere a que el servicio informe que se está ejecutando. El panel es una página local en este dispositivo."
-        },
-        {
-          "title": "Configurar su tablero",
-          "body": "Abra el panel y conecte solo los servicios que tiene derecho a utilizar. Siga las instrucciones del enrutador para conocer las cuentas admitidas y las rutas modelo."
-        },
-        {
-          "title": "Úselo y deténgalo",
-          "body": "Utilice la acción de conexión de la aplicación cuando esté disponible y luego elija su modelo en el selector. Regrese aquí para detener el servicio o revisar los registros si ya no lo necesita."
-        }
-      ],
-      "outcome": "El enrutador se ejecuta localmente y se puede elegir una ruta compatible como proveedor.",
-      "limits": [
-        "Un enrutador no otorga acceso pago, no crea créditos ni garantiza que un servicio externo admita el uso previsto.",
-        "Su servicio debe permanecer disponible mientras las solicitudes lo utilicen. Esto es opcional; Las conexiones de proveedores habituales no lo necesitan."
-      ],
-      "fixes": [
-        {
-          "problem": "La solicitud del panel o modelo falla",
-          "solution": "Verifique el estado y los registros del servicio local, luego la configuración de la cuenta/ruta del enrutador. Reinicie solo después de leer el error informado."
-        }
-      ],
-      "related": [
-        "linux-packages",
-        "custom-endpoint",
-        "background"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "NINE_ROUTER",
-          "label": "Abrir 9Router"
-        }
-      ],
-      "sources": [
-        "ui/settings/NineRouterSection.kt",
-        "router/NineRouterManager.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "chat-attachments",
@@ -4690,65 +4633,6 @@
       "keywords": ""
     },
     {
-      "id": "telegram",
-      "category": "automation",
-      "title": "Controlar un proyecto desde Telegram",
-      "summary": "Empareja tu propia cuenta y usa los mismos chats guardados de forma remota.",
-      "location": "Configuración → Telegram.",
-      "before": [
-        "Un bot que controlas, creado a través del BotFather oficial de Telegram.",
-        "Mantenga su teléfono en línea con el servicio Telegram de AndroidHarness habilitado."
-      ],
-      "steps": [
-        {
-          "title": "Conecta el robot",
-          "body": "Utilice Crear bot si necesita el enlace oficial BotFather. Pegue el token del bot en Connect bot y verifique. Mantenga ese token en privado."
-        },
-        {
-          "title": "Empareja tu cuenta",
-          "body": "Comience a emparejar en AndroidHarness, abra el bot con el enlace/código proporcionado y revise la identidad del usuario Telegram nuevamente en la aplicación antes de aprobarla."
-        },
-        {
-          "title": "Elige el contexto laboral",
-          "body": "Configure proyecto, chat, proveedor/modelo y Planificar/Actuar en la página de configuración de Telegram o en los controles de bot compatibles. Envíe un mensaje de prueba antes del trabajo remoto en el proyecto."
-        },
-        {
-          "title": "Usa los controles del bot",
-          "body": "Envíe mensajes de tareas normales, utilice /ayuda para los comandos actuales y responda a los botones de aprobación/pregunta. /status muestra el progreso; /stop deja de funcionar; /retry o /resume manejan el trabajo interrumpido guardado cuando se ofrece."
-        }
-      ],
-      "outcome": "Su cuenta Telegram vinculada puede enviar trabajo al proyecto/chat de la aplicación elegido y recibir progreso/resultados.",
-      "limits": [
-        "El bot y su teléfono necesitan acceso a la red. Telegram no aloja la tarea AndroidHarness en su nombre.",
-        "Se siguen aplicando el emparejamiento, los permisos de las herramientas de la aplicación, la facturación del modelo y la configuración en segundo plano. No ejecute otro consumidor competidor del mismo token de bot."
-      ],
-      "fixes": [
-        {
-          "problem": "Falta una respuesta o una solicitud está interrumpida",
-          "solution": "Inspeccionar el trabajo guardado en la configuración de Telegram. Distinga la tarea Reintentar de la respuesta Reenviar y verifique Telegram antes de reenviar para evitar confusiones."
-        }
-      ],
-      "related": [
-        "background",
-        "scheduled-messages",
-        "permissions"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "TELEGRAM",
-          "label": "Configurar Telegram"
-        }
-      ],
-      "sources": [
-        "ui/settings/TelegramSection.kt",
-        "telegram/TelegramSetupRepository.kt",
-        "telegram/TelegramGateway.kt",
-        "telegram/TelegramAgentBridge.kt"
-      ],
-      "keywords": ""
-    },
-    {
       "id": "background",
       "category": "automation",
       "title": "Mantenga el trabajo en funcionamiento y administre las notificaciones",
@@ -4850,7 +4734,7 @@
         }
       ],
       "related": [
-        "rumble",
+        "motion_blur",
         "language",
         "startup"
       ],
@@ -4872,7 +4756,7 @@
       "keywords": ""
     },
     {
-      "id": "rumble",
+      "id": "motion_blur",
       "category": "personal",
       "title": "Sintonizar AH Rumble",
       "summary": "Siente el progreso sin que cada evento te distraiga.",
@@ -4957,7 +4841,7 @@
       "outcome": "La aplicación sigue el bloqueo seleccionado y las preferencias generales de captura, sujetas a las superficies seguras que utiliza.",
       "limits": [
         "El bloqueo de aplicaciones controla la apertura de la aplicación. No cifra ni recupera mensajes ya enviados a un proveedor.",
-        "Un modelo remoto, servicio MCP, herramienta web, Telegram o proxy puede recibir los datos requeridos por su solicitud. La inferencia local por sí sola no desconecta todas las herramientas habilitadas."
+        "Un modelo remoto, servicio MCP, herramienta web o proxy puede recibir los datos requeridos por su solicitud. La inferencia local por sí sola no desconecta todas las herramientas habilitadas."
       ],
       "fixes": [
         {
@@ -6017,77 +5901,6 @@
         "ui/AppNav.kt",
         "data/PendingShare.kt"
       ]
-    },
-    {
-      "id": "screen-assistant",
-      "category": "chat",
-      "title": "Pregunta sobre cualquier pantalla con el asistente",
-      "summary": "Haz que AndroidHarness sea el asistente de tu teléfono y pregunta sobre la app en la que estés.",
-      "location": "Ajustes → Asistente sobre otras apps; luego mantén el botón de encendido o inicio, o desliza hacia arriba desde una esquina inferior.",
-      "before": [
-        "Elige primero un modelo de Chat y añade su clave. El asistente usa el mismo modelo y ajustes que Chat.",
-        "Android debe permitir que AndroidHarness sea la app de asistente digital. En algunos teléfonos está en Apps predeterminadas."
-      ],
-      "steps": [
-        {
-          "title": "Conviértelo en tu asistente",
-          "body": "Abre Ajustes → Asistente sobre otras apps y toca Elegir app de asistente. En la lista de Android elige AndroidHarness como app de asistente digital y vuelve. La página muestra cuándo está activo."
-        },
-        {
-          "title": "Llámalo desde cualquier app",
-          "body": "Mantén pulsado el botón de encendido o inicio, o desliza hacia arriba desde una esquina inferior, según tu teléfono. Un hilo de luz sube por ambos bordes de la pantalla, un brillo suave asciende desde abajo y una pequeña píldora se abre sobre él."
-        },
-        {
-          "title": "Pregunta sobre la pantalla",
-          "body": "Escribe una pregunta o toca una sugerencia como Resumir. Solo mira la pantalla cuando tu pregunta trata sobre ella, y nada de la pantalla aparece en el panel. Funciona como Chat, así que puede buscar en la web, leer páginas y mostrar sus fuentes."
-        },
-        {
-          "title": "Habla en vez de escribir",
-          "body": "Toca el micrófono para hablar. Activa Empezar con voz en la página del Asistente si quieres que escuche al abrirse. Escribir en su lugar devuelve el teclado. Las respuestas a preguntas habladas se leen en voz alta salvo que desactives Leer las respuestas en voz alta."
-        },
-        {
-          "title": "Elige cuánto piensa",
-          "body": "Toca el chip de Razonamiento en la parte superior del panel, o abre Ajustes → Asistente sobre otras apps, y elige un nivel. Empieza en Bajo. Los modelos sin niveles deciden solos. Los ajustes también tienen una fila Modelo si quieres que el asistente use otro modelo distinto de Chat."
-        },
-        {
-          "title": "Continúa en la app",
-          "body": "El panel crece con la respuesta y puedes arrastrarlo a cualquier altura. Continuar en la app abre la misma conversación en Chat, donde queda junto a tus otros chats."
-        }
-      ],
-      "outcome": "Puedes preguntar sobre la app en pantalla sin salir de ella, y cada conversación se guarda como un Chat normal.",
-      "limits": [
-        "Las apps que bloquean capturas, como las de banca, y las pantallas protegidas por Android no envían imagen ni texto. Aun así puedes preguntar.",
-        "La imagen de la pantalla solo se envía si el modelo de Chat puede leer imágenes. Si no, solo se envía el texto de la pantalla, y algunas apps comparten muy poco texto."
-      ],
-      "fixes": [
-        {
-          "problem": "AndroidHarness no aparece en la lista de asistentes",
-          "solution": "Toca Elegir app de asistente otra vez. Si Android abre otra página, busca en Ajustes → Apps → Apps predeterminadas → App de asistente digital. Algunos teléfonos lo llaman Asistencia y entrada de voz."
-        },
-        {
-          "problem": "La respuesta dice que no puede ver la pantalla",
-          "solution": "En los ajustes de asistente de Android, activa Usar texto de la pantalla y Usar captura de pantalla."
-        }
-      ],
-      "related": [
-        "voice",
-        "chat-attachments",
-        "privacy"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "ASSISTANT",
-          "label": "Configurar el asistente"
-        }
-      ],
-      "sources": [
-        "assistant/HarnessAssistantSession.kt",
-        "assistant/AssistantPanel.kt",
-        "assistant/AssistantController.kt",
-        "ui/settings/AssistantSetupSection.kt"
-      ],
-      "keywords": "assistant asistente digital app encendido inicio esquina deslizar pantalla captura overlay sobre otras apps"
     }
   ]
 }

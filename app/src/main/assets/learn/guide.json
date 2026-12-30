@@ -43,7 +43,7 @@
     {
       "id": "automation",
       "title": "Schedules & remote work",
-      "description": "Run tasks later, use Telegram, and manage background work."
+      "description": "Run tasks later and manage background work."
     },
     {
       "id": "personal",
@@ -1038,63 +1038,6 @@
           "url": "https://developers.openai.com/siwc/quickstart"
         }
       ]
-    },
-    {
-      "id": "nine-router",
-      "category": "providers",
-      "title": "Use the optional 9Router connection",
-      "summary": "Install and run the local routing service when you need it.",
-      "location": "Settings → 9Router.",
-      "before": [
-        "A working Linux environment and enough storage/network access for installation.",
-        "Any external accounts required by the routing service."
-      ],
-      "steps": [
-        {
-          "title": "Install from the 9Router page",
-          "body": "Read the page’s description and run its install action. Wait for the installation status before continuing."
-        },
-        {
-          "title": "Start the local service",
-          "body": "Use Start and wait for the service to report running. The dashboard is a local page on this device."
-        },
-        {
-          "title": "Configure its dashboard",
-          "body": "Open the dashboard and connect only services you are entitled to use. Follow the router’s own instructions for its supported accounts and model routes."
-        },
-        {
-          "title": "Use and stop it",
-          "body": "Use the app’s connection action when available, then choose its model in the picker. Return here to stop the service or review logs if you no longer need it."
-        }
-      ],
-      "outcome": "The router is running locally and a compatible route can be chosen as a provider.",
-      "limits": [
-        "A router does not grant paid access, create credits, or guarantee that an external service supports your intended use.",
-        "Its service must remain available while requests use it. This is optional; ordinary provider connections do not need it."
-      ],
-      "fixes": [
-        {
-          "problem": "The dashboard or model request fails",
-          "solution": "Check the local service state and logs, then the router’s account/route configuration. Restart only after reading the reported failure."
-        }
-      ],
-      "related": [
-        "linux-packages",
-        "custom-endpoint",
-        "background"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "NINE_ROUTER",
-          "label": "Open 9Router"
-        }
-      ],
-      "sources": [
-        "ui/settings/NineRouterSection.kt",
-        "router/NineRouterManager.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "chat-attachments",
@@ -4700,65 +4643,6 @@
       "keywords": ""
     },
     {
-      "id": "telegram",
-      "category": "automation",
-      "title": "Control a project from Telegram",
-      "summary": "Pair your own account and use the same saved chats remotely.",
-      "location": "Settings → Telegram.",
-      "before": [
-        "A bot you control, created through Telegram’s official BotFather.",
-        "Keep your phone online with AndroidHarness’s Telegram service enabled."
-      ],
-      "steps": [
-        {
-          "title": "Connect the bot",
-          "body": "Use Create bot if you need the official BotFather link. Paste the bot token into Connect bot and Verify. Keep that token private."
-        },
-        {
-          "title": "Pair your account",
-          "body": "Start pairing in AndroidHarness, open the bot with the provided link/code, and review the Telegram user identity back in the app before approving it."
-        },
-        {
-          "title": "Choose the work context",
-          "body": "Set project, chat, provider/model, and Plan/Act in the Telegram settings page or supported bot controls. Send a test message before remote project work."
-        },
-        {
-          "title": "Use the bot controls",
-          "body": "Send ordinary task messages, use /help for the current commands, and respond to approval/question buttons. /status shows progress; /stop stops work; /retry or /resume handles saved interrupted work where offered."
-        }
-      ],
-      "outcome": "Your paired Telegram account can send work to the chosen app project/chat and receive progress/results.",
-      "limits": [
-        "The bot and your phone need network access. Telegram does not host the AndroidHarness task on your behalf.",
-        "Pairing, app tool permissions, model billing, and background settings still apply. Do not run another competing consumer of the same bot token."
-      ],
-      "fixes": [
-        {
-          "problem": "A reply is missing or a request is interrupted",
-          "solution": "Inspect Saved work in Telegram settings. Distinguish Retry task from Resend reply, and check Telegram before resending to avoid confusion."
-        }
-      ],
-      "related": [
-        "background",
-        "scheduled-messages",
-        "permissions"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "TELEGRAM",
-          "label": "Set up Telegram"
-        }
-      ],
-      "sources": [
-        "ui/settings/TelegramSection.kt",
-        "telegram/TelegramSetupRepository.kt",
-        "telegram/TelegramGateway.kt",
-        "telegram/TelegramAgentBridge.kt"
-      ],
-      "keywords": ""
-    },
-    {
       "id": "background",
       "category": "automation",
       "title": "Keep work running and manage notifications",
@@ -4860,7 +4744,7 @@
         }
       ],
       "related": [
-        "rumble",
+        "motion_blur",
         "language",
         "startup"
       ],
@@ -4882,7 +4766,7 @@
       "keywords": ""
     },
     {
-      "id": "rumble",
+      "id": "motion_blur",
       "category": "personal",
       "title": "Tune AH Rumble",
       "summary": "Feel progress without making every event distracting.",
@@ -4967,7 +4851,7 @@
       "outcome": "The app follows the selected lock and general capture preferences, subject to the secure surfaces it uses.",
       "limits": [
         "App lock controls opening the app. It does not encrypt or recall messages already sent to a provider.",
-        "A remote model, MCP service, web tool, Telegram, or proxy can receive the data required by its request. Local inference alone does not make all enabled tools offline."
+        "A remote model, MCP service, web tool, or proxy can receive the data required by its request. Local inference alone does not make all enabled tools offline."
       ],
       "fixes": [
         {
@@ -6027,77 +5911,6 @@
         "ui/AppNav.kt",
         "data/PendingShare.kt"
       ]
-    },
-    {
-      "id": "screen-assistant",
-      "category": "chat",
-      "title": "Ask about any screen with the assistant",
-      "summary": "Make AndroidHarness your phone's assistant and ask about whatever app you are in.",
-      "location": "Settings → Assistant over other apps; then hold the power or home button, or swipe up from a bottom corner.",
-      "before": [
-        "Pick a Chat model and add its key first. The assistant uses the same model and settings as Chat.",
-        "Android has to let AndroidHarness be the digital assistant app. Some phones keep this under Default apps."
-      ],
-      "steps": [
-        {
-          "title": "Make it your assistant",
-          "body": "Open Settings → Assistant over other apps and tap Choose assistant app. In Android's list, pick AndroidHarness as the digital assistant app, then come back. The page shows when it is on."
-        },
-        {
-          "title": "Call it from any app",
-          "body": "Hold the power or home button, or swipe up from a bottom corner, depending on your phone. A thread of light runs up both edges of the screen, a soft glow rises from the bottom, and a small pill opens over it."
-        },
-        {
-          "title": "Ask about the screen",
-          "body": "Type a question or tap a suggestion like Summarize. It only looks at the screen when your question is about it, and nothing from the screen is shown in the panel. It works like Chat, so it can search the web, read pages and show its sources."
-        },
-        {
-          "title": "Talk instead of typing",
-          "body": "Tap the microphone to speak. Turn on Start with voice on the Assistant page if you want it to listen as soon as it opens. Type instead brings the keyboard back. Answers to spoken questions are read aloud unless you turn off Read answers aloud."
-        },
-        {
-          "title": "Choose how hard it thinks",
-          "body": "Tap the Thinking chip at the top of the panel, or open Settings → Assistant over other apps, and pick a level. It starts on Low. Models without levels decide for themselves. Settings also has a Model row if you want the assistant to use a different model than Chat."
-        },
-        {
-          "title": "Keep going in the app",
-          "body": "The panel grows with the answer, and you can drag it to any height. Continue in app opens the same conversation in Chat, where it stays with your other chats."
-        }
-      ],
-      "outcome": "You can ask about the app on screen without leaving it, and each conversation is saved as a normal Chat.",
-      "limits": [
-        "Apps that block screenshots, such as banking apps, and screens Android protects send no picture or text. You can still ask a question.",
-        "The screen picture is only sent when the Chat model can read images. Otherwise only the screen text is sent, and some apps share very little text."
-      ],
-      "fixes": [
-        {
-          "problem": "AndroidHarness is not in the assistant list",
-          "solution": "Tap Choose assistant app again. If Android opens a different page, look under Settings → Apps → Default apps → Digital assistant app. Some phones call it Assist and voice input."
-        },
-        {
-          "problem": "The answer says it cannot see the screen",
-          "solution": "In Android's assistant settings, turn on Use text from screen and Use screenshot."
-        }
-      ],
-      "related": [
-        "voice",
-        "chat-attachments",
-        "privacy"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "ASSISTANT",
-          "label": "Set up the assistant"
-        }
-      ],
-      "sources": [
-        "assistant/HarnessAssistantSession.kt",
-        "assistant/AssistantPanel.kt",
-        "assistant/AssistantController.kt",
-        "ui/settings/AssistantSetupSection.kt"
-      ],
-      "keywords": "assistant digital assistant app power button home button corner swipe screen screenshot overlay over other apps floating"
     }
   ]
 }

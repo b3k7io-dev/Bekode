@@ -27,8 +27,6 @@
     <string name="storage_cleanup_effect_plugin">"Удаляет плагин"</string>
     <string name="storage_cleanup_effect_skill">"Удаляет навык"</string>
     <string name="storage_cleanup_effect_package">"Удаляет пакет. Агент сможет установить его снова."</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"Маршрутизатор и его данные никогда не очищаются"</string>
     <string name="storage_keep_linux">"Среда Linux"</string>
     <string name="storage_keep_linux_note">"В ней работают shell и инструменты агента"</string>
     <string name="storage_keep_secrets">"Ключи, провайдеры и входы"</string>

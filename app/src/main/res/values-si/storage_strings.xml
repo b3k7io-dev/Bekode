@@ -94,10 +94,6 @@
     <string name="storage_role_settings_note">මනාප සහ harness වින්‍යාසය</string>
     <string name="storage_role_scratch">Shell තාවකාලි අවකාශය</string>
     <string name="storage_role_scratch_note">Shell විධාන සඳහා තාවකාලි වැඩ ෆෝල්ඩර</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">රවුටර ස්ථාපනය සහ එහි දත්ත</string>
-    <string name="storage_role_telegram">Telegram ගේට්වේ</string>
-    <string name="storage_role_telegram_note">ගේට්වේ තත්ත්වය සහ පොරොත්තුවෙන් ඇති පිළිතුරු</string>
     <string name="storage_role_web_data">වෙබ් පිටු දත්ත</string>
     <string name="storage_role_web_data_note">යෙදුමේ විවෘත කළ වෙබ් පිටු සඳහා කුකී, අඩවි ගබඩාව සහ හැඹිලිය</string>
     <string name="storage_role_background_work">පසුබිම් කාර්යයන්</string>

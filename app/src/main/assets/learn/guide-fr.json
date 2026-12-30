@@ -43,7 +43,7 @@
     {
       "id": "automation",
       "title": "Horaires et travail à distance",
-      "description": "Exécutez des tâches plus tard, utilisez Telegram et gérez le travail en arrière-plan."
+      "description": "Exécutez des tâches plus tard et gérez le travail en arrière-plan."
     },
     {
       "id": "personal",
@@ -1033,63 +1033,6 @@
           "url": "https://developers.openai.com/siwc/quickstart"
         }
       ]
-    },
-    {
-      "id": "nine-router",
-      "category": "providers",
-      "title": "Utilisez la connexion 9Router en option",
-      "summary": "Installez et exécutez le service de routage local lorsque vous en avez besoin.",
-      "location": "Paramètres → 9Router.",
-      "before": [
-        "Un environnement Linux fonctionnel et suffisamment d'accès au stockage/réseau pour l'installation.",
-        "Tous les comptes externes requis par le service de routage."
-      ],
-      "steps": [
-        {
-          "title": "Installer à partir de la page 9Router",
-          "body": "Lisez la description de la page et exécutez son action d'installation. Attendez l'état de l'installation avant de continuer."
-        },
-        {
-          "title": "Démarrer le service local",
-          "body": "Utilisez Démarrer et attendez que le service signale son exécution. Le tableau de bord est une page locale sur cet appareil."
-        },
-        {
-          "title": "Configurer son tableau de bord",
-          "body": "Ouvrez le tableau de bord et connectez uniquement les services que vous êtes autorisé à utiliser. Suivez les propres instructions du routeur pour ses comptes pris en charge et ses itinéraires modèles."
-        },
-        {
-          "title": "Utilisez-le et arrêtez-le",
-          "body": "Utilisez l'action de connexion de l'application lorsqu'elle est disponible, puis choisissez son modèle dans le sélecteur. Revenez ici pour arrêter le service ou consulter les journaux si vous n'en avez plus besoin."
-        }
-      ],
-      "outcome": "Le routeur fonctionne localement et un itinéraire compatible peut être choisi en tant que fournisseur.",
-      "limits": [
-        "Un routeur n'accorde pas d'accès payant, ne crée pas de crédits et ne garantit pas qu'un service externe prend en charge votre utilisation prévue.",
-        "Son service doit rester disponible pendant que les demandes l'utilisent. Ceci est facultatif ; les connexions des fournisseurs ordinaires n’en ont pas besoin."
-      ],
-      "fixes": [
-        {
-          "problem": "La demande de tableau de bord ou de modèle échoue",
-          "solution": "Vérifiez l'état et les journaux du service local, puis la configuration du compte/route du routeur. Redémarrez uniquement après avoir lu l'échec signalé."
-        }
-      ],
-      "related": [
-        "linux-packages",
-        "custom-endpoint",
-        "background"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "NINE_ROUTER",
-          "label": "Ouvrir 9Router"
-        }
-      ],
-      "sources": [
-        "ui/settings/NineRouterSection.kt",
-        "router/NineRouterManager.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "chat-attachments",
@@ -4690,65 +4633,6 @@
       "keywords": ""
     },
     {
-      "id": "telegram",
-      "category": "automation",
-      "title": "Contrôler un projet depuis Telegram",
-      "summary": "Associez votre propre compte et utilisez les mêmes discussions enregistrées à distance.",
-      "location": "Paramètres → Telegram.",
-      "before": [
-        "Un bot que vous contrôlez, créé via le BotFather officiel de Telegram.",
-        "Gardez votre téléphone en ligne avec le service Telegram de AndroidHarness activé."
-      ],
-      "steps": [
-        {
-          "title": "Connectez le robot",
-          "body": "Utilisez Créer un bot si vous avez besoin du lien officiel BotFather. Collez le jeton du bot dans Connect bot et vérifiez. Gardez ce jeton privé."
-        },
-        {
-          "title": "Associez votre compte",
-          "body": "Commencez l'appairage dans AndroidHarness, ouvrez le bot avec le lien/code fourni et vérifiez l'identité de l'utilisateur Telegram dans l'application avant de l'approuver."
-        },
-        {
-          "title": "Choisissez le contexte de travail",
-          "body": "Définissez le projet, le chat, le fournisseur/modèle et Plan/Act dans la page des paramètres du Telegram ou dans les contrôles de robot pris en charge. Envoyez un message de test avant de travailler sur un projet à distance."
-        },
-        {
-          "title": "Utilisez les commandes du bot",
-          "body": "Envoyez des messages de tâches ordinaires, utilisez /help pour les commandes actuelles et répondez aux boutons d'approbation/question. /status montre la progression ; /stop arrête le travail ; /retry ou /resume gère le travail interrompu enregistré lorsqu'il est proposé."
-        }
-      ],
-      "outcome": "Votre compte Telegram couplé peut envoyer du travail au projet/chat d'application choisi et recevoir les progrès/résultats.",
-      "limits": [
-        "Le bot et votre téléphone ont besoin d'un accès au réseau. Telegram n'héberge pas la tâche AndroidHarness en votre nom.",
-        "Le couplage, les autorisations des outils d'application, la facturation du modèle et les paramètres d'arrière-plan s'appliquent toujours. N'exécutez pas un autre consommateur concurrent du même jeton de bot."
-      ],
-      "fixes": [
-        {
-          "problem": "Une réponse manque ou une demande est interrompue",
-          "solution": "Inspectez le travail enregistré dans les paramètres Telegram. Distinguez la tâche Réessayer de la réponse Renvoyer et vérifiez Telegram avant de renvoyer pour éviter toute confusion."
-        }
-      ],
-      "related": [
-        "background",
-        "scheduled-messages",
-        "permissions"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "TELEGRAM",
-          "label": "Configurer le Telegram"
-        }
-      ],
-      "sources": [
-        "ui/settings/TelegramSection.kt",
-        "telegram/TelegramSetupRepository.kt",
-        "telegram/TelegramGateway.kt",
-        "telegram/TelegramAgentBridge.kt"
-      ],
-      "keywords": ""
-    },
-    {
       "id": "background",
       "category": "automation",
       "title": "Continuez à travailler et gérez les notifications",
@@ -4850,7 +4734,7 @@
         }
       ],
       "related": [
-        "rumble",
+        "motion_blur",
         "language",
         "startup"
       ],
@@ -4872,7 +4756,7 @@
       "keywords": ""
     },
     {
-      "id": "rumble",
+      "id": "motion_blur",
       "category": "personal",
       "title": "Régler AH Rumble",
       "summary": "Ressentez les progrès sans rendre chaque événement distrayant.",
@@ -4957,7 +4841,7 @@
       "outcome": "L'application suit les préférences de verrouillage et de capture générales sélectionnées, sous réserve des surfaces sécurisées qu'elle utilise.",
       "limits": [
         "Le verrouillage de l'application contrôle l'ouverture de l'application. Il ne crypte ni ne rappelle les messages déjà envoyés à un fournisseur.",
-        "Un modèle distant, un service MCP, un outil Web, un Telegram ou un proxy peut recevoir les données requises par sa demande. L'inférence locale à elle seule ne met pas tous les outils activés hors ligne."
+        "Un modèle distant, un service MCP, un outil Web ou un proxy peut recevoir les données requises par sa demande. L'inférence locale à elle seule ne met pas tous les outils activés hors ligne."
       ],
       "fixes": [
         {
@@ -6017,77 +5901,6 @@
         "ui/AppNav.kt",
         "data/PendingShare.kt"
       ]
-    },
-    {
-      "id": "screen-assistant",
-      "category": "chat",
-      "title": "Interrogez n'importe quel écran avec l'assistant",
-      "summary": "Faites d'AndroidHarness l'assistant de votre téléphone et posez des questions sur l'app où vous êtes.",
-      "location": "Réglages → Assistant par-dessus les autres apps ; puis maintenez le bouton d'alimentation ou d'accueil, ou glissez vers le haut depuis un coin inférieur.",
-      "before": [
-        "Choisissez d'abord un modèle Chat et ajoutez sa clé. L'assistant utilise le même modèle et les mêmes réglages que Chat.",
-        "Android doit laisser AndroidHarness être l'app d'assistant numérique. Sur certains téléphones, c'est dans Apps par défaut."
-      ],
-      "steps": [
-        {
-          "title": "Faites-en votre assistant",
-          "body": "Ouvrez Réglages → Assistant par-dessus les autres apps et touchez Choisir l'app d'assistant. Dans la liste d'Android, choisissez AndroidHarness comme app d'assistant numérique, puis revenez. La page indique quand il est actif."
-        },
-        {
-          "title": "Appelez-le depuis n'importe quelle app",
-          "body": "Maintenez le bouton d'alimentation ou d'accueil, ou glissez vers le haut depuis un coin inférieur selon votre téléphone. Un fil de lumière monte le long des deux bords de l'écran, une lueur douce s'élève du bas et une petite pilule s'ouvre par-dessus."
-        },
-        {
-          "title": "Posez une question sur l'écran",
-          "body": "Écrivez une question ou touchez une suggestion comme Résumer. Il ne regarde l'écran que si votre question le concerne, et rien de l'écran n'apparaît dans le panneau. Il fonctionne comme Chat et peut chercher sur le web, lire des pages et montrer ses sources."
-        },
-        {
-          "title": "Parlez au lieu d'écrire",
-          "body": "Touchez le micro pour parler. Activez Commencer par la voix sur la page Assistant s'il doit écouter dès l'ouverture. Écrire plutôt ramène le clavier. Les réponses aux questions parlées sont lues à voix haute sauf si vous désactivez Lire les réponses à voix haute."
-        },
-        {
-          "title": "Choisissez l'intensité de réflexion",
-          "body": "Touchez la puce Réflexion en haut du panneau, ou ouvrez Réglages → Assistant par-dessus les autres apps, et choisissez un niveau. Il démarre sur Bas. Les modèles sans niveaux décident seuls. Les réglages ont aussi une ligne Modèle si l'assistant doit utiliser un autre modèle que Chat."
-        },
-        {
-          "title": "Continuez dans l'app",
-          "body": "Le panneau grandit avec la réponse et se fait glisser à toute hauteur. Continuer dans l'app ouvre la même conversation dans Chat, où elle reste avec vos autres chats."
-        }
-      ],
-      "outcome": "Vous pouvez poser des questions sur l'app à l'écran sans la quitter, et chaque conversation est enregistrée comme un Chat normal.",
-      "limits": [
-        "Les apps qui bloquent les captures, comme les apps bancaires, et les écrans protégés par Android n'envoient ni image ni texte. Vous pouvez quand même poser une question.",
-        "L'image de l'écran n'est envoyée que si le modèle Chat voit les images. Sinon, seul le texte de l'écran est envoyé, et certaines apps partagent très peu de texte."
-      ],
-      "fixes": [
-        {
-          "problem": "AndroidHarness n'apparaît pas dans la liste des assistants",
-          "solution": "Touchez à nouveau Choisir l'app d'assistant. Si Android ouvre une autre page, cherchez Réglages → Apps → Apps par défaut → App d'assistant numérique. Certains téléphones l'appellent Assistance et entrée vocale."
-        },
-        {
-          "problem": "La réponse dit qu'il ne voit pas l'écran",
-          "solution": "Dans les réglages d'assistant d'Android, activez Utiliser le texte de l'écran et Utiliser la capture d'écran."
-        }
-      ],
-      "related": [
-        "voice",
-        "chat-attachments",
-        "privacy"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "ASSISTANT",
-          "label": "Configurer l'assistant"
-        }
-      ],
-      "sources": [
-        "assistant/HarnessAssistantSession.kt",
-        "assistant/AssistantPanel.kt",
-        "assistant/AssistantController.kt",
-        "ui/settings/AssistantSetupSection.kt"
-      ],
-      "keywords": "assistant numérique app alimentation accueil coin glisser écran capture overlay sur autres apps"
     }
   ]
 }

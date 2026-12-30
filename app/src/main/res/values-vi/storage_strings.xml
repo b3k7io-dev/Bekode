@@ -91,10 +91,6 @@
     <string name="storage_role_settings_note">Tùy chọn và cấu hình harness</string>
     <string name="storage_role_scratch">Không gian tạm của shell</string>
     <string name="storage_role_scratch_note">Thư mục làm việc tạm cho lệnh shell</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">Cài đặt bộ định tuyến và dữ liệu của nó</string>
-    <string name="storage_role_telegram">Cổng Telegram</string>
-    <string name="storage_role_telegram_note">Trạng thái cổng và các phản hồi đang chờ</string>
     <string name="storage_role_web_data">Dữ liệu trang web</string>
     <string name="storage_role_web_data_note">Cookie, lưu trữ trang và bộ nhớ đệm cho các trang web mở trong ứng dụng</string>
     <string name="storage_role_background_work">Tác vụ nền</string>

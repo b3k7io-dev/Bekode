@@ -94,10 +94,6 @@
     <string name="storage_role_settings_note">ترجیحات و پیکربندی محیط اجرا</string>
     <string name="storage_role_scratch">فضای موقت پوسته</string>
     <string name="storage_role_scratch_note">پوشه‌های کاری موقت برای فرمان‌های پوسته</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">نصب روتر و داده‌های آن</string>
-    <string name="storage_role_telegram">دروازه Telegram</string>
-    <string name="storage_role_telegram_note">وضعیت دروازه و پاسخ‌های در انتظار</string>
     <string name="storage_role_web_data">داده‌های صفحه وب</string>
     <string name="storage_role_web_data_note">کوکی‌ها، فضای ذخیره‌سازی سایت و کش برای صفحات وب بازشده در برنامه</string>
     <string name="storage_role_background_work">کارهای پس‌زمینه</string>

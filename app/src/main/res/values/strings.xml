@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The product name is a brand, not UI copy, so it is never translated. -->
-    <string name="app_name" translatable="false">AndroidHarness</string>
+    <string name="app_name" translatable="false">Bekode</string>
 
     <!-- ================================================================
          Settings · page titles, descriptions and groups.
@@ -64,8 +64,6 @@
     <string name="settings_page_search_desc">Search provider and API credentials</string>
     <string name="settings_page_mcp_title">Connected tools</string>
     <string name="settings_page_mcp_desc">Add and configure MCP servers</string>
-    <string name="settings_page_telegram_title">Telegram</string>
-    <string name="settings_page_telegram_desc">Continue chats and edit projects from your paired bot</string>
     <string name="settings_page_workspace_title">Workspaces</string>
     <string name="settings_page_workspace_desc">Choose, add and manage your project folders</string>
     <string name="settings_page_storage_title">Storage</string>
@@ -162,10 +160,12 @@
     <string name="settings_search_import_desc">Chat backups · Restore conversations from a backup file</string>
     <string name="settings_search_updates_title">Check for updates</string>
     <string name="settings_search_updates_desc">Updates · Check GitHub Releases for a newer build</string>
-    <string name="settings_search_license_title">License</string>
+    <string name="settings_search_license_title">Licenses and open source</string>
+    <string name="settings_about_original">Original project</string>
+    <string name="settings_about_attribution">Bekode is based on AndroidHarness by Sanuu7, released under the MIT License.</string>
     <string name="settings_search_license_desc">About · The MIT license and what it means for forks</string>
     <string name="settings_search_credits_title">Credits</string>
-    <string name="settings_search_credits_desc">About · Open source projects behind AndroidHarness</string>
+    <string name="settings_search_credits_desc">About · Open source projects behind Bekode</string>
     <string name="settings_search_author_title">Author</string>
     <string name="settings_search_author_desc">About · Who builds AndroidHarness and where to find it</string>
 
@@ -525,41 +525,10 @@
     <string name="settings_storage_cleanup_skip_note">Changed or linked files are skipped. Source folders, models and recovery data stay kept.</string>
     <string name="settings_subagent_choose_model">Choose subagent model</string>
     <string name="settings_subagent_use_main">Use main agent model</string>
-    <string name="settings_telegram_enable">Enable Telegram</string>
-    <string name="settings_telegram_remote">Remote control</string>
-    <string name="settings_telegram_change_token">Change token</string>
-    <string name="settings_telegram_test_message">Send test message</string>
-    <string name="settings_telegram_stop_task">Stop task</string>
-    <string name="settings_telegram_battery">Battery settings</string>
-    <string name="settings_telegram_unpair">Unpair account</string>
-    <string name="settings_telegram_disconnect">Disconnect bot</string>
-    <string name="settings_telegram_intro">Chat and edit your projects from Telegram.</string>
-    <string name="settings_telegram_open_bot">Open bot</string>
-    <string name="settings_telegram_connect_bot">Connect bot</string>
-    <string name="settings_telegram_create_bot">Create bot</string>
-    <string name="settings_telegram_pair_account">Pair account</string>
-    <string name="settings_telegram_open_chat">Open chat</string>
-    <string name="settings_telegram_new_chat">New chat</string>
-    <string name="settings_telegram_shared">Shared across chats</string>
-    <string name="settings_telegram_plan">Plan</string>
-    <string name="settings_telegram_act">Act</string>
-    <string name="settings_telegram_permissions">Permissions</string>
-    <string name="settings_telegram_help">Help &amp; commands</string>
-    <string name="settings_telegram_retry">Retry task</string>
-    <string name="settings_telegram_resend">Resend reply</string>
-    <string name="settings_telegram_connect_title">Connect your bot</string>
-    <string name="settings_telegram_token_hint">Paste the token from BotFather.</string>
-    <string name="settings_telegram_bot_token">Bot token</string>
-    <string name="settings_telegram_verify">Verify bot</string>
-    <string name="settings_telegram_pair_title">Pair your account</string>
-    <string name="settings_telegram_copy_code">Copy code</string>
-    <string name="settings_telegram_open_pair">Open bot and pair</string>
-    <string name="settings_telegram_pair_confirm_title">Pair this account?</string>
-    <string name="settings_telegram_disconnect_title">Disconnect bot?</string>
-    <string name="settings_telegram_disconnect_message">Stop Telegram and keep your chats and files?</string>
-    <string name="settings_telegram_commands">Telegram commands</string>
-    <string name="settings_telegram_commands_desc">Send a message to chat, then use buttons to approve tools or answer questions.</string>
-    <string name="settings_telegram_online_note">Keep your phone online; the notification has Pause and Stop controls.</string>
+    <string name="chat_label_new_chat">New chat</string>
+    <string name="chat_label_plan">Plan</string>
+    <string name="chat_label_act">Act</string>
+    <string name="chat_label_copy_code">Copy code</string>
     <string name="settings_troubleshooting_intro">Checks for your default provider and workspace. Optional features can stay off.</string>
     <string name="settings_troubleshooting_share">Share report</string>
     <string name="settings_troubleshooting_share_note">Reports exclude credentials, addresses, file paths and chats.</string>
@@ -715,11 +684,6 @@
     <string name="settings_storage_free_title">Free %1$s?</string>
     <string name="settings_storage_free_note">Delete only these reviewed files. Caches will download again; builds may need to run again.</string>
     <string name="settings_storage_candidate">%1$s · %2$s\n%3$s</string>
-    <string name="settings_telegram_open_in_app">Open @%1$s in Telegram.</string>
-    <string name="settings_telegram_request">Request #%1$s</string>
-    <string name="settings_telegram_pair_note">Open @%1$s and tap Start, or copy this code.</string>
-    <string name="settings_telegram_expires">Expires in %1$s</string>
-    <string name="settings_telegram_pair_confirm_message">%1$s\nUser ID %2$s\n\nAllow this account to control your chats?</string>
     <string name="settings_backup_provider_line">%1$s\n%2$s</string>
     <string name="settings_env_storage_access">Storage access</string>
     <string name="settings_env_storage_granted">Granted: the shell and file tools can use shared storage.</string>
@@ -1087,7 +1051,7 @@
     <string name="chat_handoff_picker_note">Choose where to build. Your Chat plan comes along.</string>
     <string name="chat_handoff_close">Close workspace picker</string>
     <string name="chat_handoff_no_workspace">Add a workspace in Code to continue.</string>
-    <string name="chat_share_target">AndroidHarness Chat</string>
+    <string name="chat_share_target">Bekode Chat</string>
     <string name="chat_share_title">Share to Chat</string>
     <string name="chat_share_review">Review your shared items, choose a Chat, and add a question. Nothing is sent until you tap Send in Chat.</string>
     <string name="chat_share_new">New Chat</string>

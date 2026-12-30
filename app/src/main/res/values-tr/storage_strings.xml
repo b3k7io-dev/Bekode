@@ -94,10 +94,6 @@
     <string name="storage_role_settings_note">Tercihler ve harness yapılandırması</string>
     <string name="storage_role_scratch">Kabuk geçici alanı</string>
     <string name="storage_role_scratch_note">Kabuk komutları için geçici çalışma klasörleri</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">Yönlendirici kurulumu ve verileri</string>
-    <string name="storage_role_telegram">Telegram ağ geçidi</string>
-    <string name="storage_role_telegram_note">Ağ geçidi durumu ve bekleyen yanıtlar</string>
     <string name="storage_role_web_data">Web sayfası verileri</string>
     <string name="storage_role_web_data_note">Uygulamada açılan web sayfaları için tanımlama bilgileri, site depolaması ve önbellek</string>
     <string name="storage_role_background_work">Arka plan görevleri</string>

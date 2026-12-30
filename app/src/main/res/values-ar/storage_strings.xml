@@ -106,10 +106,6 @@
     <string name="storage_role_settings_note">التفضيلات وتكوين البيئة</string>
     <string name="storage_role_scratch">مساحة عمل مؤقتة للصدفة</string>
     <string name="storage_role_scratch_note">مجلدات عمل مؤقتة لأوامر الصدفة</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">تثبيت الموجّه وبياناته</string>
-    <string name="storage_role_telegram">بوابة Telegram</string>
-    <string name="storage_role_telegram_note">حالة البوابة والردود المعلّقة</string>
     <string name="storage_role_web_data">بيانات صفحات الويب</string>
     <string name="storage_role_web_data_note">ملفات تعريف الارتباط وتخزين المواقع والذاكرة المؤقتة لصفحات الويب المفتوحة في التطبيق</string>
     <string name="storage_role_background_work">المهام الخلفية</string>

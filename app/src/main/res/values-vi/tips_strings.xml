@@ -12,7 +12,6 @@
     <string name="tip_steer_after">"Tin nhắn bạn gửi bây giờ hãy đợi cho đến khi tác vụ kết thúc. Chuyển sang AH Auto để điều khiển trợ lý giữa nhiệm vụ."</string>
     <string name="tip_permissions">"Chọn tần suất trợ lý hỏi trước khi hành động, từ xác nhận mọi thứ đến quyền truy cập đầy đủ."</string>
     <string name="tip_chat_agents">"Lưu chat trợ lý với các tệp hướng dẫn, mẫu, giai điệu và kiến thức của riêng chúng, sau đó chọn một tệp từ nhà soạn nhạc."</string>
-    <string name="tip_rumble">"Hãy bật AH Rumble để cảm nhận các lệnh gọi công cụ và suy nghĩ như những xúc giác nhẹ nhàng."</string>
     <string name="tip_background">"Hãy để các tác vụ tiếp tục chạy khi bạn rời khỏi ứng dụng."</string>
     <string name="tip_plan">"Nhập /kế hoạch để khám phá trợ lý và kế hoạch trước mà không thay đổi bất kỳ tệp nào."</string>
     <string name="tip_cost">"Nhập /cost để xem chat này đã chi bao nhiêu và bộ đệm nhắc nhở đã lưu được bao nhiêu."</string>
@@ -43,7 +42,6 @@
     <string name="tip_live_code">"Bật Hiển thị trực tiếp code để xem code được viết dưới dạng trợ lý soạn thảo."</string>
     <string name="tip_repo_map">"Bật bản đồ kho lưu trữ để trợ lý nhận được chỉ mục các ký hiệu của dự án của bạn."</string>
     <string name="tip_caveman">"Caveman đưa ra các câu trả lời ngắn hơn và báo cáo token, giúp lưu token đầu ra."</string>
-    <string name="tip_telegram">"Ghép nối bot Telegram để tiếp tục trò chuyện và chỉnh sửa dự án từ Telegram."</string>
     <string name="tip_config">"Chia sẻ cài đặt dự án với repo của bạn thông qua harness.json."</string>
     <string name="tip_shizuku">"Thiết lập Shizuku để trợ lý có thể sử dụng quyền truy cập shell nâng cao trên thiết bị của bạn."</string>
     <string name="tip_plugins">"Cài đặt gói plugin từ trang Plugin để thêm các kỹ năng và công cụ."</string>

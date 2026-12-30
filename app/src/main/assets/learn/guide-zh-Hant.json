@@ -43,7 +43,7 @@
     {
       "id": "automation",
       "title": "日程安排和遠端工作",
-      "description": "稍後執行任務，使用 Telegram 並管理後台工作。"
+      "description": "稍後執行任務 並管理後台工作。"
     },
     {
       "id": "personal",
@@ -1033,63 +1033,6 @@
           "url": "https://developers.openai.com/siwc/quickstart"
         }
       ]
-    },
-    {
-      "id": "nine-router",
-      "category": "providers",
-      "title": "使用選購的 9Router 連接",
-      "summary": "在需要時安裝並執行本機路由服務。",
-      "location": "設定 → 9Router。",
-      "before": [
-        "工作的 Linux 環境和足夠的儲存/網路存取用於安裝。",
-        "路由服務所需的任何外部帳戶。"
-      ],
-      "steps": [
-        {
-          "title": "從9Router頁面安裝",
-          "body": "閱讀頁面的描述並執行其安裝操作。等待安裝狀態，然後再繼續。"
-        },
-        {
-          "title": "啟動本地服務",
-          "body": "使用“啟動”並等待服務報告正在運行。儀表板是該裝置上的本機頁面。"
-        },
-        {
-          "title": "配置其儀表板",
-          "body": "打開儀表板並僅連接您有權使用的服務。請遵循路由器本身的說明來了解其支援的帳戶和模型路由。"
-        },
-        {
-          "title": "使用和停止它",
-          "body": "使用應用程式的連接操作（如果可用），然後在選擇器中選擇其型號。如果您不再需要，請返回此處停止服務或查看日誌。"
-        }
-      ],
-      "outcome": "路由器在本地運行，可以選擇相容的路由作為提供者。",
-      "limits": [
-        "路由器不授予付费访问权限、创建积分或保证外部服务支持您的预期用途。",
-        "當請求使用它時，它的服務必須保持可用。這是可選的；普通的提供者連線不需要它。"
-      ],
-      "fixes": [
-        {
-          "problem": "仪表板或模型请求失败",
-          "solution": "檢查本機服務狀態和日誌，然後檢查路由器的帳戶/路由配置。仅在读取报告的故障后重新启动。"
-        }
-      ],
-      "related": [
-        "linux-packages",
-        "custom-endpoint",
-        "background"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "NINE_ROUTER",
-          "label": "打开9Router"
-        }
-      ],
-      "sources": [
-        "ui/settings/NineRouterSection.kt",
-        "router/NineRouterManager.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "chat-attachments",
@@ -4690,65 +4633,6 @@
       "keywords": ""
     },
     {
-      "id": "telegram",
-      "category": "automation",
-      "title": "从 Telegram 控制项目",
-      "summary": "配對您自己的帳戶並遠端使用相同的已儲存聊天記錄。",
-      "location": "設定 → Telegram。",
-      "before": [
-        "您控制的機器人，透過Telegram的官方BotFather創建。",
-        "啟用 AndroidHarness 的 Telegram 服務，讓您的手機保持在線上。"
-      ],
-      "steps": [
-        {
-          "title": "連接機器人",
-          "body": "如果您需要官方 BotFather 鏈接，請使用創建機器人。將機器人令牌貼到連接機器人並驗證。將該令牌保密。"
-        },
-        {
-          "title": "配對您的帳戶",
-          "body": "在 AndroidHarness 中開始配對，使用提供的連結/代碼開啟機器人，並在批准之前在應用程式中檢查 Telegram 用戶身份。"
-        },
-        {
-          "title": "選擇工作環境",
-          "body": "在 Telegram 設定頁面或支援的機器人控制中設定項目、聊天、提供者/模型和計劃/行動。在远程项目工作之前发送测试消息。"
-        },
-        {
-          "title": "使用機器人控件",
-          "body": "发送普通任务消息，对当前命令使用 /help，并响应批准/问题按钮。 /status 顯示進度； /stop 停止工作； /retry 或 /resume 處理已儲存的中斷工作（如果提供）。"
-        }
-      ],
-      "outcome": "您配對的 Telegram 帳戶可以將工作傳送到所選的應用程式專案/聊天並接收進度/結果。",
-      "limits": [
-        "機器人和您的手機需要網路存取。 Telegram 不代表您託管 AndroidHarness 任務。",
-        "配對、應用程式工具權限、模型計費和背景設定仍然適用。不要运行同一机器人令牌的另一个竞争消费者。"
-      ],
-      "fixes": [
-        {
-          "problem": "回覆遺失或請求被中斷",
-          "solution": "檢查 Telegram 設定中儲存的工作。區分重試任務和重發回复，並在重發前檢查Telegram以避免混淆。"
-        }
-      ],
-      "related": [
-        "background",
-        "scheduled-messages",
-        "permissions"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "TELEGRAM",
-          "label": "設定Telegram"
-        }
-      ],
-      "sources": [
-        "ui/settings/TelegramSection.kt",
-        "telegram/TelegramSetupRepository.kt",
-        "telegram/TelegramGateway.kt",
-        "telegram/TelegramAgentBridge.kt"
-      ],
-      "keywords": ""
-    },
-    {
       "id": "background",
       "category": "automation",
       "title": "保持工作順利進行並管理通知",
@@ -4850,7 +4734,7 @@
         }
       ],
       "related": [
-        "rumble",
+        "motion_blur",
         "language",
         "startup"
       ],
@@ -4872,7 +4756,7 @@
       "keywords": ""
     },
     {
-      "id": "rumble",
+      "id": "motion_blur",
       "category": "personal",
       "title": "調AH Rumble",
       "summary": "感受進步，而不是讓每件事分散注意力。",
@@ -4957,7 +4841,7 @@
       "outcome": "該應用程式遵循所選的鎖定和一般捕獲首選項，具體取決於其使用的安全表面。",
       "limits": [
         "應用程式鎖定控制開啟應用程式。它不會加密或撤回已發送給提供者的訊息。",
-        "遠端模型、MCP 服務、Web 工具、Telegram 或代理程式可以接收其請求所需的資料。僅本地推理並不會使所有啟用的工具離線。"
+        "遠端模型、MCP 服務、Web 工具 或代理程式可以接收其請求所需的資料。僅本地推理並不會使所有啟用的工具離線。"
       ],
       "fixes": [
         {
@@ -6017,77 +5901,6 @@
         "ui/AppNav.kt",
         "data/PendingShare.kt"
       ]
-    },
-    {
-      "id": "screen-assistant",
-      "category": "chat",
-      "title": "用助理詢問任何畫面",
-      "summary": "將 AndroidHarness 設為手機的助理，隨時詢問你正在使用的應用程式。",
-      "location": "設定 → 跨應用程式助理；然後長按電源鍵或主畫面鍵，或從畫面底部角落向上滑動。",
-      "before": [
-        "先選擇聊天模型並加入其金鑰。助理使用與聊天相同的模型和設定。",
-        "Android 必須允許 AndroidHarness 成為數位助理應用程式。部分手機將其放在預設應用程式中。"
-      ],
-      "steps": [
-        {
-          "title": "將其設為你的助理",
-          "body": "開啟 設定 → 跨應用程式助理，輕觸選擇助理應用程式。在 Android 清單中選擇 AndroidHarness 作為數位助理應用程式，然後返回。頁面會顯示是否已啟用。"
-        },
-        {
-          "title": "從任何應用程式喚出",
-          "body": "視手機而定，長按電源鍵或主畫面鍵，或從畫面底部角落向上滑動。一道光線沿畫面兩側向上延伸，底部升起柔和光暈，一個小藥丸在其上方展開。"
-        },
-        {
-          "title": "詢問畫面內容",
-          "body": "輸入問題或輕觸摘要之類的建議。只有問題涉及畫面時它才會查看畫面，面板中不會顯示畫面內容。它的運作方式與聊天相同，可以網頁搜尋、閱讀頁面並顯示來源。"
-        },
-        {
-          "title": "用說的代替打字",
-          "body": "輕觸麥克風說話。若希望它一開啟就聆聽，請在助理頁面開啟以語音開始。改用鍵盤可返回鍵盤。除非關閉朗讀回答，語音提問的回答會被朗讀出來。"
-        },
-        {
-          "title": "選擇思考強度",
-          "body": "輕觸面板頂部的思考標籤，或開啟 設定 → 跨應用程式助理 並選擇等級。預設是低。沒有等級的模型會自行決定。若希望助理使用與聊天不同的模型，設定中還有模型一列。"
-        },
-        {
-          "title": "在應用程式中繼續",
-          "body": "面板會隨回答增長，可拖到任意高度。在應用程式中繼續會在聊天中開啟同一對話，和其他聊天放在一起。"
-        }
-      ],
-      "outcome": "無需離開畫面上的應用程式即可詢問它，每個對話都會儲存為一般聊天。",
-      "limits": [
-        "阻止截圖的應用程式（如銀行應用程式）和 Android 保護的畫面不會傳送圖像或文字。你仍然可以提問。",
-        "只有當聊天模型能讀取圖像時才會傳送畫面圖像。否則只傳送畫面文字，而有些應用程式分享的文字很少。"
-      ],
-      "fixes": [
-        {
-          "problem": "助理清單中沒有 AndroidHarness",
-          "solution": "再次輕觸選擇助理應用程式。如果 Android 開啟了其他頁面，請在 設定 → 應用程式 → 預設應用程式 → 數位助理應用程式 中尋找。有些手機稱之為輔助和語音輸入。"
-        },
-        {
-          "problem": "回答表示看不到畫面",
-          "solution": "在 Android 的助理設定中，開啟使用畫面文字和使用螢幕截圖。"
-        }
-      ],
-      "related": [
-        "voice",
-        "chat-attachments",
-        "privacy"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "ASSISTANT",
-          "label": "設定助理"
-        }
-      ],
-      "sources": [
-        "assistant/HarnessAssistantSession.kt",
-        "assistant/AssistantPanel.kt",
-        "assistant/AssistantController.kt",
-        "ui/settings/AssistantSetupSection.kt"
-      ],
-      "keywords": "assistant 助理 數位助理 應用程式 電源 主畫面 角落 滑動 畫面 截圖 overlay 跨應用程式"
     }
   ]
 }

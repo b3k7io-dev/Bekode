@@ -94,10 +94,6 @@
     <string name="storage_role_settings_note">Preferencias y configuración del harness</string>
     <string name="storage_role_scratch">Espacio temporal de shell</string>
     <string name="storage_role_scratch_note">Carpetas de trabajo temporales para comandos de shell</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">Instalación del router y sus datos</string>
-    <string name="storage_role_telegram">Puerta de enlace de Telegram</string>
-    <string name="storage_role_telegram_note">Estado de la puerta de enlace y respuestas pendientes</string>
     <string name="storage_role_web_data">Datos de páginas web</string>
     <string name="storage_role_web_data_note">Cookies, almacenamiento del sitio y caché de las páginas web abiertas en la app</string>
     <string name="storage_role_background_work">Tareas en segundo plano</string>

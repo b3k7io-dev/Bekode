@@ -100,10 +100,6 @@
     <string name="storage_role_settings_note">Параметры и конфигурация среды</string>
     <string name="storage_role_scratch">Временное пространство оболочки</string>
     <string name="storage_role_scratch_note">Временные рабочие папки для команд оболочки</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">Установка роутера и его данные</string>
-    <string name="storage_role_telegram">Шлюз Telegram</string>
-    <string name="storage_role_telegram_note">Состояние шлюза и ожидающие ответы</string>
     <string name="storage_role_web_data">Данные веб-страниц</string>
     <string name="storage_role_web_data_note">Файлы cookie, хранилище сайтов и кэш для веб-страниц, открытых в приложении</string>
     <string name="storage_role_background_work">Фоновые задачи</string>

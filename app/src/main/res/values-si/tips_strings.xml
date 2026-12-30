@@ -12,7 +12,6 @@
     <string name="tip_steer_after">ඔබ දැන් යවන පණිවිඩ කාර්යය අවසන් වන තුරු රැඳී සිටී. කාර්යය අතරතුර නියෝජිතයා මෙහෙයවීමට AH Auto වෙත මාරු වන්න.</string>
     <string name="tip_permissions">ක්‍රියා කිරීමට පෙර නියෝජිතයා කොපමණ වාර ගණනක් අසනවාද යන්න තෝරන්න, සියල්ල තහවුරු කිරීමේ සිට පූර්ණ ප්‍රවේශය දක්වා.</string>
     <string name="tip_chat_agents">තමන්ගේම උපදෙස්, මාදිලිය, ස්වරය සහ දැනුම් ගොනු සහිත චැට් නියෝජිතයින් සුරකින්න, ඉන්පසු ලියන කොටුවෙන් එකක් තෝරන්න.</string>
-    <string name="tip_rumble">මෙවලම් ඇමතුම් සහ සිතීම මෘදු කම්පනයක් ලෙස දැනීමට AH Rumble සක්‍රිය කරන්න.</string>
     <string name="tip_background">ඔබ යෙදුමෙන් ඉවත් වූ විටද කාර්ය දිගටම ක්‍රියාත්මක වීමට ඉඩ දෙන්න.</string>
     <string name="tip_plan">කිසිදු ගොනුවක් වෙනස් නොකර නියෝජිතයා පළමුව ගවේෂණය කර සැලසුම් කිරීමට /plan ටයිප් කරන්න.</string>
     <string name="tip_cost">මෙම චැට් එකේ වියදම සහ prompt cache එකෙන් ඉතිරි වූ ප්‍රමාණය බැලීමට /cost ටයිප් කරන්න.</string>
@@ -43,7 +42,6 @@
     <string name="tip_live_code">නියෝජිතයා කේතය ලියන ආකාරය බැලීමට සජීවී කේතය පෙන්වන්න සක්‍රිය කරන්න.</string>
     <string name="tip_repo_map">නියෝජිතයාට ඔබේ ව්‍යාපෘතියේ සංකේත සූචියක් ලැබීමට repo map සක්‍රිය කරන්න.</string>
     <string name="tip_caveman">Caveman කෙටි පිළිතුරු සහ token වාර්තා ලබා දෙන අතර, ප්‍රතිදාන token ඉතිරි කරයි.</string>
-    <string name="tip_telegram">Telegram වෙතින් චැට් දිගටම කරගෙන යාමට සහ ව්‍යාපෘති සංස්කරණය කිරීමට Telegram bot එකක් සම්බන්ධ කරන්න.</string>
     <string name="tip_config">harness.json හරහා ව්‍යාපෘති සැකසුම් ඔබේ ගබඩාව සමඟ බෙදා ගන්න.</string>
     <string name="tip_shizuku">නියෝජිතයාට ඔබේ උපාංගයේ ඉහළ shell ප්‍රවේශය භාවිත කිරීමට Shizuku සකසන්න.</string>
     <string name="tip_plugins">skills සහ මෙවලම් එක් කිරීමට Plugins පිටුවෙන් plugin බණ්ඩල ස්ථාපනය කරන්න.</string>

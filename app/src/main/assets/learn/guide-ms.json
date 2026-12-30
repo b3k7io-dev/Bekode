@@ -43,7 +43,7 @@
     {
       "id": "automation",
       "title": "Jadual & kerja jauh",
-      "description": "Jalankan tugas kemudian, gunakan Telegram dan urus kerja latar belakang."
+      "description": "Jalankan tugas kemudian dan urus kerja latar belakang."
     },
     {
       "id": "personal",
@@ -1033,63 +1033,6 @@
           "url": "https://developers.openai.com/siwc/quickstart"
         }
       ]
-    },
-    {
-      "id": "nine-router",
-      "category": "providers",
-      "title": "Gunakan sambungan 9Router pilihan",
-      "summary": "Pasang dan jalankan perkhidmatan penghalaan tempatan apabila anda memerlukannya.",
-      "location": "Tetapan → 9Router.",
-      "before": [
-        "Persekitaran Linux yang berfungsi dan storan/akses rangkaian yang mencukupi untuk pemasangan.",
-        "Sebarang akaun luaran yang diperlukan oleh perkhidmatan penghalaan."
-      ],
-      "steps": [
-        {
-          "title": "Pasang daripada halaman 9Router",
-          "body": "Baca penerangan halaman dan jalankan tindakan pemasangannya. Tunggu status pemasangan sebelum meneruskan."
-        },
-        {
-          "title": "Mulakan perkhidmatan tempatan",
-          "body": "Gunakan Mula dan tunggu perkhidmatan melaporkan berjalan. Papan pemuka ialah halaman setempat pada peranti ini."
-        },
-        {
-          "title": "Konfigurasikan papan pemukanya",
-          "body": "Buka papan pemuka dan sambungkan hanya perkhidmatan yang anda berhak gunakan. Ikut arahan penghala sendiri untuk akaun yang disokong dan laluan modelnya."
-        },
-        {
-          "title": "Gunakan dan hentikannya",
-          "body": "Gunakan tindakan sambungan apl apabila tersedia, kemudian pilih modelnya dalam pemilih. Kembali ke sini untuk menghentikan perkhidmatan atau menyemak log jika anda tidak memerlukannya lagi."
-        }
-      ],
-      "outcome": "Penghala berjalan secara tempatan dan laluan yang serasi boleh dipilih sebagai pembekal.",
-      "limits": [
-        "Penghala tidak memberikan akses berbayar, membuat kredit atau menjamin bahawa perkhidmatan luaran menyokong penggunaan yang anda inginkan.",
-        "Perkhidmatannya mesti kekal tersedia semasa permintaan menggunakannya. Ini adalah pilihan; sambungan pembekal biasa tidak memerlukannya."
-      ],
-      "fixes": [
-        {
-          "problem": "Permintaan papan pemuka atau model gagal",
-          "solution": "Semak keadaan perkhidmatan tempatan dan log, kemudian konfigurasi akaun/laluan penghala. Mulakan semula hanya selepas membaca kegagalan yang dilaporkan."
-        }
-      ],
-      "related": [
-        "linux-packages",
-        "custom-endpoint",
-        "background"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "NINE_ROUTER",
-          "label": "Buka 9Router"
-        }
-      ],
-      "sources": [
-        "ui/settings/NineRouterSection.kt",
-        "router/NineRouterManager.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "chat-attachments",
@@ -4690,65 +4633,6 @@
       "keywords": ""
     },
     {
-      "id": "telegram",
-      "category": "automation",
-      "title": "Kawal projek daripada Telegram",
-      "summary": "Gandingkan akaun anda sendiri dan gunakan sembang yang disimpan sama dari jauh.",
-      "location": "Tetapan → Telegram.",
-      "before": [
-        "Bot yang anda kawal, dibuat melalui Telegram rasmi BotFather.",
-        "Pastikan telefon anda dalam talian dengan perkhidmatan Telegram AndroidHarness didayakan."
-      ],
-      "steps": [
-        {
-          "title": "Sambungkan bot",
-          "body": "Gunakan bot Cipta jika anda memerlukan pautan BotFather rasmi. Tampalkan token bot ke dalam bot Connect dan Sahkan. Simpan token itu peribadi."
-        },
-        {
-          "title": "Gandingkan akaun anda",
-          "body": "Mula berpasangan dalam AndroidHarness, buka bot dengan pautan/kod yang disediakan dan semak semula identiti pengguna Telegram dalam apl sebelum meluluskannya."
-        },
-        {
-          "title": "Pilih konteks kerja",
-          "body": "Tetapkan projek, sembang, pembekal/model dan Rancang/Bertindak dalam halaman tetapan Telegram atau kawalan bot yang disokong. Hantar mesej ujian sebelum kerja projek jauh."
-        },
-        {
-          "title": "Gunakan kawalan bot",
-          "body": "Hantar mesej tugas biasa, gunakan /help untuk arahan semasa, dan balas kepada butang kelulusan/soalan. /status menunjukkan kemajuan; /berhenti berhenti kerja; /retry atau /resume mengendalikan kerja terganggu yang disimpan apabila ditawarkan."
-        }
-      ],
-      "outcome": "Akaun Telegram berpasangan anda boleh menghantar kerja ke projek/sembang apl yang dipilih dan menerima kemajuan/hasil.",
-      "limits": [
-        "Bot dan telefon anda memerlukan akses rangkaian. Telegram tidak mengehoskan tugas AndroidHarness bagi pihak anda.",
-        "Berpasangan, kebenaran alat apl, pengebilan model dan tetapan latar belakang masih digunakan. Jangan jalankan pengguna lain yang bersaing dengan token bot yang sama."
-      ],
-      "fixes": [
-        {
-          "problem": "Balasan tiada atau permintaan terganggu",
-          "solution": "Periksa kerja Disimpan dalam tetapan Telegram. Bezakan tugasan Cuba Semula daripada Hantar semula balasan, dan semak Telegram sebelum menghantar semula untuk mengelakkan kekeliruan."
-        }
-      ],
-      "related": [
-        "background",
-        "scheduled-messages",
-        "permissions"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "TELEGRAM",
-          "label": "Sediakan Telegram"
-        }
-      ],
-      "sources": [
-        "ui/settings/TelegramSection.kt",
-        "telegram/TelegramSetupRepository.kt",
-        "telegram/TelegramGateway.kt",
-        "telegram/TelegramAgentBridge.kt"
-      ],
-      "keywords": ""
-    },
-    {
       "id": "background",
       "category": "automation",
       "title": "Teruskan kerja berjalan dan urus pemberitahuan",
@@ -4850,7 +4734,7 @@
         }
       ],
       "related": [
-        "rumble",
+        "motion_blur",
         "language",
         "startup"
       ],
@@ -4872,7 +4756,7 @@
       "keywords": ""
     },
     {
-      "id": "rumble",
+      "id": "motion_blur",
       "category": "personal",
       "title": "Tala AH Rumble",
       "summary": "Rasa kemajuan tanpa membuat setiap acara mengganggu.",
@@ -4957,7 +4841,7 @@
       "outcome": "Apl mengikut kunci yang dipilih dan keutamaan tangkapan umum, tertakluk pada permukaan selamat yang digunakannya.",
       "limits": [
         "Kunci apl mengawal membuka apl. Ia tidak menyulitkan atau memanggil semula mesej yang telah dihantar kepada pembekal.",
-        "Model jauh, perkhidmatan MCP, alat web, Telegram atau proksi boleh menerima data yang diperlukan oleh permintaannya. Inferens setempat sahaja tidak menjadikan semua alat yang didayakan di luar talian."
+        "Model jauh, perkhidmatan MCP, alat web atau proksi boleh menerima data yang diperlukan oleh permintaannya. Inferens setempat sahaja tidak menjadikan semua alat yang didayakan di luar talian."
       ],
       "fixes": [
         {
@@ -6017,77 +5901,6 @@
         "ui/AppNav.kt",
         "data/PendingShare.kt"
       ]
-    },
-    {
-      "id": "screen-assistant",
-      "category": "chat",
-      "title": "Tanya tentang mana-mana skrin dengan pembantu",
-      "summary": "Jadikan AndroidHarness pembantu telefon anda dan tanya tentang aplikasi yang anda gunakan.",
-      "location": "Tetapan → Pembantu di atas aplikasi lain; kemudian tekan dan tahan butang kuasa atau butang utama, atau leret ke atas dari sudut bawah.",
-      "before": [
-        "Pilih model Sembang dan tambah kuncinya dahulu. Pembantu menggunakan model dan tetapan yang sama seperti Sembang.",
-        "Android perlu membenarkan AndroidHarness menjadi aplikasi pembantu digital. Pada sesetengah telefon ini ada dalam Aplikasi lalai."
-      ],
-      "steps": [
-        {
-          "title": "Jadikannya pembantu anda",
-          "body": "Buka Tetapan → Pembantu di atas aplikasi lain dan ketik Pilih aplikasi pembantu. Dalam senarai Android, pilih AndroidHarness sebagai aplikasi pembantu digital, kemudian kembali. Halaman menunjukkan apabila ia dihidupkan."
-        },
-        {
-          "title": "Panggil dari mana-mana aplikasi",
-          "body": "Tekan dan tahan butang kuasa atau butang utama, atau leret ke atas dari sudut bawah, bergantung pada telefon anda. Satu helai cahaya naik di kedua-dua tepi skrin, cahaya lembut naik dari bawah, dan pil kecil terbuka di atasnya."
-        },
-        {
-          "title": "Tanya tentang skrin",
-          "body": "Taip soalan atau ketik cadangan seperti Ringkaskan. Ia hanya melihat skrin apabila soalan anda tentangnya, dan tiada apa-apa daripada skrin dipaparkan dalam panel. Ia berfungsi seperti Sembang, jadi ia boleh mencari di web, membaca halaman dan menunjukkan sumbernya."
-        },
-        {
-          "title": "Bercakap daripada menaip",
-          "body": "Ketik mikrofon untuk bercakap. Hidupkan Mula dengan suara di halaman Pembantu jika mahu ia mendengar sebaik sahaja dibuka. Taip sebaliknya mengembalikan papan kekunci. Jawapan kepada soalan bersuara dibaca dengan kuat melainkan anda mematikan Baca jawapan dengan kuat."
-        },
-        {
-          "title": "Pilih sebanyak mana ia berfikir",
-          "body": "Ketik cip Pemikiran di atas panel, atau buka Tetapan → Pembantu di atas aplikasi lain, dan pilih tahap. Ia bermula pada Rendah. Model tanpa tahap membuat keputusan sendiri. Tetapan juga mempunyai baris Model jika anda mahu pembantu menggunakan model berbeza daripada Sembang."
-        },
-        {
-          "title": "Teruskan dalam aplikasi",
-          "body": "Panel membesar bersama jawapan dan boleh diseret ke mana-mana ketinggian. Teruskan dalam aplikasi membuka perbualan yang sama dalam Sembang, tempat ia kekal bersama sembang lain anda."
-        }
-      ],
-      "outcome": "Anda boleh bertanya tentang aplikasi pada skrin tanpa meninggalkannya, dan setiap perbualan disimpan sebagai Sembang biasa.",
-      "limits": [
-        "Aplikasi yang menyekat tangkapan skrin, seperti aplikasi bank, dan skrin yang dilindungi Android tidak menghantar gambar atau teks. Anda masih boleh bertanya.",
-        "Gambar skrin hanya dihantar apabila model Sembang boleh membaca gambar. Jika tidak, hanya teks skrin dihantar, dan sesetengah aplikasi berkongsi sangat sedikit teks."
-      ],
-      "fixes": [
-        {
-          "problem": "AndroidHarness tiada dalam senarai pembantu",
-          "solution": "Ketik Pilih aplikasi pembantu sekali lagi. Jika Android membuka halaman lain, cari dalam Tetapan → Aplikasi → Aplikasi lalai → Aplikasi pembantu digital. Sesetengah telefon memanggilnya Bantuan dan input suara."
-        },
-        {
-          "problem": "Jawapan berkata ia tidak dapat melihat skrin",
-          "solution": "Dalam tetapan pembantu Android, hidupkan Guna teks daripada skrin dan Guna tangkapan skrin."
-        }
-      ],
-      "related": [
-        "voice",
-        "chat-attachments",
-        "privacy"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "ASSISTANT",
-          "label": "Sediakan pembantu"
-        }
-      ],
-      "sources": [
-        "assistant/HarnessAssistantSession.kt",
-        "assistant/AssistantPanel.kt",
-        "assistant/AssistantController.kt",
-        "ui/settings/AssistantSetupSection.kt"
-      ],
-      "keywords": "assistant pembantu digital aplikasi kuasa utama sudut leret skrin tangkapan overlay di atas aplikasi lain"
     }
   ]
 }

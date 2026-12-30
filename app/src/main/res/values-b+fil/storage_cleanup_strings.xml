@@ -25,8 +25,6 @@
     <string name="storage_cleanup_effect_plugin">"Ina-uninstall ang plugin"</string>
     <string name="storage_cleanup_effect_skill">"Binubura ang skill"</string>
     <string name="storage_cleanup_effect_package">"Ina-uninstall. Maaaring i-install muli ng agent."</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"Hindi kailanman nililinis ang router at ang data nito"</string>
     <string name="storage_keep_linux">"Linux environment"</string>
     <string name="storage_keep_linux_note">"Dito tumatakbo ang shell at mga tool ng agent"</string>
     <string name="storage_keep_secrets">"Mga key, provider at sign-in"</string>

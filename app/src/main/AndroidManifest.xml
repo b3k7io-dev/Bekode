@@ -24,20 +24,9 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Wireless ADB pairing talks to the device's own adbd over loopback. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
-
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
-    <!-- AH Rumble: haptic pulses as a Chat turn changes step. -->
-    <uses-permission android:name="android.permission.VIBRATE" />
 
-    <!-- Make audio recording hardware optional so devices without a built-in
-         microphone (Android TV, displays, kiosks) are not excluded by Play. -->
-    <uses-feature
-        android:name="android.hardware.microphone"
-        android:required="false" />
-
-    <!-- Allow discovering speech recognition service engines and installed
-         root managers on Android 11+. Root identification is display-only. -->
+    <!-- Allow discovering root managers on Android 11+. Root identification is display-only. -->
     <queries>
         <!-- Lets Chat check that a Clock app accepts alarms and timers before handing one over. -->
         <intent><action android:name="android.intent.action.SET_ALARM" /></intent>
@@ -50,9 +39,6 @@
         <package android:name="org.sukisu.manager" />
         <package android:name="me.bmax.apatch" />
         <package android:name="com.topjohnwu.magisk" />
-        <intent>
-            <action android:name="android.speech.RecognitionService" />
-        </intent>
         <!-- Lets setup tell whether this phone has an "All files access" page before offering it. -->
         <intent>
             <action android:name="android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION" />
@@ -60,10 +46,6 @@
         </intent>
         <intent>
             <action android:name="android.settings.MANAGE_ALL_FILES_ACCESS_PERMISSION" />
-        </intent>
-        <!-- Android 11+ package visibility: discover installed TTS engines/voices. -->
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
     </queries>
 
@@ -213,42 +195,8 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
-        <service android:name=".telegram.TelegramService" android:exported="false" android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="User-enabled remote control of local coding chats, tool approvals and task progress through a paired Telegram account, with visible pause and stop controls" />
-        </service>
-        <receiver android:name=".telegram.TelegramBootReceiver" android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
         <service android:name="androidx.work.impl.foreground.SystemForegroundService" android:foregroundServiceType="dataSync" tools:node="merge" />
 
-        <!-- Digital assistant app: a floating chat over the current app with the screen as context. -->
-        <service
-            android:name=".assistant.HarnessAssistantService"
-            android:label="@string/assistant_service_label"
-            android:permission="android.permission.BIND_VOICE_INTERACTION"
-            android:exported="true">
-            <meta-data android:name="android.voice_interaction" android:resource="@xml/harness_assistant" />
-            <intent-filter>
-                <action android:name="android.service.voice.VoiceInteractionService" />
-            </intent-filter>
-        </service>
-        <service
-            android:name=".assistant.HarnessAssistantSessionService"
-            android:permission="android.permission.BIND_VOICE_INTERACTION"
-            android:exported="true" />
-        <!-- Android requires an assistant to name a recognizer; this one declines politely. -->
-        <service
-            android:name=".assistant.HarnessRecognitionService"
-            android:label="@string/assistant_service_label"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.speech.RecognitionService" />
-            </intent-filter>
-        </service>
     </application>
 
 </manifest>

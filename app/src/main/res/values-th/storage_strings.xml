@@ -91,10 +91,6 @@
     <string name="storage_role_settings_note">"ค่ากำหนดและการกำหนดค่า harness"</string>
     <string name="storage_role_scratch">"พื้นที่ชั่วคราวของเชลล์"</string>
     <string name="storage_role_scratch_note">"โฟลเดอร์ทำงานชั่วคราวสำหรับคำสั่งเชลล์"</string>
-    <string name="storage_role_router">"9router"</string>
-    <string name="storage_role_router_note">"การติดตั้งเราเตอร์และข้อมูล"</string>
-    <string name="storage_role_telegram">"เกตเวย์ Telegram"</string>
-    <string name="storage_role_telegram_note">"สถานะเกตเวย์และการตอบกลับที่รอดำเนินการ"</string>
     <string name="storage_role_web_data">"ข้อมูลหน้าเว็บ"</string>
     <string name="storage_role_web_data_note">"คุกกี้ พื้นที่จัดเก็บของไซต์ และแคชสำหรับหน้าเว็บที่เปิดในแอป"</string>
     <string name="storage_role_background_work">"งานเบื้องหลัง"</string>

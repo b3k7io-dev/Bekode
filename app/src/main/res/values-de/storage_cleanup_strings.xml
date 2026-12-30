@@ -25,8 +25,6 @@
     <string name="storage_cleanup_effect_plugin">"Deinstalliert das Plugin"</string>
     <string name="storage_cleanup_effect_skill">"Löscht die Skill"</string>
     <string name="storage_cleanup_effect_package">"Deinstalliert es. Der Agent kann es erneut installieren."</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"Der Router und seine Daten werden nie bereinigt"</string>
     <string name="storage_keep_linux">"Linux-Umgebung"</string>
     <string name="storage_keep_linux_note">"Shell und Agent-Werkzeuge laufen darauf"</string>
     <string name="storage_keep_secrets">"Schlüssel, Anbieter und Anmeldungen"</string>

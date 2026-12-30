@@ -91,10 +91,6 @@
     <string name="storage_role_settings_note">Preferensi dan konfigurasi harness</string>
     <string name="storage_role_scratch">Ruang coret shell</string>
     <string name="storage_role_scratch_note">Folder kerja sementara untuk perintah shell</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">Instalasi router dan datanya</string>
-    <string name="storage_role_telegram">Gateway Telegram</string>
-    <string name="storage_role_telegram_note">Status gateway dan balasan tertunda</string>
     <string name="storage_role_web_data">Data halaman web</string>
     <string name="storage_role_web_data_note">Cookie, penyimpanan situs, dan cache untuk halaman web yang dibuka di aplikasi</string>
     <string name="storage_role_background_work">Tugas latar belakang</string>

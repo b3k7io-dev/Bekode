@@ -24,8 +24,6 @@
     <string name="storage_cleanup_effect_plugin">"Nyahpasang pemalam"</string>
     <string name="storage_cleanup_effect_skill">"Memadam kemahiran"</string>
     <string name="storage_cleanup_effect_package">"Nyahpasang. Ejen boleh memasangnya semula."</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"Penghala dan datanya tidak pernah dibersihkan"</string>
     <string name="storage_keep_linux">"Persekitaran Linux"</string>
     <string name="storage_keep_linux_note">"Shell dan alat ejen berjalan di atasnya"</string>
     <string name="storage_keep_secrets">"Kunci, penyedia dan log masuk"</string>

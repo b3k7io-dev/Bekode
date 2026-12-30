@@ -25,8 +25,6 @@
     <string name="storage_cleanup_effect_plugin">"செருகுநிரலை நீக்கும்"</string>
     <string name="storage_cleanup_effect_skill">"திறனை நீக்கும்"</string>
     <string name="storage_cleanup_effect_package">"நீக்கும். முகவர் மீண்டும் நிறுவலாம்."</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"ரவுட்டர் மற்றும் அதன் தரவு ஒருபோதும் சுத்தம் செய்யப்படாது"</string>
     <string name="storage_keep_linux">"Linux சூழல்"</string>
     <string name="storage_keep_linux_note">"shell மற்றும் முகவர் கருவிகள் இதில் இயங்குகின்றன"</string>
     <string name="storage_keep_secrets">"விசைகள், வழங்குநர்கள் மற்றும் உள்நுழைவுகள்"</string>

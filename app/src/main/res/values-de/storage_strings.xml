@@ -94,10 +94,6 @@
     <string name="storage_role_settings_note">Voreinstellungen und Harness-Konfiguration</string>
     <string name="storage_role_scratch">Temporärer Shell-Bereich</string>
     <string name="storage_role_scratch_note">Temporäre Arbeitsordner für Shell-Befehle</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">Router-Installation und ihre Daten</string>
-    <string name="storage_role_telegram">Telegram-Gateway</string>
-    <string name="storage_role_telegram_note">Gateway-Status und ausstehende Antworten</string>
     <string name="storage_role_web_data">Webseitendaten</string>
     <string name="storage_role_web_data_note">Cookies, Website-Speicher und Cache für in der App geöffnete Webseiten</string>
     <string name="storage_role_background_work">Hintergrundaufgaben</string>

@@ -12,7 +12,6 @@
     <string name="tip_steer_after">Nachrichten, die du jetzt sendest, warten, bis die Aufgabe fertig ist. Wechsle zu AH Auto, um den Agenten mitten in der Aufgabe zu lenken.</string>
     <string name="tip_permissions">Lege fest, wie oft der Agent vor einer Aktion fragt, von alles bestätigen bis Vollzugriff.</string>
     <string name="tip_chat_agents">Speichere Chat-Agenten mit eigenen Anweisungen, Modell, Ton und Wissensdateien und wähle sie im Eingabefeld aus.</string>
-    <string name="tip_rumble">Schalte AH Rumble ein, um Tool-Aufrufe und Denken als sanfte Vibration zu spüren.</string>
     <string name="tip_background">Lass Aufgaben weiterlaufen, wenn du die App verlässt.</string>
     <string name="tip_plan">Tippe /plan, damit der Agent erst erkundet und plant, ohne Dateien zu ändern.</string>
     <string name="tip_cost">Tippe /cost, um zu sehen, was dieser Chat gekostet hat und wie viel der Prompt-Cache gespart hat.</string>
@@ -43,7 +42,6 @@
     <string name="tip_live_code">Schalte Live-Code anzeigen ein, um zu sehen, wie der Agent Code schreibt.</string>
     <string name="tip_repo_map">Schalte die Repo-Map ein, damit der Agent einen Index der Symbole deines Projekts bekommt.</string>
     <string name="tip_caveman">Caveman liefert kürzere Antworten und Token-Berichte und spart so Ausgabe-Tokens.</string>
-    <string name="tip_telegram">Verbinde einen Telegram-Bot, um Chats fortzusetzen und Projekte aus Telegram zu bearbeiten.</string>
     <string name="tip_config">Teile Projekteinstellungen über harness.json mit deinem Repository.</string>
     <string name="tip_shizuku">Richte Shizuku ein, damit der Agent erweiterten Shell-Zugriff auf deinem Gerät nutzen kann.</string>
     <string name="tip_plugins">Installiere Plugin-Pakete auf der Plugins-Seite, um Skills und Tools hinzuzufügen.</string>

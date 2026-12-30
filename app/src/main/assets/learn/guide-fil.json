@@ -43,7 +43,7 @@
     {
       "id": "automation",
       "title": "Mga iskedyul at malayong trabaho",
-      "description": "Magpatakbo ng mga gawain sa ibang pagkakataon, gamitin ang Telegram, at pamahalaan ang background work."
+      "description": "Magpatakbo ng mga gawain sa ibang pagkakataon, at pamahalaan ang background work."
     },
     {
       "id": "personal",
@@ -1033,63 +1033,6 @@
           "url": "https://developers.openai.com/siwc/quickstart"
         }
       ]
-    },
-    {
-      "id": "nine-router",
-      "category": "providers",
-      "title": "Gamitin ang opsyonal na 9Router na koneksyon",
-      "summary": "I-install at patakbuhin ang lokal na serbisyo sa pagruruta kapag kailangan mo ito.",
-      "location": "Mga Setting → 9Router.",
-      "before": [
-        "Isang gumaganang Linux na kapaligiran at sapat na storage/access sa network para sa pag-install.",
-        "Anumang mga panlabas na account na kinakailangan ng serbisyo sa pagruruta."
-      ],
-      "steps": [
-        {
-          "title": "I-install mula sa pahina ng 9Router",
-          "body": "Basahin ang paglalarawan ng page at patakbuhin ang pag-install nito. Maghintay para sa katayuan ng pag-install bago magpatuloy."
-        },
-        {
-          "title": "Simulan ang lokal na serbisyo",
-          "body": "Gamitin ang Start at hintayin ang serbisyo na mag-ulat na tumatakbo. Ang dashboard ay isang lokal na page sa device na ito."
-        },
-        {
-          "title": "I-configure ang dashboard nito",
-          "body": "Buksan ang dashboard at ikonekta lamang ang mga serbisyong karapat-dapat mong gamitin. Sundin ang sariling mga tagubilin ng router para sa mga sinusuportahang account at ruta ng modelo nito."
-        },
-        {
-          "title": "Gamitin at itigil ito",
-          "body": "Gamitin ang pagkilos ng koneksyon ng app kapag available, pagkatapos ay piliin ang modelo nito sa picker. Bumalik dito upang ihinto ang serbisyo o suriin ang mga log kung hindi mo na ito kailangan."
-        }
-      ],
-      "outcome": "Ang router ay tumatakbo nang lokal at isang katugmang ruta ay maaaring mapili bilang isang provider.",
-      "limits": [
-        "Ang isang router ay hindi nagbibigay ng bayad na access, gumagawa ng mga kredito, o ginagarantiyahan na ang isang panlabas na serbisyo ay sumusuporta sa iyong nilalayon na paggamit.",
-        "Dapat manatiling available ang serbisyo nito habang ginagamit ito ng mga kahilingan. Ito ay opsyonal; hindi ito kailangan ng mga ordinaryong koneksyon sa provider."
-      ],
-      "fixes": [
-        {
-          "problem": "Nabigo ang kahilingan sa dashboard o modelo",
-          "solution": "Suriin ang estado ng lokal na serbisyo at mga log, pagkatapos ay ang configuration ng account/ruta ng router. I-restart lamang pagkatapos basahin ang naiulat na pagkabigo."
-        }
-      ],
-      "related": [
-        "linux-packages",
-        "custom-endpoint",
-        "background"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "NINE_ROUTER",
-          "label": "Buksan ang 9Router"
-        }
-      ],
-      "sources": [
-        "ui/settings/NineRouterSection.kt",
-        "router/NineRouterManager.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "chat-attachments",
@@ -4690,65 +4633,6 @@
       "keywords": ""
     },
     {
-      "id": "telegram",
-      "category": "automation",
-      "title": "Kontrolin ang isang proyekto mula sa Telegram",
-      "summary": "Ipares ang iyong sariling account at gamitin ang parehong mga naka-save na chat nang malayuan.",
-      "location": "Mga Setting → Telegram.",
-      "before": [
-        "Isang bot na kinokontrol mo, na ginawa sa pamamagitan ng opisyal na BotFather ng Telegram.",
-        "Panatilihing online ang iyong telepono nang naka-enable ang serbisyo ng AndroidHarness ng Telegram."
-      ],
-      "steps": [
-        {
-          "title": "Ikonekta ang bot",
-          "body": "Gamitin ang Create bot kung kailangan mo ng opisyal na link na BotFather. I-paste ang bot token sa Connect bot at I-verify. Panatilihing pribado ang token na iyon."
-        },
-        {
-          "title": "Ipares ang iyong account",
-          "body": "Simulan ang pagpapares sa AndroidHarness, buksan ang bot gamit ang ibinigay na link/code, at suriin muli ang Telegram user identity sa app bago ito aprubahan."
-        },
-        {
-          "title": "Piliin ang konteksto ng trabaho",
-          "body": "Itakda ang proyekto, chat, provider/modelo, at Plano/Act sa pahina ng mga setting ng Telegram o mga sinusuportahang kontrol ng bot. Magpadala ng pansubok na mensahe bago magtrabaho sa malayong proyekto."
-        },
-        {
-          "title": "Gamitin ang mga kontrol ng bot",
-          "body": "Magpadala ng mga ordinaryong mensahe ng gawain, gumamit ng /help para sa kasalukuyang mga command, at tumugon sa mga button ng pag-apruba/pagtatanong. /status ay nagpapakita ng pag-unlad; /stop stops work; Ang /retry o /resume ay pinangangasiwaan ang naka-save na naantala na trabaho kung saan inaalok."
-        }
-      ],
-      "outcome": "Ang iyong ipinares na Telegram account ay maaaring magpadala ng trabaho sa napiling proyekto ng app/chat at makatanggap ng pag-unlad/mga resulta.",
-      "limits": [
-        "Ang bot at ang iyong telepono ay nangangailangan ng access sa network. Ang Telegram ay hindi nagho-host ng AndroidHarness na gawain sa ngalan mo.",
-        "Nalalapat pa rin ang pagpapares, mga pahintulot sa tool ng app, pagsingil ng modelo, at background. Huwag magpatakbo ng ibang kakumpitensyang consumer ng parehong bot token."
-      ],
-      "fixes": [
-        {
-          "problem": "Nawawala ang tugon o naaantala ang isang kahilingan",
-          "solution": "Suriin ang Naka-save na trabaho sa mga setting ng Telegram. Ibahin ang Retry na gawain mula sa Resend reply, at suriin ang Telegram bago muling ipadala upang maiwasan ang kalituhan."
-        }
-      ],
-      "related": [
-        "background",
-        "scheduled-messages",
-        "permissions"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "TELEGRAM",
-          "label": "I-set up ang Telegram"
-        }
-      ],
-      "sources": [
-        "ui/settings/TelegramSection.kt",
-        "telegram/TelegramSetupRepository.kt",
-        "telegram/TelegramGateway.kt",
-        "telegram/TelegramAgentBridge.kt"
-      ],
-      "keywords": ""
-    },
-    {
       "id": "background",
       "category": "automation",
       "title": "Panatilihing tumatakbo ang trabaho at pamahalaan ang mga notification",
@@ -4850,7 +4734,7 @@
         }
       ],
       "related": [
-        "rumble",
+        "motion_blur",
         "language",
         "startup"
       ],
@@ -4872,7 +4756,7 @@
       "keywords": ""
     },
     {
-      "id": "rumble",
+      "id": "motion_blur",
       "category": "personal",
       "title": "Tune AH Rumble",
       "summary": "Pakiramdam ang pag-unlad nang hindi ginagawang nakakaabala ang bawat kaganapan.",
@@ -4957,7 +4841,7 @@
       "outcome": "Sinusunod ng app ang napiling lock at pangkalahatang mga kagustuhan sa pagkuha, na napapailalim sa mga secure na surface na ginagamit nito.",
       "limits": [
         "Kinokontrol ng lock ng app ang pagbubukas ng app. Hindi nito ine-encrypt o tinatandaan ang mga mensaheng naipadala na sa isang provider.",
-        "Ang isang malayuang modelo, serbisyo ng MCP, web tool, Telegram, o proxy ay maaaring makatanggap ng data na kinakailangan sa pamamagitan ng kahilingan nito. Ang lokal na hinuha lamang ay hindi ginagawang offline ang lahat ng pinaganang tool."
+        "Ang isang malayuang modelo, serbisyo ng MCP, web tool, o proxy ay maaaring makatanggap ng data na kinakailangan sa pamamagitan ng kahilingan nito. Ang lokal na hinuha lamang ay hindi ginagawang offline ang lahat ng pinaganang tool."
       ],
       "fixes": [
         {
@@ -6017,77 +5901,6 @@
         "ui/AppNav.kt",
         "data/PendingShare.kt"
       ]
-    },
-    {
-      "id": "screen-assistant",
-      "category": "chat",
-      "title": "Magtanong tungkol sa anumang screen gamit ang assistant",
-      "summary": "Gawing assistant ng telepono mo ang AndroidHarness at magtanong tungkol sa app na ginagamit mo.",
-      "location": "Mga setting → Assistant sa ibabaw ng ibang apps; pagkatapos pindutin nang matagal ang power o home button, o mag-swipe pataas mula sa ibabang sulok.",
-      "before": [
-        "Pumili muna ng Chat model at idagdag ang key nito. Ginagamit ng assistant ang parehong model at settings ng Chat.",
-        "Kailangang payagan ng Android ang AndroidHarness bilang digital assistant app. Sa ilang telepono, nasa Default apps ito."
-      ],
-      "steps": [
-        {
-          "title": "Gawin itong assistant mo",
-          "body": "Buksan ang Mga setting → Assistant sa ibabaw ng ibang apps at i-tap ang Pumili ng assistant app. Sa listahan ng Android, piliin ang AndroidHarness bilang digital assistant app, pagkatapos bumalik. Ipinapakita ng page kapag naka-on na."
-        },
-        {
-          "title": "Tawagin mula sa anumang app",
-          "body": "Pindutin nang matagal ang power o home button, o mag-swipe pataas mula sa ibabang sulok, depende sa telepono. May hibla ng liwanag na pumapaitaas sa dalawang gilid ng screen, may malambot na glow na umaangat mula sa ibaba, at may maliit na pill na bumubukas sa ibabaw nito."
-        },
-        {
-          "title": "Magtanong tungkol sa screen",
-          "body": "Mag-type ng tanong o i-tap ang alok gaya ng I-summarize. Tinitingnan lang nito ang screen kapag tungkol dito ang tanong mo, at walang mula sa screen ang ipinapakita sa panel. Gumagana ito gaya ng Chat, kaya makakapaghanap sa web, makakabasa ng page at makakapagpakita ng source."
-        },
-        {
-          "title": "Magsalita sa halip na mag-type",
-          "body": "I-tap ang mikropono para magsalita. I-on ang Magsimula sa boses sa page ng Assistant kung gusto mong makinig agad ito pagbukas. Ibinalik ng Mag-type na lang ang keyboard. Binabasa nang malakas ang sagot sa mga tinanong sa boses maliban kung i-off ang Basahin nang malakas ang mga sagot."
-        },
-        {
-          "title": "Piliin kung gaano kalalim mag-isip",
-          "body": "I-tap ang Pag-iisip chip sa itaas ng panel, o buksan ang Mga setting → Assistant sa ibabaw ng ibang apps, at pumili ng antas. Nagsisimula ito sa Mababa. Nagpapasya ang mga model na walang antas. May Model row din sa settings kung gusto mong ibang model kaysa Chat ang gamitin ng assistant."
-        },
-        {
-          "title": "Magpatuloy sa app",
-          "body": "Lumalaki ang panel kasama ng sagot at maaari mong hilahin sa kahit anong taas. Binubuksan ng Magpatuloy sa app ang parehong usapan sa Chat, kung saan nananatili ito kasama ng iba mong chat."
-        }
-      ],
-      "outcome": "Makapagtanong ka tungkol sa app sa screen nang hindi lumalabas dito, at nase-save ang bawat usapan bilang normal na Chat.",
-      "limits": [
-        "Ang mga app na humaharang sa screenshot, gaya ng banking apps, at mga screen na pinoprotektahan ng Android ay walang ipinapadalang larawan o text. Pwede ka pa ring magtanong.",
-        "Ipinapadala lang ang larawan ng screen kapag nababasa ng Chat model ang mga larawan. Kung hindi, text lang ng screen ang ipinapadala, at kakaunting text lang ang ibinabahagi ng ilang app."
-      ],
-      "fixes": [
-        {
-          "problem": "Wala ang AndroidHarness sa listahan ng assistant",
-          "solution": "I-tap muli ang Pumili ng assistant app. Kung ibang page ang binuksan ng Android, hanapin sa Mga setting → Apps → Default apps → Digital assistant app. Tinatawag ito ng ilang telepono na Assist at voice input."
-        },
-        {
-          "problem": "Sinasabi ng sagot na hindi nito nakikita ang screen",
-          "solution": "Sa settings ng assistant ng Android, i-on ang Gumamit ng text mula sa screen at Gumamit ng screenshot."
-        }
-      ],
-      "related": [
-        "voice",
-        "chat-attachments",
-        "privacy"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "ASSISTANT",
-          "label": "I-set up ang assistant"
-        }
-      ],
-      "sources": [
-        "assistant/HarnessAssistantSession.kt",
-        "assistant/AssistantPanel.kt",
-        "assistant/AssistantController.kt",
-        "ui/settings/AssistantSetupSection.kt"
-      ],
-      "keywords": "assistant digital assistant app power home sulok swipe screen screenshot overlay ibabaw ng ibang apps"
     }
   ]
 }

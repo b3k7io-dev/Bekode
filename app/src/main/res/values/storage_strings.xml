@@ -94,10 +94,6 @@
     <string name="storage_role_settings_note">Preferences and harness configuration</string>
     <string name="storage_role_scratch">Shell scratch space</string>
     <string name="storage_role_scratch_note">Temporary working folders for shell commands</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">Router install and its data</string>
-    <string name="storage_role_telegram">Telegram gateway</string>
-    <string name="storage_role_telegram_note">Gateway state and pending replies</string>
     <string name="storage_role_web_data">Web page data</string>
     <string name="storage_role_web_data_note">Cookies, site storage and cache for web pages opened in the app</string>
     <string name="storage_role_background_work">Background tasks</string>

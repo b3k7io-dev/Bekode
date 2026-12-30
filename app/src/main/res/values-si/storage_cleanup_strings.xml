@@ -25,8 +25,6 @@
     <string name="storage_cleanup_effect_plugin">"ප්ලගීනය අස්ථාපනය කරයි"</string>
     <string name="storage_cleanup_effect_skill">"නිපුණතාව මකයි"</string>
     <string name="storage_cleanup_effect_package">"අස්ථාපනය කරයි. නියෝජිතයාට නැවත ස්ථාපනය කළ හැක."</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"රවුටරය සහ එහි දත්ත කිසිදා පිරිසිදු නොකෙරේ"</string>
     <string name="storage_keep_linux">"Linux පරිසරය"</string>
     <string name="storage_keep_linux_note">"ෂෙල් සහ නියෝජිත මෙවලම් ඒ මත ධාවනය වේ"</string>
     <string name="storage_keep_secrets">"යතුරු, සැපයුම්කරුවන් සහ පිවිසුම්"</string>

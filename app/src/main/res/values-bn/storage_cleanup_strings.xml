@@ -25,8 +25,6 @@
     <string name="storage_cleanup_effect_plugin">"প্লাগইন আনইনস্টল করে"</string>
     <string name="storage_cleanup_effect_skill">"স্কিল মোছে"</string>
     <string name="storage_cleanup_effect_package">"আনইনস্টল করে। এজেন্ট আবার ইনস্টল করতে পারে।"</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"রাউটার ও তার ডেটা কখনও পরিষ্কার হয় না"</string>
     <string name="storage_keep_linux">"Linux পরিবেশ"</string>
     <string name="storage_keep_linux_note">"shell ও এজেন্টের সরঞ্জাম এতে চলে"</string>
     <string name="storage_keep_secrets">"কী, প্রদানকারী ও সাইন-ইন"</string>

@@ -91,10 +91,6 @@
     <string name="storage_role_settings_note">環境設定とハーネスの構成</string>
     <string name="storage_role_scratch">シェルの一時領域</string>
     <string name="storage_role_scratch_note">シェルコマンド用の一時作業フォルダ</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">ルーターのインストールとそのデータ</string>
-    <string name="storage_role_telegram">Telegram ゲートウェイ</string>
-    <string name="storage_role_telegram_note">ゲートウェイの状態と保留中の返信</string>
     <string name="storage_role_web_data">Web ページデータ</string>
     <string name="storage_role_web_data_note">アプリで開いた Web ページの Cookie、サイトストレージ、キャッシュ</string>
     <string name="storage_role_background_work">バックグラウンドタスク</string>

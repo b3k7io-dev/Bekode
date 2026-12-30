@@ -24,8 +24,6 @@
     <string name="storage_cleanup_effect_plugin">"卸载插件"</string>
     <string name="storage_cleanup_effect_skill">"删除技能"</string>
     <string name="storage_cleanup_effect_package">"卸载它。智能体可以重新安装。"</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"路由及其数据永远不会被清理"</string>
     <string name="storage_keep_linux">"Linux 环境"</string>
     <string name="storage_keep_linux_note">"shell 和智能体工具在其中运行"</string>
     <string name="storage_keep_secrets">"密钥、提供商和登录"</string>

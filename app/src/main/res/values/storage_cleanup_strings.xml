@@ -30,8 +30,6 @@
     <string name="storage_cleanup_effect_package">Uninstalls it. The agent can install it again.</string>
 
     <!-- Why things are kept -->
-    <string name="storage_keep_router">9router</string>
-    <string name="storage_keep_router_note">The router and its data are never cleaned</string>
     <string name="storage_keep_linux">Linux environment</string>
     <string name="storage_keep_linux_note">The shell and the agent\'s tools run on it</string>
     <string name="storage_keep_secrets">Keys, providers and sign-ins</string>

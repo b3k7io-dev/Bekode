@@ -43,7 +43,7 @@
     {
       "id": "automation",
       "title": "Zeitpläne und Fernarbeit",
-      "description": "Führen Sie Aufgaben später aus, verwenden Sie Telegram und verwalten Sie die Hintergrundarbeit."
+      "description": "Führen Sie Aufgaben später aus und verwalten Sie die Hintergrundarbeit."
     },
     {
       "id": "personal",
@@ -1033,63 +1033,6 @@
           "url": "https://developers.openai.com/siwc/quickstart"
         }
       ]
-    },
-    {
-      "id": "nine-router",
-      "category": "providers",
-      "title": "Verwenden Sie den optionalen 9Router-Anschluss",
-      "summary": "Installieren Sie den lokalen Routing-Dienst und führen Sie ihn aus, wenn Sie ihn benötigen.",
-      "location": "Einstellungen → 9Router.",
-      "before": [
-        "Eine funktionierende Linux-Umgebung und ausreichend Speicher-/Netzwerkzugriff für die Installation.",
-        "Alle externen Konten, die für den Routing-Dienst erforderlich sind."
-      ],
-      "steps": [
-        {
-          "title": "Von der 9Router-Seite installieren",
-          "body": "Lesen Sie die Beschreibung der Seite und führen Sie die Installationsaktion aus. Warten Sie den Installationsstatus ab, bevor Sie fortfahren."
-        },
-        {
-          "title": "Starten Sie den lokalen Dienst",
-          "body": "Verwenden Sie Start und warten Sie, bis der Dienst die Ausführung meldet. Das Dashboard ist eine lokale Seite auf diesem Gerät."
-        },
-        {
-          "title": "Konfigurieren Sie das Dashboard",
-          "body": "Öffnen Sie das Dashboard und verbinden Sie nur Dienste, zu deren Nutzung Sie berechtigt sind. Befolgen Sie die Anweisungen des Routers für seine unterstützten Konten und Modellrouten."
-        },
-        {
-          "title": "Benutze es und höre damit auf",
-          "body": "Verwenden Sie die Verbindungsaktion der App, sofern verfügbar, und wählen Sie dann deren Modell in der Auswahl aus. Kehren Sie hierher zurück, um den Dienst zu beenden oder Protokolle zu überprüfen, wenn Sie ihn nicht mehr benötigen."
-        }
-      ],
-      "outcome": "Der Router läuft lokal und als Provider kann eine kompatible Route gewählt werden.",
-      "limits": [
-        "Ein Router gewährt keinen kostenpflichtigen Zugang, erstellt kein Guthaben und garantiert auch nicht, dass ein externer Dienst Ihre beabsichtigte Nutzung unterstützt.",
-        "Sein Dienst muss verfügbar bleiben, während Anfragen ihn nutzen. Dies ist optional; Bei normalen Provideranschlüssen ist dies nicht erforderlich."
-      ],
-      "fixes": [
-        {
-          "problem": "Die Dashboard- oder Modellanforderung schlägt fehl",
-          "solution": "Überprüfen Sie den lokalen Dienststatus und die Protokolle und anschließend die Konto-/Routenkonfiguration des Routers. Starten Sie erst neu, nachdem Sie den gemeldeten Fehler gelesen haben."
-        }
-      ],
-      "related": [
-        "linux-packages",
-        "custom-endpoint",
-        "background"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "NINE_ROUTER",
-          "label": "9Router öffnen"
-        }
-      ],
-      "sources": [
-        "ui/settings/NineRouterSection.kt",
-        "router/NineRouterManager.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "chat-attachments",
@@ -4690,65 +4633,6 @@
       "keywords": ""
     },
     {
-      "id": "telegram",
-      "category": "automation",
-      "title": "Steuern Sie ein Projekt über Telegram",
-      "summary": "Koppeln Sie Ihr eigenes Konto und nutzen Sie dieselben gespeicherten Chats aus der Ferne.",
-      "location": "Einstellungen → Telegram.",
-      "before": [
-        "Ein Bot, den Sie steuern, erstellt mit dem offiziellen BotFather von Telegram.",
-        "Halten Sie Ihr Telefon online, wenn der Telegram-Dienst von AndroidHarness aktiviert ist."
-      ],
-      "steps": [
-        {
-          "title": "Verbinden Sie den Bot",
-          "body": "Verwenden Sie „Bot erstellen“, wenn Sie den offiziellen BotFather-Link benötigen. Fügen Sie das Bot-Token in Connect Bot und Verify ein. Halten Sie dieses Token privat."
-        },
-        {
-          "title": "Koppeln Sie Ihr Konto",
-          "body": "Beginnen Sie mit der Kopplung in AndroidHarness, öffnen Sie den Bot mit dem bereitgestellten Link/Code und überprüfen Sie die Telegram-Benutzeridentität erneut in der App, bevor Sie sie genehmigen."
-        },
-        {
-          "title": "Wählen Sie den Arbeitskontext",
-          "body": "Legen Sie Projekt, Chat, Anbieter/Modell und Plan/Aktion auf der Telegram-Einstellungsseite oder in den unterstützten Bot-Steuerelementen fest. Senden Sie vor der Remote-Projektarbeit eine Testnachricht."
-        },
-        {
-          "title": "Verwenden Sie die Bot-Steuerelemente",
-          "body": "Senden Sie normale Aufgabennachrichten, verwenden Sie /help für die aktuellen Befehle und antworten Sie auf Genehmigungs-/Frageschaltflächen. /status zeigt den Fortschritt an; /stop stoppt die Arbeit; /retry oder /resume behandelt gespeicherte unterbrochene Arbeiten, sofern angeboten."
-        }
-      ],
-      "outcome": "Ihr gekoppeltes Telegram-Konto kann Arbeiten an das ausgewählte App-Projekt/Chat senden und Fortschritte/Ergebnisse empfangen.",
-      "limits": [
-        "Der Bot und Ihr Telefon benötigen Netzwerkzugriff. Telegram hostet die Aufgabe AndroidHarness nicht in Ihrem Namen.",
-        "Kopplung, App-Tool-Berechtigungen, Modellabrechnung und Hintergrundeinstellungen gelten weiterhin. Führen Sie keinen anderen konkurrierenden Verbraucher desselben Bot-Tokens aus."
-      ],
-      "fixes": [
-        {
-          "problem": "Eine Antwort fehlt oder eine Anfrage wird unterbrochen",
-          "solution": "Überprüfen Sie die gespeicherte Arbeit in den Telegram-Einstellungen. Unterscheiden Sie die Aufgabe „Wiederholen“ von der Aufgabe „Antwort erneut senden“ und überprüfen Sie Telegram vor dem erneuten Senden, um Verwirrung zu vermeiden."
-        }
-      ],
-      "related": [
-        "background",
-        "scheduled-messages",
-        "permissions"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "TELEGRAM",
-          "label": "Telegram einrichten"
-        }
-      ],
-      "sources": [
-        "ui/settings/TelegramSection.kt",
-        "telegram/TelegramSetupRepository.kt",
-        "telegram/TelegramGateway.kt",
-        "telegram/TelegramAgentBridge.kt"
-      ],
-      "keywords": ""
-    },
-    {
       "id": "background",
       "category": "automation",
       "title": "Halten Sie die Arbeit am Laufen und verwalten Sie Benachrichtigungen",
@@ -4850,7 +4734,7 @@
         }
       ],
       "related": [
-        "rumble",
+        "motion_blur",
         "language",
         "startup"
       ],
@@ -4872,7 +4756,7 @@
       "keywords": ""
     },
     {
-      "id": "rumble",
+      "id": "motion_blur",
       "category": "personal",
       "title": "Stimmen Sie AH Rumble ab",
       "summary": "Spüren Sie den Fortschritt, ohne dass jedes Ereignis ablenkend wirkt.",
@@ -4957,7 +4841,7 @@
       "outcome": "Die App folgt den ausgewählten Sperr- und allgemeinen Aufnahmeeinstellungen, abhängig von den sicheren Oberflächen, die sie verwendet.",
       "limits": [
         "Die App-Sperre steuert das Öffnen der App. Bereits an einen Anbieter gesendete Nachrichten werden nicht verschlüsselt oder zurückgerufen.",
-        "Ein Remote-Modell, ein MCP-Dienst, ein Webtool, ein Telegram oder ein Proxy kann die für seine Anfrage erforderlichen Daten empfangen. Lokale Inferenz allein führt nicht dazu, dass alle aktivierten Tools offline sind."
+        "Ein Remote-Modell, ein MCP-Dienst, ein Webtool oder ein Proxy kann die für seine Anfrage erforderlichen Daten empfangen. Lokale Inferenz allein führt nicht dazu, dass alle aktivierten Tools offline sind."
       ],
       "fixes": [
         {
@@ -6017,77 +5901,6 @@
         "ui/AppNav.kt",
         "data/PendingShare.kt"
       ]
-    },
-    {
-      "id": "screen-assistant",
-      "category": "chat",
-      "title": "Frag die Assistenz zu jedem Bildschirm",
-      "summary": "Mach AndroidHarness zur Assistenz deines Telefons und frag zu jeder App, in der du gerade bist.",
-      "location": "Einstellungen → Assistenz über anderen Apps; dann Power- oder Home-Taste halten oder von einer unteren Ecke nach oben wischen.",
-      "before": [
-        "Wähle zuerst ein Chat-Modell und füge seinen Schlüssel hinzu. Die Assistenz nutzt dasselbe Modell und dieselben Einstellungen wie Chat.",
-        "Android muss AndroidHarness als digitale Assistenz-App zulassen. Auf manchen Telefonen steht das unter Standard-Apps."
-      ],
-      "steps": [
-        {
-          "title": "Mach sie zu deiner Assistenz",
-          "body": "Öffne Einstellungen → Assistenz über anderen Apps und tippe auf Assistenz-App wählen. Wähle in Androids Liste AndroidHarness als digitale Assistenz-App und komm zurück. Die Seite zeigt, wenn sie aktiv ist."
-        },
-        {
-          "title": "Ruf sie aus jeder App",
-          "body": "Halte je nach Telefon die Power- oder Home-Taste oder wische von einer unteren Ecke nach oben. Ein Lichtfaden läuft an beiden Bildschirmrändern empor, ein weicher Schein steigt von unten auf, und eine kleine Pille öffnet sich darüber."
-        },
-        {
-          "title": "Frag zum Bildschirm",
-          "body": "Tippe eine Frage oder einen Vorschlag wie Zusammenfassen. Sie sieht den Bildschirm nur, wenn deine Frage ihn betrifft, und nichts vom Bildschirm erscheint im Panel. Sie arbeitet wie Chat und kann im Web suchen, Seiten lesen und Quellen zeigen."
-        },
-        {
-          "title": "Sprich statt zu tippen",
-          "body": "Tippe auf das Mikrofon zum Sprechen. Aktiviere Mit Stimme starten auf der Assistenz-Seite, wenn sie beim Öffnen sofort zuhören soll. Stattdessen tippen holt die Tastatur zurück. Antworten auf gesprochene Fragen werden vorgelesen, solange Antworten vorlesen an ist."
-        },
-        {
-          "title": "Wähle, wie stark sie denkt",
-          "body": "Tippe oben im Panel auf den Denken-Chip oder öffne Einstellungen → Assistenz über anderen Apps und wähle eine Stufe. Sie startet auf Niedrig. Modelle ohne Stufen entscheiden selbst. In den Einstellungen gibt es auch eine Modell-Zeile, wenn die Assistenz ein anderes Modell als Chat nutzen soll."
-        },
-        {
-          "title": "Mach in der App weiter",
-          "body": "Das Panel wächst mit der Antwort und lässt sich auf jede Höhe ziehen. In der App fortsetzen öffnet dieselbe Unterhaltung in Chat, wo sie bei deinen anderen Chats bleibt."
-        }
-      ],
-      "outcome": "Du kannst zur App auf dem Bildschirm fragen, ohne sie zu verlassen, und jede Unterhaltung wird als normaler Chat gespeichert.",
-      "limits": [
-        "Apps, die Screenshots blockieren, etwa Banking-Apps, und von Android geschützte Bildschirme senden weder Bild noch Text. Du kannst trotzdem fragen.",
-        "Das Bildschirmbild wird nur gesendet, wenn das Chat-Modell Bilder lesen kann. Sonst wird nur der Bildschirmtext gesendet, und manche Apps teilen sehr wenig Text."
-      ],
-      "fixes": [
-        {
-          "problem": "AndroidHarness fehlt in der Assistenzliste",
-          "solution": "Tippe erneut auf Assistenz-App wählen. Öffnet Android eine andere Seite, suche unter Einstellungen → Apps → Standard-Apps → Digitale Assistenz-App. Manche Telefone nennen es Assist und Spracheingabe."
-        },
-        {
-          "problem": "Die Antwort sagt, sie sehe den Bildschirm nicht",
-          "solution": "Aktiviere in Androids Assistenz-Einstellungen Text vom Bildschirm verwenden und Screenshot verwenden."
-        }
-      ],
-      "related": [
-        "voice",
-        "chat-attachments",
-        "privacy"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "ASSISTANT",
-          "label": "Assistenz einrichten"
-        }
-      ],
-      "sources": [
-        "assistant/HarnessAssistantSession.kt",
-        "assistant/AssistantPanel.kt",
-        "assistant/AssistantController.kt",
-        "ui/settings/AssistantSetupSection.kt"
-      ],
-      "keywords": "assistant assistenz digitaler assistent app power home ecke wischen bildschirm screenshot overlay über anderen apps"
     }
   ]
 }

@@ -12,7 +12,6 @@
     <string name="tip_steer_after">你现在发送的消息会等到任务结束。切换到 AH Auto 即可在任务进行中引导智能体。</string>
     <string name="tip_permissions">选择智能体在行动前询问的频率，从全部确认到完全访问。</string>
     <string name="tip_chat_agents">保存拥有独立指令、模型、语气和知识文件的聊天智能体，并在输入框中选择。</string>
-    <string name="tip_rumble">开启 AH Rumble，用轻柔的振动感受工具调用和思考过程。</string>
     <string name="tip_background">离开应用后让任务继续运行。</string>
     <string name="tip_plan">输入 /plan，让智能体先探索并制定计划，不修改任何文件。</string>
     <string name="tip_cost">输入 /cost，查看这个聊天的花费以及提示缓存节省了多少。</string>
@@ -43,7 +42,6 @@
     <string name="tip_live_code">开启显示实时代码，观看智能体编写代码的过程。</string>
     <string name="tip_repo_map">开启仓库地图，让智能体获得项目符号的索引。</string>
     <string name="tip_caveman">Caveman 让回复更简短并提供 token 报告，从而节省输出 token。</string>
-    <string name="tip_telegram">绑定 Telegram 机器人，就能在 Telegram 中继续聊天和编辑项目。</string>
     <string name="tip_config">通过 harness.json 与仓库共享项目设置。</string>
     <string name="tip_shizuku">设置 Shizuku，让智能体在你的设备上使用更高权限的 shell。</string>
     <string name="tip_plugins">在插件页面安装插件包，添加技能和工具。</string>

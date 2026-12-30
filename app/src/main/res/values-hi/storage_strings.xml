@@ -94,10 +94,6 @@
     <string name="storage_role_settings_note">प्राथमिकताएँ और हार्नेस कॉन्फ़िगरेशन</string>
     <string name="storage_role_scratch">शेल स्क्रैच स्थान</string>
     <string name="storage_role_scratch_note">शेल कमांड के लिए अस्थायी कार्य फ़ोल्डर</string>
-    <string name="storage_role_router">9router</string>
-    <string name="storage_role_router_note">राउटर इंस्टॉल और उसका डेटा</string>
-    <string name="storage_role_telegram">Telegram गेटवे</string>
-    <string name="storage_role_telegram_note">गेटवे स्थिति और लंबित उत्तर</string>
     <string name="storage_role_web_data">वेब पेज डेटा</string>
     <string name="storage_role_web_data_note">ऐप में खोले गए वेब पेजों के कुकीज़, साइट स्टोरेज और कैश</string>
     <string name="storage_role_background_work">बैकग्राउंड कार्य</string>

@@ -12,7 +12,6 @@
     <string name="tip_steer_after">"Ang mga mensaheng ipapadala mo ngayon ay maghintay hanggang matapos ang gawain. Lumipat sa AH Auto upang patnubayan ang ahente sa kalagitnaan ng gawain."</string>
     <string name="tip_permissions">"Piliin kung gaano kadalas magtanong ang ahente bago kumilos, mula sa pagkumpirma ng lahat hanggang sa ganap na pag-access."</string>
     <string name="tip_chat_agents">"I-save ang mga ahente ng chat gamit ang kanilang sariling mga tagubilin, modelo, tono at mga file ng kaalaman, pagkatapos ay pumili ng isa mula sa kompositor."</string>
-    <string name="tip_rumble">"I-on ang AH Rumble para maramdaman ang mga tawag sa tool at pag-iisip bilang banayad na haptics."</string>
     <string name="tip_background">"Hayaang magpatuloy ang mga gawain kapag umalis ka sa app."</string>
     <string name="tip_plan">"I-type ang /plan para mag-explore at magplano muna ang ahente, nang hindi binabago ang anumang mga file."</string>
     <string name="tip_cost">"I-type ang /cost upang makita kung ano ang nagastos ng chat na ito at kung magkano ang nai-save ng prompt cache."</string>
@@ -43,7 +42,6 @@
     <string name="tip_live_code">"I-on ang Ipakita ang live na code para mapanood ang code na isinusulat habang ini-draft ito ng ahente."</string>
     <string name="tip_repo_map">"I-on ang repo map para makakuha ang ahente ng index ng mga simbolo ng iyong proyekto."</string>
     <string name="tip_caveman">"Nagbibigay ang Caveman ng mas maikling tugon at mga ulat ng token, na nagse-save ng mga token ng output."</string>
-    <string name="tip_telegram">"Magpares ng Telegram bot upang magpatuloy sa mga chat at mag-edit ng mga proyekto mula sa Telegram."</string>
     <string name="tip_config">"Ibahagi ang mga setting ng proyekto sa iyong repo sa pamamagitan ng harness.json."</string>
     <string name="tip_shizuku">"I-set up ang Shizuku para magamit ng ahente ang nakataas na shell access sa iyong device."</string>
     <string name="tip_plugins">"Mag-install ng mga bundle ng plugin mula sa pahina ng Mga Plugin upang magdagdag ng mga kasanayan at tool."</string>

@@ -25,8 +25,6 @@
     <string name="storage_cleanup_effect_plugin">"Desinstala el complemento"</string>
     <string name="storage_cleanup_effect_skill">"Borra la habilidad"</string>
     <string name="storage_cleanup_effect_package">"Lo desinstala. El agente puede volver a instalarlo."</string>
-    <string name="storage_keep_router">"9router"</string>
-    <string name="storage_keep_router_note">"El enrutador y sus datos nunca se limpian"</string>
     <string name="storage_keep_linux">"Entorno Linux"</string>
     <string name="storage_keep_linux_note">"El shell y las herramientas del agente se ejecutan en él"</string>
     <string name="storage_keep_secrets">"Claves, proveedores e inicios de sesión"</string>

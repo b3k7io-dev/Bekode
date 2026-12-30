@@ -43,7 +43,7 @@
     {
       "id": "automation",
       "title": "Programlar ve uzaktan çalışma",
-      "description": "Görevleri daha sonra çalıştırın, Telegram kullanın ve arka plan çalışmalarını yönetin."
+      "description": "Görevleri daha sonra çalıştırın ve arka plan çalışmalarını yönetin."
     },
     {
       "id": "personal",
@@ -1033,63 +1033,6 @@
           "url": "https://developers.openai.com/siwc/quickstart"
         }
       ]
-    },
-    {
-      "id": "nine-router",
-      "category": "providers",
-      "title": "İsteğe bağlı 9Router bağlantısını kullanın",
-      "summary": "İhtiyaç duyduğunuzda yerel yönlendirme hizmetini kurun ve çalıştırın.",
-      "location": "Ayarlar → 9Router.",
-      "before": [
-        "Çalışan bir Linux ortamı ve kurulum için yeterli depolama/ağ erişimi.",
-        "Yönlendirme hizmetinin gerektirdiği tüm harici hesaplar."
-      ],
-      "steps": [
-        {
-          "title": "9Router sayfasından yükleyin",
-          "body": "Sayfanın açıklamasını okuyun ve yükleme işlemini çalıştırın. Devam etmeden önce kurulum durumunu bekleyin."
-        },
-        {
-          "title": "Yerel hizmeti başlatın",
-          "body": "Başlat'ı kullanın ve hizmetin çalıştığını bildirmesini bekleyin. Kontrol paneli bu cihazdaki yerel bir sayfadır."
-        },
-        {
-          "title": "Kontrol panelini yapılandırın",
-          "body": "Kontrol panelini açın ve yalnızca kullanma hakkına sahip olduğunuz hizmetleri bağlayın. Desteklenen hesaplar ve model rotaları için yönlendiricinin kendi talimatlarını izleyin."
-        },
-        {
-          "title": "Kullan ve durdur",
-          "body": "Mümkün olduğunda uygulamanın bağlantı eylemini kullanın, ardından seçicide modelini seçin. Artık ihtiyacınız yoksa hizmeti durdurmak veya günlükleri incelemek için buraya dönün."
-        }
-      ],
-      "outcome": "Yönlendirici yerel olarak çalışıyor ve sağlayıcı olarak uyumlu bir rota seçilebiliyor.",
-      "limits": [
-        "Yönlendirici ücretli erişim sağlamaz, kredi oluşturmaz veya harici bir hizmetin kullanım amacınızı desteklediğini garanti etmez.",
-        "Talepler onu kullanırken hizmetinin kullanılabilir kalması gerekir. Bu isteğe bağlıdır; sıradan sağlayıcı bağlantılarının buna ihtiyacı yoktur."
-      ],
-      "fixes": [
-        {
-          "problem": "Kontrol paneli veya model isteği başarısız oluyor",
-          "solution": "Yerel hizmet durumunu ve günlükleri, ardından yönlendiricinin hesap/rota yapılandırmasını kontrol edin. Yalnızca bildirilen arızayı okuduktan sonra yeniden başlatın."
-        }
-      ],
-      "related": [
-        "linux-packages",
-        "custom-endpoint",
-        "background"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "NINE_ROUTER",
-          "label": "9Router'yi açın"
-        }
-      ],
-      "sources": [
-        "ui/settings/NineRouterSection.kt",
-        "router/NineRouterManager.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "chat-attachments",
@@ -4690,65 +4633,6 @@
       "keywords": ""
     },
     {
-      "id": "telegram",
-      "category": "automation",
-      "title": "Telegram'den bir projeyi kontrol edin",
-      "summary": "Kendi hesabınızı eşleştirin ve aynı kayıtlı sohbetleri uzaktan kullanın.",
-      "location": "Ayarlar → Telegram.",
-      "before": [
-        "Telegram'nin resmi BotFather aracılığıyla oluşturulan, kontrol ettiğiniz bir bot.",
-        "AndroidHarness'nin Telegram hizmeti etkin durumdayken telefonunuzu çevrimiçi tutun."
-      ],
-      "steps": [
-        {
-          "title": "Botu bağlayın",
-          "body": "Resmi BotFather bağlantısına ihtiyacınız varsa Bot oluştur'u kullanın. Bot jetonunu Connect bot'a yapıştırın ve Doğrulayın. Bu jetonu gizli tutun."
-        },
-        {
-          "title": "Hesabınızı eşleştirin",
-          "body": "AndroidHarness'de eşleştirmeye başlayın, sağlanan bağlantı/kodla botu açın ve onaylamadan önce uygulamada Telegram kullanıcı kimliğini tekrar inceleyin."
-        },
-        {
-          "title": "Çalışma bağlamını seçin",
-          "body": "Telegram ayarlar sayfasında veya desteklenen bot kontrollerinde proje, sohbet, sağlayıcı/model ve Planla/Harekete geç'i ayarlayın. Uzaktan proje çalışmasından önce bir test mesajı gönderin."
-        },
-        {
-          "title": "Bot kontrollerini kullanın",
-          "body": "Sıradan görev mesajları gönderin, mevcut komutlar için /help kullanın ve onay/soru butonlarına yanıt verin. /status ilerlemeyi gösterir; /stop çalışmayı durdurur; /retry veya /resume teklif edildiği yerde kesintiye uğrayan kaydedilen işleri yönetir."
-        }
-      ],
-      "outcome": "Eşleştirilmiş Telegram hesabınız seçilen uygulama projesine/sohbetine çalışma gönderebilir ve ilerleme/sonuçları alabilir.",
-      "limits": [
-        "Botun ve telefonunuzun ağ erişimine ihtiyacı var. Telegram, AndroidHarness görevini sizin adınıza barındırmaz.",
-        "Eşleştirme, uygulama aracı izinleri, model faturalandırma ve arka plan ayarları hâlâ geçerlidir. Aynı bot tokenin başka bir rakip tüketicisini çalıştırmayın."
-      ],
-      "fixes": [
-        {
-          "problem": "Bir yanıt eksik veya istek kesintiye uğradı",
-          "solution": "Kaydedilen çalışmayı Telegram ayarlarında inceleyin. Yeniden dene görevini Yanıtı yeniden gönder'den ayırın ve karışıklığı önlemek için yeniden göndermeden önce Telegram'yi işaretleyin."
-        }
-      ],
-      "related": [
-        "background",
-        "scheduled-messages",
-        "permissions"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "TELEGRAM",
-          "label": "Telegram'yi kurun"
-        }
-      ],
-      "sources": [
-        "ui/settings/TelegramSection.kt",
-        "telegram/TelegramSetupRepository.kt",
-        "telegram/TelegramGateway.kt",
-        "telegram/TelegramAgentBridge.kt"
-      ],
-      "keywords": ""
-    },
-    {
       "id": "background",
       "category": "automation",
       "title": "Çalışmayı sürdürün ve bildirimleri yönetin",
@@ -4850,7 +4734,7 @@
         }
       ],
       "related": [
-        "rumble",
+        "motion_blur",
         "language",
         "startup"
       ],
@@ -4872,7 +4756,7 @@
       "keywords": ""
     },
     {
-      "id": "rumble",
+      "id": "motion_blur",
       "category": "personal",
       "title": "AH Rumble'yi ayarlayın",
       "summary": "Her olayı dikkatinizi dağıtmadan ilerlemeyi hissedin.",
@@ -4957,7 +4841,7 @@
       "outcome": "Uygulama, kullandığı güvenli yüzeylere bağlı olarak seçilen kilit ve genel yakalama tercihlerini takip eder.",
       "limits": [
         "Uygulama kilidi, uygulamanın açılmasını kontrol eder. Bir sağlayıcıya gönderilmiş olan mesajları şifrelemez veya geri çağırmaz.",
-        "Uzak bir model, MCP hizmeti, web aracı, Telegram veya proxy, isteğinin gerektirdiği verileri alabilir. Yerel çıkarım tek başına tüm etkin araçları çevrimdışı yapmaz."
+        "Uzak bir model, MCP hizmeti, web aracı veya proxy, isteğinin gerektirdiği verileri alabilir. Yerel çıkarım tek başına tüm etkin araçları çevrimdışı yapmaz."
       ],
       "fixes": [
         {
@@ -6017,77 +5901,6 @@
         "ui/AppNav.kt",
         "data/PendingShare.kt"
       ]
-    },
-    {
-      "id": "screen-assistant",
-      "category": "chat",
-      "title": "Asistanla herhangi bir ekran hakkında sor",
-      "summary": "AndroidHarness'ı telefonunun asistanı yap ve kullandığın uygulama hakkında sor.",
-      "location": "Ayarlar → Diğer uygulamaların üzerinde asistan; sonra güç veya ana ekran düğmesini basılı tut ya da alt köşeden yukarı kaydır.",
-      "before": [
-        "Önce bir Sohbet modeli seç ve anahtarını ekle. Asistan, Sohbet ile aynı modeli ve ayarları kullanır.",
-        "Android, AndroidHarness'ın dijital asistan uygulaması olmasına izin vermeli. Bazı telefonlarda bu, Varsayılan uygulamalar altındadır."
-      ],
-      "steps": [
-        {
-          "title": "Onu asistanın yap",
-          "body": "Ayarlar → Diğer uygulamaların üzerinde asistan bölümünü aç ve Asistan uygulamasını seç düğmesine dokun. Android listesinde AndroidHarness'ı dijital asistan uygulaması olarak seç ve geri dön. Sayfa, açık olduğunda bunu gösterir."
-        },
-        {
-          "title": "Her uygulamadan çağır",
-          "body": "Telefonuna göre güç veya ana ekran düğmesini basılı tut ya da alt köşeden yukarı kaydır. Ekranın iki kenarında bir ışık ipliği yükselir, alttan yumuşak bir parıltı yükselir ve üzerinde küçük bir kapsül açılır."
-        },
-        {
-          "title": "Ekran hakkında sor",
-          "body": "Bir soru yaz veya Özetle gibi bir öneriye dokun. Ekrana yalnızca sorun onunla ilgiliyse bakar ve ekrandan hiçbir şey panelde gösterilmez. Sohbet gibi çalışır; web'de arayabilir, sayfaları okuyabilir ve kaynakları gösterebilir."
-        },
-        {
-          "title": "Yazmak yerine konuş",
-          "body": "Konuşmak için mikrofona dokun. Açılır açılmaz dinlemesini istiyorsan asistan sayfasında Sesle başla seçeneğini aç. Bunun yerine yaz, klavyeyi geri getirir. Yanıtları sesli oku kapatılmadıkça sesli soruların yanıtları yüksek sesle okunur."
-        },
-        {
-          "title": "Ne kadar düşüneceğini seç",
-          "body": "Panelin üstündeki Düşünme çipine dokun veya Ayarlar → Diğer uygulamaların üzerinde asistan bölümünü açıp bir seviye seç. Düşük ile başlar. Seviyesi olmayan modeller kendileri karar verir. Asistanın Sohbet'ten farklı bir model kullanmasını istersen ayarlarda bir Model satırı da vardır."
-        },
-        {
-          "title": "Uygulamada devam et",
-          "body": "Panel yanıtla birlikte büyür ve istediğin yüksekliğe sürüklenebilir. Uygulamada devam et, aynı konuşmayı Sohbet'te açar; orada diğer sohbetlerinle kalır."
-        }
-      ],
-      "outcome": "Ekrandaki uygulamadan çıkmadan onun hakkında sorabilirsin ve her konuşma normal bir Sohbet olarak kaydedilir.",
-      "limits": [
-        "Ekran görüntüsünü engelleyen uygulamalar (banka uygulamaları gibi) ve Android'in koruduğu ekranlar görüntü veya metin göndermez. Yine de soru sorabilirsin.",
-        "Ekran görüntüsü yalnızca Sohbet modeli görselleri okuyabiliyorsa gönderilir. Aksi halde yalnızca ekran metni gönderilir ve bazı uygulamalar çok az metin paylaşır."
-      ],
-      "fixes": [
-        {
-          "problem": "Asistan listesinde AndroidHarness yok",
-          "solution": "Asistan uygulamasını seç düğmesine yeniden dokun. Android başka bir sayfa açarsa Ayarlar → Uygulamalar → Varsayılan uygulamalar → Dijital asistan uygulaması bölümüne bak. Bazı telefonlar buna Asist ve sesli giriş der."
-        },
-        {
-          "problem": "Yanıt ekranı göremediğini söylüyor",
-          "solution": "Android'in asistan ayarlarında Ekrandaki metni kullan ve Ekran görüntüsünü kullan seçeneklerini aç."
-        }
-      ],
-      "related": [
-        "voice",
-        "chat-attachments",
-        "privacy"
-      ],
-      "actions": [
-        {
-          "kind": "settings",
-          "target": "ASSISTANT",
-          "label": "Asistanı ayarla"
-        }
-      ],
-      "sources": [
-        "assistant/HarnessAssistantSession.kt",
-        "assistant/AssistantPanel.kt",
-        "assistant/AssistantController.kt",
-        "ui/settings/AssistantSetupSection.kt"
-      ],
-      "keywords": "assistant asistan dijital asistan uygulama güç ana ekran köşe kaydır ekran ekran görüntüsü overlay diğer uygulamaların üzerinde"
     }
   ]
 }
