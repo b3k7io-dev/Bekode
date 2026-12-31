@@ -9,6 +9,7 @@ import android.media.ImageReader
 import android.os.Handler
 import android.os.HandlerThread
 import android.view.ViewGroup
+import android.view.Window
 import android.webkit.WebView
 import android.widget.FrameLayout
 
@@ -27,6 +28,10 @@ internal class OffscreenBrowserHost(private val appContext: Context) {
     private var display: VirtualDisplay? = null
     private var presentation: Presentation? = null
     private var container: FrameLayout? = null
+
+    /** Returns the Presentation window hosting [view], if owned by this host. */
+    fun windowFor(view: WebView): Window? =
+        if (presentation?.isShowing == true && view.parent === container) presentation?.window else null
 
     /** Puts [view] in the offscreen window. False when the window could not be made. */
     fun host(view: WebView): Boolean {

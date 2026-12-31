@@ -1,16 +1,23 @@
 package com.bekode.app.browser
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Rect
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.view.PixelCopy
 import android.view.View
+import android.view.Window
 import android.webkit.ConsoleMessage
 import android.webkit.DownloadListener
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.JsResult
@@ -31,6 +38,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
@@ -186,6 +195,133 @@ class BrowserController(
     // Real window for the background browser, so it renders while nobody watches.
     private val offscreen = OffscreenBrowserHost(appContext)
 
+    // Reusable screenshot buffer + short-lived caches to eliminate per-step allocations
+    // and redundant PixelCopy / draw / DOM indexing passes when nothing changed.
+    private val screenshotMutex = Mutex()
+    private var reusableScreenshotBitmap: Bitmap? = null
+    @Volatile
+    private var cachedScreenshot: CachedScreenshot? = null
+    @Volatile
+    private var cachedDomState: CachedDomState? = null
+
+    private data class SnapshotCacheKey(
+        val url: String,
+        val scrollX: Int,
+        val scrollY: Int,
+        val domVersion: Long,
+        val width: Int,
+        val height: Int,
+    )
+
+    private data class CachedScreenshot(
+        val key: SnapshotCacheKey,
+        val bytes: ByteArray,
+        val createdAtMs: Long,
+    )
+
+    private data class CachedDomState(
+        val key: SnapshotCacheKey,
+        val state: BrowserState,
+        val createdAtMs: Long,
+    )
+
+    private data class PageSnapshotMeta(
+        val url: String,
+        val title: String,
+        val ready: Boolean,
+        val scrollX: Double,
+        val scrollY: Double,
+        val dpr: Double,
+        val domVersion: Long,
+    )
+
+    private fun invalidateSnapshotCache() {
+        cachedScreenshot = null
+        cachedDomState = null
+    }
+
+    private fun findHostWindow(view: View): Window? {
+        offscreen.windowFor(view)?.let { return it }
+        var ctx: Context? = view.context
+        while (ctx is ContextWrapper) {
+            if (ctx is Activity) return ctx.window
+            ctx = ctx.baseContext
+        }
+        return null
+    }
+
+    private fun obtainScreenshotBitmap(width: Int, height: Int): Bitmap {
+        val current = reusableScreenshotBitmap
+        if (current != null && !current.isRecycled && current.isMutable &&
+            current.width == width && current.height == height &&
+            current.config == Bitmap.Config.ARGB_8888
+        ) {
+            return current
+        }
+        if (current != null && !current.isRecycled) {
+            runCatching { current.recycle() }
+        }
+        return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+            reusableScreenshotBitmap = it
+        }
+    }
+
+    private suspend fun copyViewWithPixelCopy(view: WebView, target: Bitmap): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        val window = findHostWindow(view) ?: return false
+        if (!view.isAttachedToWindow || !view.isShown || view.width <= 0 || view.height <= 0) return false
+        val decor = window.decorView
+        if (decor.width <= 0 || decor.height <= 0) return false
+        val loc = IntArray(2)
+        view.getLocationInWindow(loc)
+        val rect = Rect(loc[0], loc[1], loc[0] + view.width, loc[1] + view.height)
+        val windowBounds = Rect(0, 0, decor.width, decor.height)
+        if (rect.isEmpty || !windowBounds.contains(rect)) return false
+        val result = CompletableDeferred<Int>()
+        val started = runCatching {
+            PixelCopy.request(window, rect, target, { code -> result.complete(code) }, mainHandler)
+            true
+        }.getOrDefault(false)
+        if (!started) return false
+        return withTimeoutOrNull(1_500L) { result.await() } == PixelCopy.SUCCESS
+    }
+
+    private fun hasNonUniformPixels(bitmap: Bitmap): Boolean {
+        val sample = Bitmap.createScaledBitmap(bitmap, 32, 32, false)
+        return try {
+            val colors = IntArray(32 * 32)
+            sample.getPixels(colors, 0, 32, 0, 0, 32, 32)
+            val first = colors[0]
+            colors.any { it != first }
+        } finally {
+            if (sample !== bitmap) sample.recycle()
+        }
+    }
+
+    /**
+     * Reads URL, title, readyState, scroll offset, DPR, and MutationObserver DOM version
+     * in a single evaluateJavascript round trip.
+     */
+    private suspend fun readPageSnapshotMeta(wv: WebView, timeoutMs: Long = PROBE_TIMEOUT_MS): PageSnapshotMeta? {
+        val raw = withTimeoutOrNull(timeoutMs) {
+            runCatching { evalRawOn(wv, PAGE_META_PROBE_SCRIPT) }.getOrNull()
+        } ?: return null
+        return runCatching {
+            val decoded = decodeJsJson(raw) ?: return@runCatching null
+            val obj = jsJson.parseToJsonElement(decoded).jsonObject
+            PageSnapshotMeta(
+                url = obj["href"]?.let { (it as? JsonPrimitive)?.contentOrNull }.orEmpty(),
+                title = obj["title"]?.let { (it as? JsonPrimitive)?.contentOrNull }.orEmpty(),
+                ready = obj["ready"]?.let { (it as? JsonPrimitive)?.booleanOrNull } == true,
+                scrollX = obj["x"]?.let { (it as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() } ?: 0.0,
+                scrollY = obj["y"]?.let { (it as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() } ?: 0.0,
+                dpr = obj["dpr"]?.let { (it as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() }?.takeIf { it > 0.0 }
+                    ?: appContext.resources.displayMetrics.density.toDouble(),
+                domVersion = obj["domVersion"]?.let { (it as? JsonPrimitive)?.contentOrNull?.toLongOrNull() } ?: 0L,
+            )
+        }.getOrNull()
+    }
+
     // Ring buffer of console logs (capped)
     private val consoleLogs = CopyOnWriteArrayList<BrowserConsoleLog>()
     private val pendingNotices = mutableListOf<String>()
@@ -258,6 +394,7 @@ class BrowserController(
      * destroys) any previous background WebView.
      */
     fun adoptWebView(wv: WebView) {
+        invalidateSnapshotCache()
         activeWebViewRef?.clear()
         activeWebViewRef = null
         val adoptedUrl = runCatching { wv.url }.getOrNull()
@@ -423,6 +560,7 @@ class BrowserController(
      * Binds the visible WebPreviewSheet WebView so user can watch agent actions.
      */
     fun bindActiveWebView(webView: WebView) {
+        invalidateSnapshotCache()
         activeWebViewRef = WeakReference(webView)
         applyDesktopMode(webView)
         // The preview sheet has its own WebViewClient, so a main-frame download
@@ -433,6 +571,7 @@ class BrowserController(
 
     fun unbindActiveWebView(webView: WebView) {
         if (activeWebViewRef?.get() == webView) {
+            invalidateSnapshotCache()
             activeWebViewRef = null
         }
     }
@@ -440,6 +579,11 @@ class BrowserController(
     suspend fun close() = withContext(Dispatchers.Main) {
         controlIdleJob?.cancel()
         trackScope.cancel()
+        invalidateSnapshotCache()
+        screenshotMutex.withLock {
+            reusableScreenshotBitmap?.let { if (!it.isRecycled) runCatching { it.recycle() } }
+            reusableScreenshotBitmap = null
+        }
         listOfNotNull(headlessWebView, activeWebViewRef?.get()).distinct().forEach { view ->
             runCatching { (view.parent as? android.view.ViewGroup)?.removeView(view); view.destroy() }
         }
@@ -483,6 +627,9 @@ class BrowserController(
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+            settings.mediaPlaybackRequiresUserGesture = true
+            settings.offscreenPreRaster = false
             applyDesktopMode(this)
             // Ensure headless webview has layout bounds for screenshots/rendering
             layout(0, 0, 1080, 1920)
@@ -507,6 +654,7 @@ class BrowserController(
                     if (activeWebViewRef?.get() === view) {
                         activeWebViewRef = null
                     }
+                    invalidateSnapshotCache()
                     runCatching {
                         (view?.parent as? android.view.ViewGroup)?.removeView(view)
                         view?.destroy()
@@ -552,7 +700,6 @@ class BrowserController(
         }
         headlessWebView = wv
         offscreen.host(wv)
-        wv.loadUrl("about:blank")
         wv
     }
 
@@ -563,10 +710,12 @@ class BrowserController(
      * against the headless view.
      */
     fun notePageStarted() {
+        invalidateSnapshotCache()
         loadTracker.onStarted()
     }
 
     fun notePageFinished(url: String?) {
+        invalidateSnapshotCache()
         loadTracker.onFinished(url)
     }
 
@@ -739,26 +888,41 @@ class BrowserController(
      * Smooth-scroll animations race the snapshot; wait until scrollY reads
      * the same twice in a row before reporting state.
      */
-    private suspend fun awaitScrollSettle(maxMs: Long = 1_500) {
+    private suspend fun awaitScrollSettle(maxMs: Long = 1_200) {
         var last = -1
+        var waitMs = 50L
         withTimeoutOrNull(maxMs) {
             while (isActive) {
                 val y = evalRaw("String(Math.round(window.scrollY || 0))").trim('"').toIntOrNull() ?: 0
                 if (y == last) return@withTimeoutOrNull
                 last = y
-                delay(150)
+                delay(waitMs)
+                waitMs = when (waitMs) {
+                    50L -> 90L
+                    else -> 120L
+                }
             }
         }
     }
 
     /**
      * Settle sequence after a mutating action: catch navigation, then scroll.
-     * The baseline is captured here, before the caller's action could have
-     * started one.
+     * Avoids a blanket 350ms sleep for static clicks: waits briefly (60ms) and
+     * only adds a short extra settle when the DOM actually mutates or loads.
      */
     private suspend fun awaitSettle(generationBefore: Int, urlBefore: String?): NavigationOutcome {
         val outcome = awaitNavigation(generationBefore, urlBefore)
-        if (!outcome.started) delay(350) // brief settle for SPA re-renders
+        if (!outcome.started) {
+            val wv = withContext(Dispatchers.Main) { getOrCreateWebView() }
+            val beforeMeta = readPageSnapshotMeta(wv, timeoutMs = 400L)
+            delay(60L)
+            val afterMeta = if (beforeMeta != null) readPageSnapshotMeta(wv, timeoutMs = 400L) else null
+            val domMutated = beforeMeta != null && afterMeta != null &&
+                (afterMeta.domVersion != beforeMeta.domVersion || !afterMeta.ready)
+            if (domMutated) {
+                delay(120L)
+            }
+        }
         awaitScrollSettle()
         return outcome
     }
@@ -771,6 +935,7 @@ class BrowserController(
      * like a normal site.
      */
     suspend fun navigate(url: String, workspace: WorkspaceFs?): BrowserState {
+        invalidateSnapshotCache()
         val detail = url.take(120)
         track("navigate", detail)
         try {
@@ -871,6 +1036,7 @@ class BrowserController(
     suspend fun click(elementId: Int? = null, selector: String? = null): BrowserState {
         val target = resolveElementTarget(elementId, selector)
             ?: throw IllegalArgumentException("Either elementId or selector must be provided.")
+        invalidateSnapshotCache()
         val detail = target.selector?.take(80) ?: "#${target.elementId}"
         track("click", detail)
         val js = buildClickJs(target)
@@ -903,6 +1069,7 @@ class BrowserController(
     suspend fun type(text: String, elementId: Int? = null, selector: String? = null, clearFirst: Boolean = false): BrowserState {
         val target = resolveElementTarget(elementId, selector)
             ?: throw IllegalArgumentException("Either elementId or selector must be provided.")
+        invalidateSnapshotCache()
         val detail = buildString {
             append(target.selector?.take(40) ?: "#${target.elementId}")
             append(" \"").append(text.take(40)).append('"')
@@ -954,6 +1121,7 @@ class BrowserController(
      * Scroll viewport or specific element.
      */
     suspend fun scroll(direction: String = "down", amountPx: Int = 500): BrowserState {
+        invalidateSnapshotCache()
         track("scroll", "$direction ${amountPx}px")
         val dy = if (direction.equals("up", true)) -amountPx else amountPx
         val dx = if (direction.equals("left", true)) -amountPx else if (direction.equals("right", true)) amountPx else 0
@@ -1000,6 +1168,7 @@ class BrowserController(
         step: (WebView) -> Unit,
     ): BrowserState {
         val back = action == "back"
+        invalidateSnapshotCache()
         track(action, "history")
         awaitPendingLoad()
 
@@ -1121,6 +1290,7 @@ class BrowserController(
      * Reload the current page in place. Console logs are preserved.
      */
     suspend fun refresh(): BrowserState {
+        invalidateSnapshotCache()
         track("refresh", "reload")
         val before = committedPageUrl()
         val generationBefore = loadTracker.currentGeneration
@@ -1154,13 +1324,20 @@ class BrowserController(
         }
         val js = "(function(){ try { return JSON.stringify({ ok: true, hit: !!($predicate) }); } catch(e) { return JSON.stringify({ ok: false, error: String(e) }); } })()"
         val deadline = System.currentTimeMillis() + capped
+        var pollDelayMs = 40L
         while (System.currentTimeMillis() < deadline) {
             when (val hit = parsePredicateHit(evalRaw(js))) {
                 true -> {
                     awaitScrollSettle()
                     return extractState()
                 }
-                false -> delay(250)
+                false -> {
+                    delay(pollDelayMs)
+                    pollDelayMs = when (pollDelayMs) {
+                        40L -> 80L
+                        else -> 150L
+                    }
+                }
                 null -> throw IllegalStateException("Wait condition script failed on this page.")
             }
         }
@@ -1174,20 +1351,12 @@ class BrowserController(
      * window.location.href always reflects where the page really is.
      */
     suspend fun getUrl(): Pair<String, String> {
-        val raw = evalRaw(
-            "(function(){ try { return JSON.stringify({ href: String(window.location.href || ''), title: String(document.title || '') }); } catch (e) { return ''; } })()"
-        )
-        val parsed = runCatching {
-            val decoded = decodeJsJson(raw)
-            if (decoded.isNullOrBlank()) return@runCatching null
-            val obj = jsJson.parseToJsonElement(decoded).jsonObject
-            val href = obj["href"]?.let { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
-            val title = obj["title"]?.let { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
-            href to title
-        }.getOrNull()
-        val (url, title) = parsed ?: withContext(Dispatchers.Main) {
-            val wv = getOrCreateWebView()
-            (wv.url.orEmpty() to wv.title.orEmpty())
+        val wv = withContext(Dispatchers.Main) { getOrCreateWebView() }
+        val meta = readPageSnapshotMeta(wv)
+        val (url, title) = if (meta != null) {
+            meta.url to meta.title
+        } else {
+            withContext(Dispatchers.Main) { wv.url.orEmpty() to wv.title.orEmpty() }
         }
         track("url", url.take(80))
         return url to title
@@ -1208,9 +1377,11 @@ class BrowserController(
             if (outcome.ok && outcome.value == PROMISE_SENTINEL) {
                 outcome = awaitStagedPromise(awaitPromiseMs)
             }
+            invalidateSnapshotCache()
             track("eval", detail, ok = outcome.ok)
             outcome.copy(notices = takeNotices())
         } catch (e: Exception) {
+            invalidateSnapshotCache()
             track("eval", detail, ok = false)
             BrowserEvalOutcome(false, null, e.message ?: "Evaluation failed", notices = takeNotices())
         }
@@ -1365,7 +1536,6 @@ class BrowserController(
         try {
             view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             view.isFocusable = false; view.isFocusableInTouchMode = false
-            view.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             view.settings.offscreenPreRaster = true
             // Index zero puts this page below the Compose content, never over the conversation.
             if (needsHost) host!!.addView(view, 0, android.widget.FrameLayout.LayoutParams(width, height))
@@ -1377,20 +1547,33 @@ class BrowserController(
                 fullHeight = raw.toDoubleOrNull()?.toInt()?.coerceAtLeast(height) ?: height
                 height = fullHeight.coerceAtMost(minOf(8192, 8_000_000 / width))
             }
-            if (needsHost) view.layoutParams = android.widget.FrameLayout.LayoutParams(width, height)
-            view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
-            view.layout(0, 0, width, height)
+            if (needsHost || fullPage) {
+                if (needsHost) view.layoutParams = android.widget.FrameLayout.LayoutParams(width, height)
+                view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+                view.layout(0, 0, width, height)
+            }
             awaitCaptureFrame(view, visibleImagesOnly = true)
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             try {
-                val canvas = Canvas(bitmap)
-                canvas.drawColor(android.graphics.Color.WHITE)
-                view.draw(canvas)
+                // Never PixelCopy when the page is mounted at index 0 beneath Compose content.
+                val copied = if (!needsHost && !fullPage) copyViewWithPixelCopy(view, bitmap) else false
+                if (!copied) {
+                    val canvas = Canvas(bitmap)
+                    canvas.drawColor(android.graphics.Color.WHITE)
+                    view.draw(canvas)
+                    // Only switch to software layer as a last resort if hardware draw returned a uniform frame.
+                    if (!hasNonUniformPixels(bitmap) && oldLayer != View.LAYER_TYPE_SOFTWARE) {
+                        view.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+                        try {
+                            canvas.drawColor(android.graphics.Color.WHITE)
+                            view.draw(canvas)
+                        } finally {
+                            view.setLayerType(oldLayer, null)
+                        }
+                    }
+                }
                 // A detached/blank compositor frame is a capture failure, never visual evidence.
-                val sample = Bitmap.createScaledBitmap(bitmap, 64, 64, true)
-                val colors = IntArray(64 * 64)
-                sample.getPixels(colors, 0, 64, 0, 0, 64, 64); sample.recycle()
-                check(colors.any { it != colors[0] }) { "The browser produced an empty frame. No screenshot was attached." }
+                check(hasNonUniformPixels(bitmap)) { "The browser produced an empty frame. No screenshot was attached." }
                 val sourceUrl = view.url.orEmpty()
                 val caption = "${if (fullPage) "Full-page" else "Viewport"} screenshot: ${view.title.orEmpty()}"
                 val ref = withContext(Dispatchers.IO) { imageStore.savePageCapture(bitmap, sourceUrl, caption) }
@@ -1398,10 +1581,12 @@ class BrowserController(
             } finally { bitmap.recycle() }
         } finally {
             if (needsHost) (view.parent as? android.view.ViewGroup)?.removeView(view)
-            if (oldParams != null) view.layoutParams = oldParams
-            view.measure(View.MeasureSpec.makeMeasureSpec(oldWidth, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(oldHeight, View.MeasureSpec.EXACTLY))
-            view.layout(0, 0, oldWidth, oldHeight)
-            view.setLayerType(oldLayer, null)
+            if (oldParams != null && needsHost) view.layoutParams = oldParams
+            if (needsHost || fullPage) {
+                view.measure(View.MeasureSpec.makeMeasureSpec(oldWidth, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(oldHeight, View.MeasureSpec.EXACTLY))
+                view.layout(0, 0, oldWidth, oldHeight)
+            }
+            if (view.layerType != oldLayer) view.setLayerType(oldLayer, null)
             view.settings.offscreenPreRaster = oldPreRaster
             view.importantForAccessibility = oldAccessibility
             view.isFocusable = oldFocusable; view.isFocusableInTouchMode = oldTouchFocusable
@@ -1416,6 +1601,7 @@ class BrowserController(
 
     private suspend fun awaitCaptureFrame(view: WebView, visibleImagesOnly: Boolean = false) {
         requireVisibleCapture(view)
+        var waitMs = 40L
         val ready = withTimeoutOrNull(5_000) {
             while (isActive) {
                 requireVisibleCapture(view)
@@ -1433,7 +1619,11 @@ class BrowserController(
                       }));})()
                 """.trimIndent())
                 if (raw == "true") return@withTimeoutOrNull true
-                delay(100)
+                delay(waitMs)
+                waitMs = when (waitMs) {
+                    40L -> 80L
+                    else -> 120L
+                }
             }
             false
         } == true
@@ -1451,10 +1641,13 @@ class BrowserController(
     /**
      * Captures a screenshot of the current page as a JPEG, saves it into the workspace
      * under `.harness/screenshots/{timestamp}.jpg`, and copies it to ImageStore for chat viewing.
+     *
+     * Uses PixelCopy (API 26+) to preserve the hardware compositor layer without triggering
+     * a LAYER_TYPE_SOFTWARE re-render, reuses a pooled Bitmap, compresses JPEG off the main
+     * thread, and returns a short-lived cached frame when nothing changed.
      */
     suspend fun screenshot(workspace: WorkspaceFs? = currentWorkspace): BrowserScreenshotResult? = withContext(Dispatchers.Main) {
         val wv = getOrCreateWebView()
-        awaitCaptureFrame(wv)
         runCatching {
             val width = wv.width.takeIf { it > 0 } ?: 1080
             val height = wv.height.takeIf { it > 0 } ?: 1920
@@ -1466,68 +1659,110 @@ class BrowserController(
                 wv.layout(0, 0, width, height)
             }
 
-            // Query DOM scroll offset and DPR directly on the captured WebView instance
-            val (domScrollX, domScrollY, dpr) = runCatching {
-                val raw = evalRawOn(
-                    wv,
-                    "(function(){ try { return JSON.stringify({ " +
-                        "x: Number(window.scrollX || window.pageXOffset || 0), " +
-                        "y: Number(window.scrollY || window.pageYOffset || 0), " +
-                        "dpr: Number(window.devicePixelRatio || 1) " +
-                        "}); } catch(e) { return ''; } })()"
-                )
-                val decoded = decodeJsJson(raw) ?: raw
-                val obj = jsJson.parseToJsonElement(decoded).jsonObject
-                Triple(
-                    obj["x"]?.let { (it as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() } ?: 0.0,
-                    obj["y"]?.let { (it as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() } ?: 0.0,
-                    obj["dpr"]?.let { (it as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() }?.takeIf { it > 0.0 }
-                        ?: appContext.resources.displayMetrics.density.toDouble(),
-                )
-            }.getOrDefault(
-                Triple(0.0, 0.0, appContext.resources.displayMetrics.density.toDouble())
+            // Single combined JS round-trip for URL, scroll offset, DPR, and MutationObserver counter.
+            val meta = readPageSnapshotMeta(wv)
+            val domScrollX = meta?.scrollX ?: 0.0
+            val domScrollY = meta?.scrollY ?: 0.0
+            val dpr = meta?.dpr ?: appContext.resources.displayMetrics.density.toDouble()
+            val (scrollXPx, scrollYPx) = computeScreenshotScrollPixels(domScrollX, domScrollY, dpr)
+            val key = SnapshotCacheKey(
+                url = meta?.url ?: wv.url.orEmpty(),
+                scrollX = scrollXPx,
+                scrollY = scrollYPx,
+                domVersion = meta?.domVersion ?: 0L,
+                width = width,
+                height = height,
             )
 
-            val (scrollXPx, scrollYPx) = computeScreenshotScrollPixels(domScrollX, domScrollY, dpr)
-
-            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-
-            val prevLayer = wv.layerType
-            try {
-                // Force synchronous software rasterization of current DOM state
-                wv.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
-                val saveCount = canvas.save()
-                canvas.translate(-scrollXPx.toFloat(), -scrollYPx.toFloat())
-                wv.draw(canvas)
-                canvas.restoreToCount(saveCount)
-            } finally {
-                wv.setLayerType(prevLayer, null)
+            val now = System.currentTimeMillis()
+            val cached = cachedScreenshot?.takeIf {
+                meta != null && it.key == key && (now - it.createdAtMs) < SNAPSHOT_CACHE_TTL_MS
             }
+            val jpegBytes: ByteArray = if (cached != null) {
+                cached.bytes
+            } else {
+                awaitCaptureFrame(wv)
+                val freshMeta = readPageSnapshotMeta(wv)
+                val (drawScrollX, drawScrollY) = if (freshMeta != null) {
+                    computeScreenshotScrollPixels(freshMeta.scrollX, freshMeta.scrollY, freshMeta.dpr)
+                } else {
+                    scrollXPx to scrollYPx
+                }
+                val freshKey = freshMeta?.let {
+                    SnapshotCacheKey(
+                        url = it.url,
+                        scrollX = drawScrollX,
+                        scrollY = drawScrollY,
+                        domVersion = it.domVersion,
+                        width = width,
+                        height = height,
+                    )
+                }
+                val targetWidth = width.coerceAtMost(MAX_AGENT_SCREENSHOT_WIDTH)
+                val targetHeight = if (targetWidth < width) {
+                    (height.toLong() * targetWidth / width).toInt().coerceAtLeast(1)
+                } else {
+                    height
+                }
 
-            val jpegBytes = ByteArrayOutputStream().use { baos ->
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 90, baos)
-                baos.toByteArray()
+                screenshotMutex.withLock {
+                    val bitmap = obtainScreenshotBitmap(targetWidth, targetHeight)
+                    val copied = copyViewWithPixelCopy(wv, bitmap)
+                    if (!copied) {
+                        val canvas = Canvas(bitmap)
+                        canvas.drawColor(android.graphics.Color.WHITE)
+                        val saveCount = canvas.save()
+                        val scale = targetWidth.toFloat() / width.toFloat()
+                        canvas.scale(scale, scale)
+                        canvas.translate(-drawScrollX.toFloat(), -drawScrollY.toFloat())
+                        wv.draw(canvas)
+                        canvas.restoreToCount(saveCount)
+                        // Last-resort fallback only if the hardware draw produced an empty frame.
+                        if (!hasNonUniformPixels(bitmap) && wv.layerType != View.LAYER_TYPE_SOFTWARE) {
+                            val prevLayer = wv.layerType
+                            try {
+                                wv.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+                                canvas.drawColor(android.graphics.Color.WHITE)
+                                val retrySave = canvas.save()
+                                canvas.scale(scale, scale)
+                                canvas.translate(-drawScrollX.toFloat(), -drawScrollY.toFloat())
+                                wv.draw(canvas)
+                                canvas.restoreToCount(retrySave)
+                            } finally {
+                                wv.setLayerType(prevLayer, null)
+                            }
+                        }
+                    }
+
+                    val encoded = withContext(Dispatchers.Default) {
+                        ByteArrayOutputStream().use { baos ->
+                            bitmap.compress(Bitmap.CompressFormat.JPEG, 85, baos)
+                            baos.toByteArray()
+                        }
+                    }
+                    if (freshKey != null) {
+                        cachedScreenshot = CachedScreenshot(freshKey, encoded, System.currentTimeMillis())
+                    }
+                    encoded
+                }
             }
-            bitmap.recycle()
 
             val filename = formatScreenshotFilename()
             val workspaceRelPath = "$SCREENSHOTS_DIR/$filename"
 
             // 1. Save directly to active workspace under .harness/screenshots/{timestamp}.jpg
             val targetWs = workspace ?: currentWorkspace
-            if (targetWs != null) {
-                val node = targetWs.resolve(workspaceRelPath)
-                node.writeBytes(jpegBytes)
-            }
-
-            // 2. Cache copy into ImageStore dir for chat transcript rendering and vision inspection
             val cachedFile = File(imageStore.imagesDir, filename)
             withContext(Dispatchers.IO) {
+                if (targetWs != null) {
+                    val node = targetWs.resolve(workspaceRelPath)
+                    node.writeBytes(jpegBytes)
+                }
+                // 2. Cache copy into ImageStore dir for chat transcript rendering and vision inspection
                 cachedFile.writeBytes(jpegBytes)
             }
 
-            track("screenshot", filename)
+            track("screenshot", if (cached != null) "$filename (cached)" else filename)
             BrowserScreenshotResult(
                 filename = filename,
                 relPath = workspaceRelPath,
@@ -1571,10 +1806,32 @@ class BrowserController(
 
     /**
      * Extracts interactive elements, DOM summary, page title, and URL.
+     * Reuses a short-lived snapshot when URL, scroll offset, viewport size,
+     * and MutationObserver DOM version have not changed.
      */
     suspend fun extractState(): BrowserState {
-        val rawJson = evalRaw(DOM_INDEXING_SCRIPT)
-        return runCatching {
+        val wv = withContext(Dispatchers.Main) { getOrCreateWebView() }
+        val existingCache = cachedDomState
+        if (existingCache != null && (System.currentTimeMillis() - existingCache.createdAtMs) < SNAPSHOT_CACHE_TTL_MS) {
+            val meta = readPageSnapshotMeta(wv)
+            if (meta != null) {
+                val (sx, sy) = computeScreenshotScrollPixels(meta.scrollX, meta.scrollY, meta.dpr)
+                val key = SnapshotCacheKey(
+                    url = meta.url,
+                    scrollX = sx,
+                    scrollY = sy,
+                    domVersion = meta.domVersion,
+                    width = wv.width,
+                    height = wv.height,
+                )
+                if (existingCache.key == key) {
+                    return existingCache.state.copy(notices = takeNotices())
+                }
+            }
+        }
+
+        val rawJson = evalRawOn(wv, DOM_INDEXING_SCRIPT)
+        val parsed = runCatching {
             val clean = decodeJsJson(rawJson) ?: rawJson
             json.decodeFromString<BrowserState>(clean)
         }.getOrElse {
@@ -1583,7 +1840,19 @@ class BrowserController(
                 title = "",
                 error = "Failed to parse DOM state: ${it.message}",
             )
-        }.copy(notices = takeNotices())
+        }
+        if (parsed.error == null) {
+            val meta = readPageSnapshotMeta(wv)
+            if (meta != null) {
+                val (sx, sy) = computeScreenshotScrollPixels(meta.scrollX, meta.scrollY, meta.dpr)
+                cachedDomState = CachedDomState(
+                    key = SnapshotCacheKey(meta.url, sx, sy, meta.domVersion, wv.width, wv.height),
+                    state = parsed,
+                    createdAtMs = System.currentTimeMillis(),
+                )
+            }
+        }
+        return parsed.copy(notices = takeNotices())
     }
 
     companion object {
@@ -1625,7 +1894,13 @@ class BrowserController(
         const val PROMISE_SENTINEL = "__harness_promise__"
 
         /** How often an action re-checks whether the page has committed/finished. */
-        private const val POLL_MS = 100L
+        private const val POLL_MS = 60L
+
+        /** Short-lived cache window for unchanged screenshot and DOM snapshot reads. */
+        private const val SNAPSHOT_CACHE_TTL_MS = 2_500L
+
+        /** Caps agent preview screenshot width to reduce GPU readback and JPEG encode cost. */
+        private const val MAX_AGENT_SCREENSHOT_WIDTH = 1080
 
         /**
          * Cap on the in-page probe. It is a JS round trip, so a page that
@@ -1658,6 +1933,24 @@ class BrowserController(
             "(function(){ try { return JSON.stringify({ " +
                 "href: String(window.location.href || ''), " +
                 "ready: document.readyState === 'complete' }); } catch (e) { return ''; } })()"
+
+        /** Combined metadata + MutationObserver DOM mutation counter in a single JS call. */
+        private val PAGE_META_PROBE_SCRIPT =
+            "(function(){try{" +
+                "if(!window.__harnessDomObserver&&typeof MutationObserver!=='undefined'&&document.documentElement){" +
+                "window.__harnessDomVersion=window.__harnessDomVersion||0;" +
+                "window.__harnessDomObserver=new MutationObserver(function(){window.__harnessDomVersion=(window.__harnessDomVersion||0)+1;});" +
+                "window.__harnessDomObserver.observe(document.documentElement,{childList:true,subtree:true,attributes:true,characterData:true});" +
+                "}" +
+                "return JSON.stringify({" +
+                "href:String(window.location.href||'')," +
+                "title:String(document.title||'')," +
+                "ready:document.readyState==='complete'," +
+                "x:Number(window.scrollX||window.pageXOffset||0)," +
+                "y:Number(window.scrollY||window.pageYOffset||0)," +
+                "dpr:Number(window.devicePixelRatio||1)," +
+                "domVersion:Number(window.__harnessDomVersion||0)" +
+                "});}catch(e){return '';}})()"
 
         fun computeScreenshotScrollPixels(
             domScrollX: Double,

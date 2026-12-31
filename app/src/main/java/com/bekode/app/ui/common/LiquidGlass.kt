@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -134,17 +134,15 @@ fun Modifier.liquidGlass(
 fun Modifier.liquidAmbientBackdrop(): Modifier {
     val dark = isLiquidDarkTheme()
     val scheme = MaterialTheme.colorScheme
-    return this.drawBehind {
+    val bgColor = scheme.background
+    return this.drawWithCache {
         val w = size.width
         val h = size.height
         if (dark) {
-            drawRect(LiquidGlassTokens.DarkGround)
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(LiquidGlassTokens.DarkGlowUpper.copy(alpha = 0.78f), Color.Transparent),
-                    center = Offset(w * 0.78f, h * 0.08f),
-                    radius = w * 1.1f,
-                )
+            val upperGlow = Brush.radialGradient(
+                colors = listOf(LiquidGlassTokens.DarkGlowUpper.copy(alpha = 0.78f), Color.Transparent),
+                center = Offset(w * 0.78f, h * 0.08f),
+                radius = (w * 1.1f).coerceAtLeast(1f),
             )
             val upperWave = Path().apply {
                 moveTo(0f, h * 0.22f)
@@ -153,16 +151,13 @@ fun Modifier.liquidAmbientBackdrop(): Modifier {
                 cubicTo(w * 0.62f, h * 0.50f, w * 0.30f, h * 0.72f, 0f, h * 0.62f)
                 close()
             }
-            drawPath(
-                path = upperWave,
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        LiquidGlassTokens.DarkWaveBack.copy(alpha = 0.68f),
-                        LiquidGlassTokens.DarkGround.copy(alpha = 0.05f),
-                    ),
-                    startY = h * 0.12f,
-                    endY = h * 0.72f,
+            val upperWaveBrush = Brush.verticalGradient(
+                colors = listOf(
+                    LiquidGlassTokens.DarkWaveBack.copy(alpha = 0.68f),
+                    LiquidGlassTokens.DarkGround.copy(alpha = 0.05f),
                 ),
+                startY = h * 0.12f,
+                endY = h * 0.72f,
             )
             val lowerWave = Path().apply {
                 moveTo(0f, h * 0.54f)
@@ -171,33 +166,31 @@ fun Modifier.liquidAmbientBackdrop(): Modifier {
                 lineTo(0f, h)
                 close()
             }
-            drawPath(
-                path = lowerWave,
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        LiquidGlassTokens.DarkWaveFront.copy(alpha = 0.62f),
-                        LiquidGlassTokens.DarkGround,
-                    ),
-                    startY = h * 0.44f,
-                    endY = h,
+            val lowerWaveBrush = Brush.verticalGradient(
+                colors = listOf(
+                    LiquidGlassTokens.DarkWaveFront.copy(alpha = 0.62f),
+                    LiquidGlassTokens.DarkGround,
                 ),
+                startY = h * 0.44f,
+                endY = h,
             )
-            // Subtle bottom-center ambient sheen under floating glass bar.
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF1A2238).copy(alpha = 0.42f), Color.Transparent),
-                    center = Offset(w * 0.5f, h * 0.96f),
-                    radius = w * 0.78f,
-                )
+            val bottomGlow = Brush.radialGradient(
+                colors = listOf(Color(0xFF1A2238).copy(alpha = 0.42f), Color.Transparent),
+                center = Offset(w * 0.5f, h * 0.96f),
+                radius = (w * 0.78f).coerceAtLeast(1f),
             )
+            onDrawBehind {
+                drawRect(LiquidGlassTokens.DarkGround)
+                drawRect(brush = upperGlow)
+                drawPath(path = upperWave, brush = upperWaveBrush)
+                drawPath(path = lowerWave, brush = lowerWaveBrush)
+                drawRect(brush = bottomGlow)
+            }
         } else {
-            drawRect(scheme.background)
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFFDCE8FA).copy(alpha = 0.55f), Color.Transparent),
-                    center = Offset(w * 0.8f, h * 0.08f),
-                    radius = w * 1.1f,
-                )
+            val upperGlow = Brush.radialGradient(
+                colors = listOf(Color(0xFFDCE8FA).copy(alpha = 0.55f), Color.Transparent),
+                center = Offset(w * 0.8f, h * 0.08f),
+                radius = (w * 1.1f).coerceAtLeast(1f),
             )
             val wave = Path().apply {
                 moveTo(0f, h * 0.58f)
@@ -206,14 +199,16 @@ fun Modifier.liquidAmbientBackdrop(): Modifier {
                 lineTo(0f, h)
                 close()
             }
-            drawPath(
-                path = wave,
-                brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFFE7EEF9).copy(alpha = 0.65f), scheme.background),
-                    startY = h * 0.48f,
-                    endY = h,
-                ),
+            val waveBrush = Brush.verticalGradient(
+                colors = listOf(Color(0xFFE7EEF9).copy(alpha = 0.65f), bgColor),
+                startY = h * 0.48f,
+                endY = h,
             )
+            onDrawBehind {
+                drawRect(bgColor)
+                drawRect(brush = upperGlow)
+                drawPath(path = wave, brush = waveBrush)
+            }
         }
     }
 }

@@ -86,6 +86,12 @@ import com.bekode.app.ui.common.TextButton
 internal enum class SidebarProjectAction { OPEN, RENAME, PIN, ARCHIVE, DELETE }
 internal enum class SidebarChatAction { SELECT, RENAME, PIN, ARCHIVE, DETAILS, DELETE }
 internal enum class SidebarActivity { WORKING, NEEDS_YOU }
+private data class SidebarNavItem(
+    val label: String,
+    val icon: ImageVector,
+    val active: Boolean,
+    val action: () -> Unit,
+)
 
 internal fun sidebarActivity(running: Boolean, pendingPlan: String?, live: RunManager.LiveRunState? = null): SidebarActivity? = when {
     !pendingPlan.isNullOrBlank() || live?.pendingApproval != null || live?.pendingQuestion != null ||
@@ -308,12 +314,12 @@ internal fun ProjectNavigationSidebar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val navItems = listOf(
-                    Triple(
+                    SidebarNavItem(
                         ctx.getString(R.string.ui_tools),
                         if (toolsOpen) Icons.Rounded.GridView else Icons.Outlined.GridView,
                         toolsOpen,
                     ) { toolsOpen = !toolsOpen },
-                    Triple(
+                    SidebarNavItem(
                         ctx.getString(R.string.ui_projects),
                         Icons.Outlined.Layers,
                         !toolsOpen && projectsView,
@@ -321,7 +327,7 @@ internal fun ProjectNavigationSidebar(
                         toolsOpen = false
                         if (chatOnly) onProjects() else onProjectsViewChange(!projectsView)
                     },
-                    Triple(
+                    SidebarNavItem(
                         ctx.getString(R.string.settings_page_title),
                         Icons.Outlined.Settings,
                         !toolsOpen && currentRoute == "settings",
@@ -330,33 +336,33 @@ internal fun ProjectNavigationSidebar(
                         onSettings()
                     },
                 )
-                navItems.forEach { (label, icon, active, action) ->
-                    val tint by animateColorAsState(if (active) activeInk else mutedColor, label = "nav tint")
+                navItems.forEach { item ->
+                    val tint by animateColorAsState(if (item.active) activeInk else mutedColor, label = "nav tint")
                     Box(
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
                             .clip(RoundedCornerShape(22.dp))
-                            .clickable(onClick = action)
-                            .semantics { role = Role.Tab; selected = active },
+                            .clickable(onClick = item.action)
+                            .semantics { role = Role.Tab; selected = item.active },
                     ) {
                         Column(
                             Modifier.align(Alignment.Center),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(3.dp),
                         ) {
-                            Icon(icon, label, Modifier.size(22.dp), tint = tint)
+                            Icon(item.icon, item.label, Modifier.size(22.dp), tint = tint)
                             Text(
-                                label,
+                                item.label,
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                                fontWeight = if (item.active) FontWeight.SemiBold else FontWeight.Medium,
                                 color = tint,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
                         GlassActiveUnderline(
-                            visible = active,
+                            visible = item.active,
                             width = 28.dp,
                             height = 2.5.dp,
                             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp),
@@ -367,20 +373,18 @@ internal fun ProjectNavigationSidebar(
         }
     }
     // Deep midnight obsidian backdrop with lightweight silk waves (zero GPU blur).
-    val panelBackdrop = if (glass) com.kyant.backdrop.backdrops.rememberLayerBackdrop() else null
-    Surface(
+    val drawerShape = if (glass) RoundedCornerShape(32.dp) else androidx.compose.ui.graphics.RectangleShape
+    androidx.compose.material3.Surface(
         color = Color.Transparent,
         contentColor = scheme.onSurface,
-        centerOpacityFloor = 0f,
-        exportedBackdrop = panelBackdrop,
-        shape = if (glass) RoundedCornerShape(32.dp) else androidx.compose.ui.graphics.RectangleShape,
+        shape = drawerShape,
         modifier = Modifier
             .fillMaxSize()
+            .clip(drawerShape)
             .liquidAmbientBackdrop()
             .focusable()
             .semantics { contentDescription = uiContext.getString(R.string.ui_project_and_chat_sidebar) },
     ) {
-        CompositionLocalProvider(LocalHarnessGlassBackdrop provides (panelBackdrop ?: LocalHarnessGlassBackdrop.current)) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val short = maxHeight < 440.dp
             @Composable fun Header() {
@@ -722,7 +726,6 @@ internal fun ProjectNavigationSidebar(
             }
             SwipeDismissibleSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = if (short) 8.dp else footerHeight + 8.dp))
         }
-        }
     }
 }
 
@@ -805,7 +808,7 @@ private fun SidebarSectionHeader(label: String, expanded: Boolean, onClick: (() 
                 null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
-    if (onClick == null) contents() else Surface(onClick = onClick, color = Color.Transparent,
+    if (onClick == null) contents() else androidx.compose.material3.Surface(onClick = onClick, color = Color.Transparent,
         modifier = Modifier.semantics { contentDescription = uiContext.getString(R.string.ui_chats_extra87, (label).toString()); stateDescription = if (expanded) uiContext.getString(R.string.ui_expanded) else uiContext.getString(R.string.ui_collapsed) }) { contents() }
 }
 
