@@ -452,6 +452,8 @@ private fun SettingsScreenContent(
                     ) {
                         if (page != SettingsPage.LEARN && page != SettingsPage.CONFIGURATION && page != SettingsPage.PLUGINS && page != SettingsPage.AGENT && page != SettingsPage.STORAGE && page != SettingsPage.ENVIRONMENT) SettingsPageIntro(page)
                     when (page) {
+                        // ChatGPT connected accounts were removed from this fork.
+                        SettingsPage.CONNECTED_ACCOUNTS -> Unit
                         SettingsPage.LEARN -> learnState.SaveableStateProvider("guide") { com.bekode.app.ui.learn.LearnSection(
                             lessonId = learnLessonId, query = learnQuery, category = learnCategory, savedOnly = learnSavedOnly,
                             onQueryChange = { learnQuery = it }, onCategoryChange = { learnCategory = it },

@@ -396,6 +396,8 @@ class AgentEngine(
             options.modelCatalogs[config.id]?.firstOrNull { it.id == config.model }?.contextTokens,
             replySettings.learnedContextLimits[TextFileWrites.modelKey(config.id, config.model)], false))
         val agentContextEnabled = true
+        // Local models are not part of this fork, so no run is a local chat.
+        val localChat = false
         var suppliedMemories = emptyList<com.bekode.app.core.SuppliedMemory>()
         var memoryQuery = recentMemoryQuery(history)
         // Memory gets a share of this model's window; it shrinks with the window when a server rejects a request as too long.

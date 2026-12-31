@@ -277,11 +277,6 @@ class SettingsBackup(private val c: AppContainer) {
         if (file.servers.isNotEmpty()) c.mcp.importDisabledServers(file.servers)
         file.searchKeyPools.forEach { (name, pool) -> if (c.keys.searchApiKey(name) == null) c.keys.putSearchKeyPool(name, pool) }
         file.searchKeys.forEach { (name, key) -> if (c.keys.searchApiKey(name) == null) c.keys.putSearchApiKey(name, key) }
-        file.providers.forEach { provider ->
-            credential { c.keys.providerApiKey(provider.config.id) }?.let {
-                c.keys.putProviderApiKey(provider.config.id, it)
-            }
-        }
         val s = file.settings
         c.settings.restorePortable(s.copy(chatAgents = s.chatAgents.map { agent -> agent.copy(model = agent.model?.let { choice -> ids[choice.providerId]?.let { choice.copy(providerId = it) } }) },
             activeProviderId = ids[s.activeProviderId],

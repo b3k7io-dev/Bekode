@@ -271,7 +271,7 @@ object ThinkingSpecs {
         if (model.startsWith("deepseek-v4") || model == "deepseek-flash")
             return Spec(Style.EFFORT, listOf(ThinkingLevel.OFF, ThinkingLevel.LOW, ThinkingLevel.HIGH, ThinkingLevel.MAX),
                 toggleField = toggleField, defaultLevel = ThinkingLevel.HIGH, outputMax = entry?.outputTokens)
-        val openAi = emptyList()
+        val openAi: List<ThinkingLevel> = emptyList()
         if (openAi.isNotEmpty()) return Spec(Style.EFFORT, openAi, outputMax = entry?.outputTokens, defaultLevel = ThinkingLevel.MEDIUM)
         if (Regex("^o[134]([-.]|$)").containsMatchIn(model)) return Spec(Style.EFFORT,
             if ("pro" in model) listOf(ThinkingLevel.HIGH) else efforts, outputMax = entry?.outputTokens, defaultLevel = ThinkingLevel.MEDIUM)

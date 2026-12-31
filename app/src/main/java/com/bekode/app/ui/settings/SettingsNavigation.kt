@@ -271,7 +271,7 @@ internal data class SettingsSearchEntry(
  */
 internal val settingsHomePages = listOf(
     SettingsPage.LEARN,
-    SettingsPage.MODELS, SettingsPage.CONNECTED_ACCOUNTS,
+    SettingsPage.MODELS,
     SettingsPage.CHAT_OPTIONS, SettingsPage.CODING, SettingsPage.MEMORY,
     SettingsPage.SEARCH, SettingsPage.MCP, SettingsPage.GITHUB,
     SettingsPage.APPEARANCE, SettingsPage.LANGUAGE,
