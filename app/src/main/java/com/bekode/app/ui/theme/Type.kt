@@ -20,9 +20,9 @@ val GoogleSans: FontFamily = FontFamily.SansSerif
 val HarnessMono = FontFamily(Font(R.font.noto_sans_mono_variable))
 
 /**
- * Compact editorial typography scale (Claude + Linear aesthetic):
+ * Compact typography scale (Google Antigravity aesthetic):
  * - TopBar / titleSmall: 15.sp Medium
- * - Chat / body: 14.sp / 19.5.sp
+ * - Chat / body: 14–14.5.sp SansSerif
  * - Code / diff: 12.5.sp / 17.sp (applied with [HarnessMono] at call sites)
  * - Metadata / labelSmall: 11.sp
  */

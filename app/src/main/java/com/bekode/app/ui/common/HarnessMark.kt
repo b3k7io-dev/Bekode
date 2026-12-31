@@ -1,29 +1,33 @@
 package com.bekode.app.ui.common
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.bekode.app.ui.theme.LocalHarnessGlass
 
 /**
- * The Harness brand mark: an AH monogram. The A's right leg is also the H's left
- * leg, and one strap crosses both letters.
+ * The Bekode brand mark: a weightless, forward-leaning "B" built from a tapered
+ * ascending keel and two floating airfoil chevrons (`>>`), inspired by modern
+ * levitating geometry without copying any third-party arch.
  *
- * Geometry mirrors `res/drawable/ic_launcher_monochrome.xml` (the launcher icon)
- * scaled to a 24dp viewport, so the in-app identity and the home-screen icon match.
- * Filled, not stroked, it stays crisp at 14dp and holds up at 56dp.
+ * Geometry mirrors `res/drawable/ic_launcher_monochrome.xml` scaled to a 24dp viewport.
+ * Filled (not stroked), crisp from 14dp status glyphs to 76dp hero emblems.
  */
 val PromptMark: ImageVector = ImageVector.Builder(
     name = "PromptMark",
@@ -33,58 +37,79 @@ val PromptMark: ImageVector = ImageVector.Builder(
     viewportHeight = 24f,
 ).apply {
     path(fill = SolidColor(Color.Black)) {
-        // A diagonal and shared stem
-        moveTo(2f, 20.36f)
-        lineTo(5.6f, 20.36f)
-        lineTo(10.69f, 10.99f)
-        lineTo(10.69f, 20.36f)
-        lineTo(13.97f, 20.36f)
-        lineTo(13.97f, 3.64f)
-        lineTo(10.69f, 3.64f)
+        // Left ascending keel
+        moveTo(4.0f, 19.8f)
+        lineTo(7.4f, 19.8f)
+        lineTo(10.4f, 4.2f)
+        lineTo(7.0f, 4.2f)
         close()
     }
     path(fill = SolidColor(Color.Black)) {
-        // H right leg
-        moveTo(18.72f, 3.64f)
-        lineTo(22f, 3.64f)
-        lineTo(22f, 20.36f)
-        lineTo(18.72f, 20.36f)
+        // Upper floating airfoil wing
+        moveTo(12.2f, 4.2f)
+        lineTo(16.8f, 4.2f)
+        lineTo(20.6f, 7.7f)
+        lineTo(16.2f, 11.2f)
+        lineTo(10.85f, 11.2f)
+        lineTo(14.8f, 7.7f)
         close()
     }
     path(fill = SolidColor(Color.Black)) {
-        // strap
-        moveTo(4.55f, 15.44f)
-        lineTo(5.92f, 12.82f)
-        lineTo(22f, 12.82f)
-        lineTo(22f, 15.44f)
+        // Lower floating airfoil wing
+        moveTo(10.55f, 12.8f)
+        lineTo(16.0f, 12.8f)
+        lineTo(20.4f, 16.3f)
+        lineTo(15.6f, 19.8f)
+        lineTo(9.2f, 19.8f)
+        lineTo(14.4f, 16.3f)
         close()
     }
 }.build()
 
 /**
- * Brand tile: the AH monogram on a near-black (light theme) / near-white (dark
- * theme) rounded square. Deliberately monochrome, the dynamic accent is reserved
- * for actions, not logos.
+ * Brand tile for Bekode: luminous ice-to-blue gradient mark floating on a deep
+ * obsidian rounded tile with a subtle cool hairline edge.
  */
 @Composable
 fun HarnessMark(
     size: Dp,
     modifier: Modifier = Modifier,
 ) {
-    // Harness Glass clears the surface role, so the glyph falls back to the glass base color.
-    val ink = MaterialTheme.colorScheme.surface.takeIf { it.alpha > 0f } ?: LocalHarnessGlass.current.surface
-    Surface(
-        color = MaterialTheme.colorScheme.onSurface,
-        contentColor = ink,
-        shape = RoundedCornerShape(size * 0.28f),
-        modifier = modifier.size(size),
+    val shape = RoundedCornerShape(size * 0.28f)
+    val accent = MaterialTheme.colorScheme.primary
+    val bgBrush = Brush.linearGradient(
+        colors = listOf(Color(0xFF141B29), Color(0xFF0A0D14)),
+        start = Offset.Zero,
+        end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
+    )
+    val glyphBrush = Brush.linearGradient(
+        colors = listOf(Color(0xFFEAF3FF), Color(0xFF72B4FF), accent),
+        start = Offset(0f, 0f),
+        end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
+    )
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .background(bgBrush, shape)
+            .border(1.dp, accent.copy(alpha = 0.28f), shape),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                PromptMark,
-                contentDescription = null,
-                modifier = Modifier.size(size * 0.7f),
-            )
+        Canvas(Modifier.size(size * 0.66f)) {
+            val sx = this.size.width / 24f
+            val sy = this.size.height / 24f
+            fun p(vararg pts: Float) = Path().apply {
+                moveTo(pts[0] * sx, pts[1] * sy)
+                var i = 2
+                while (i < pts.size) {
+                    lineTo(pts[i] * sx, pts[i + 1] * sy)
+                    i += 2
+                }
+                close()
+            }
+            drawPath(p(4.0f, 19.8f, 7.4f, 19.8f, 10.4f, 4.2f, 7.0f, 4.2f), brush = glyphBrush)
+            drawPath(p(12.2f, 4.2f, 16.8f, 4.2f, 20.6f, 7.7f, 16.2f, 11.2f, 10.85f, 11.2f, 14.8f, 7.7f), brush = glyphBrush)
+            drawPath(p(10.55f, 12.8f, 16.0f, 12.8f, 20.4f, 16.3f, 15.6f, 19.8f, 9.2f, 19.8f, 14.4f, 16.3f), brush = glyphBrush)
         }
     }
 }

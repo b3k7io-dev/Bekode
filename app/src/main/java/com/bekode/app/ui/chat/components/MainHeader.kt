@@ -171,9 +171,14 @@ internal fun MainHeader(
                         .heightIn(min = 48.dp)
                         .padding(horizontal = if (glass) 0.dp else 10.dp),
                 ) {
-                    ExpressiveIconButton(glassChrome = true, onClick = onOpenDrawer) {
+                    val headerBtnColors = androidx.compose.material3.IconButtonDefaults.iconButtonColors(
+                        containerColor = scheme.surfaceContainerHigh,
+                        contentColor = scheme.onSurface,
+                    )
+                    ExpressiveIconButton(glassChrome = true, onClick = onOpenDrawer, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = Modifier.size(38.dp)) {
                         Icon(painterResource(R.drawable.ic_chat_menu), contentDescription = uiContext.getString(R.string.ui_open_navigation), modifier = Modifier.size(18.dp))
                     }
+                    Spacer(Modifier.width(6.dp))
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         // Both the title and the thinking badge are weighted so a long
                         // badge ("Thinking") cannot squeeze the title into a one-letter
@@ -191,7 +196,7 @@ internal fun MainHeader(
 
                     // Workspace files explorer, migrated here from the drawer;
                     // workspace switching itself lives inside the file manager.
-                    if (!conversation.isChat) ExpressiveIconButton(glassChrome = true, onClick = onOpenFiles) {
+                    if (!conversation.isChat) ExpressiveIconButton(glassChrome = true, onClick = onOpenFiles, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = Modifier.size(38.dp)) {
                         Icon(
                             painterResource(R.drawable.ic_chat_folder),
                             modifier = Modifier.size(18.dp),
@@ -199,17 +204,19 @@ internal fun MainHeader(
                             tint = scheme.onSurfaceVariant,
                         )
                     }
-                    if (!conversation.isChat) ExpressiveIconButton(glassChrome = true, onClick = onOpenGitHub, enabled = canOpenGitHub) {
+                    if (!conversation.isChat) Spacer(Modifier.width(6.dp))
+                    if (!conversation.isChat) ExpressiveIconButton(glassChrome = true, onClick = onOpenGitHub, enabled = canOpenGitHub, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = Modifier.size(38.dp)) {
                         Icon(painterResource(R.drawable.ic_github), contentDescription = uiContext.getString(R.string.ui_open_github),
                             modifier = Modifier.size(18.dp))
                     }
+                    if (!conversation.isChat) Spacer(Modifier.width(6.dp))
                     if (conversation.isChat) {
                         if (glass) Spacer(Modifier.width(4.dp))
                         SearchDepthControl(searchDepth, onSetSearchDepth)
-                        Spacer(Modifier.width(2.dp))
+                        Spacer(Modifier.width(4.dp))
                     }
                     Box {
-                        ExpressiveIconButton(glassChrome = true, onClick = { menu = true }) {
+                        ExpressiveIconButton(glassChrome = true, onClick = { menu = true }, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = Modifier.size(38.dp)) {
                             Icon(painterResource(R.drawable.ic_chat_ellipsis_vertical), contentDescription = uiContext.getString(R.string.ui_more_options), modifier = Modifier.size(18.dp))
                         }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

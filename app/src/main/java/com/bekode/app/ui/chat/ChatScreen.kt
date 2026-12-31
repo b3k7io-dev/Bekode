@@ -53,7 +53,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -72,7 +71,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
@@ -2751,23 +2749,25 @@ private fun ChatScreenContent(
                     CompactionBanner(note, Modifier.padding(bottom = 6.dp))
                 }
 
-                if (!state.conversation.isChat) {
-                    // The last tool's outline lingers while its "Editing…" line does, instead of snapping back.
-                    var lastToolShape by remember { mutableStateOf<com.bekode.app.ui.common.LogoShape?>(null) }
+                val statusStripSlot: (@Composable () -> Unit)? = if (state.conversation.isChat) null else {
                     val runningCall = state.runningCalls.lastOrNull()
-                    LaunchedEffect(runningCall?.id, state.busy) {
-                        if (runningCall != null) lastToolShape = com.bekode.app.ui.chat.components.toolLogoShape(runningCall)
-                        else if (!state.busy) lastToolShape = null
-                    }
-                    val statusShape = com.bekode.app.ui.chat.components.codeLogoShape(
-                        runningCall = runningCall,
-                        waiting = state.pendingApproval != null || state.pendingQuestion != null,
-                        drafting = state.codeDrafts.values.any { it.stage == com.bekode.app.agent.CodeDraftStage.GENERATING },
-                        thinking = state.streamingThinking != null && state.streamingText.isNullOrEmpty(),
-                        writing = state.streamingText != null,
-                        lastTool = lastToolShape.takeIf { state.currentToolAction != null },
-                    )
-                    AgentStatusBar(action = state.currentAction, busy = state.busy, shape = statusShape)
+                    val hideForInstall = runningCall?.name == "pkg_install" || runningCall?.name == "android_sdk_install"
+                    if (hideForInstall) null else ({
+                        var lastToolShape by remember { mutableStateOf<com.bekode.app.ui.common.LogoShape?>(null) }
+                        LaunchedEffect(runningCall?.id, state.busy) {
+                            if (runningCall != null) lastToolShape = com.bekode.app.ui.chat.components.toolLogoShape(runningCall)
+                            else if (!state.busy) lastToolShape = null
+                        }
+                        val statusShape = com.bekode.app.ui.chat.components.codeLogoShape(
+                            runningCall = runningCall,
+                            waiting = state.pendingApproval != null || state.pendingQuestion != null,
+                            drafting = state.codeDrafts.values.any { it.stage == com.bekode.app.agent.CodeDraftStage.GENERATING },
+                            thinking = state.streamingThinking != null && state.streamingText.isNullOrEmpty(),
+                            writing = state.streamingText != null,
+                            lastTool = lastToolShape.takeIf { state.currentToolAction != null },
+                        )
+                        AgentStatusBar(action = state.currentAction, busy = state.busy, shape = statusShape, embedded = true)
+                    })
                 }
                 com.bekode.app.ui.automation.ScheduledMessageRow(chatSchedules, scheduleConnection, scheduleNow) {
                     if (chatSchedules.size == 1) scheduleDraft = chatSchedules.first() else showScheduledList = true
@@ -2788,6 +2788,7 @@ private fun ChatScreenContent(
                     }
                 }
                 MessageComposer(
+                    statusStrip = statusStripSlot,
                     contextRing = com.bekode.app.ui.chat.components.rememberContextRing(
                         state = state,
                         onOpenLimits = { showContext = true },

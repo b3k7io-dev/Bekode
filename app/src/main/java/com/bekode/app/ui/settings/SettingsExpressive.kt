@@ -85,17 +85,17 @@ import com.bekode.app.ui.theme.LocalStatusColors
  */
 
 /** Outer corner of a panel or group, and the small corner between two segments of one group. */
-internal val SettingsOuterCorner = 8.dp
-internal val SettingsInnerCorner = 2.dp
-internal val SettingsSegmentGap = 1.dp
+internal val SettingsOuterCorner = 18.dp
+internal val SettingsInnerCorner = 0.dp
+internal val SettingsSegmentGap = 0.dp
 
-/** Calm editorial shape scale aligned with the app theme. */
+/** Antigravity-balanced rounded shape scale for Settings. */
 private val SettingsShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(6.dp),
-    medium = RoundedCornerShape(8.dp),
-    large = RoundedCornerShape(10.dp),
-    extraLarge = RoundedCornerShape(14.dp),
+    extraSmall = RoundedCornerShape(6.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(18.dp),
+    extraLarge = RoundedCornerShape(24.dp),
 )
 
 /** The colour behind the panels, used to cut a gap between two rows of one panel. Unspecified when there is none. */
@@ -193,23 +193,64 @@ internal class SettingsGroupScope {
     }
 }
 
-/** A segmented group: related rows as separate tonal surfaces, a hair apart, sharing one rounded silhouette. */
+/** A seamless grouped card matching Antigravity Settings: 18dp outer corners, 1dp outer hairline, single thin divider between rows. */
 @Composable
 internal fun SettingsGroup(modifier: Modifier = Modifier, content: SettingsGroupScope.() -> Unit) {
     val items = SettingsGroupScope().apply(content).items
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SettingsSegmentGap)) {
-        items.forEachIndexed { index, item ->
-            val interaction = remember { MutableInteractionSource() }
-            val pressedContent = item.pressedContent
-            SettingsSegment(
-                index, items.size, item.modifier, item.onClick, item.selected,
-                color = if (item.color != Color.Unspecified) item.color else MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = item.contentColor, interactionSource = interaction,
-                content = if (pressedContent == null) item.content else ({
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(SettingsOuterCorner)
+    HarnessGlassSurface(
+        modifier = modifier.fillMaxWidth(),
+        shape = shape,
+        color = scheme.surfaceContainerLow,
+        border = settingsPanelBorder(),
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            items.forEachIndexed { index, item ->
+                val interaction = remember { MutableInteractionSource() }
+                val pressedContent = item.pressedContent
+                val fill by animateColorAsState(
+                    when {
+                        item.selected -> scheme.primaryContainer
+                        item.color != Color.Unspecified -> item.color
+                        else -> Color.Transparent
+                    },
+                    androidx.compose.animation.core.tween(130), label = "groupRowFill",
+                )
+                val onFill by animateColorAsState(
+                    when {
+                        item.selected -> scheme.onPrimaryContainer
+                        item.contentColor != Color.Unspecified -> item.contentColor
+                        else -> scheme.onSurface
+                    },
+                    androidx.compose.animation.core.tween(130), label = "groupRowContent",
+                )
+                val inner = if (pressedContent == null) item.content else ({
                     val pressed by interaction.collectIsPressedAsState()
                     pressedContent(pressed)
-                }),
-            )
+                })
+                if (item.onClick != null) HarnessGlassSurface(
+                    onClick = item.onClick,
+                    modifier = item.modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(0.dp),
+                    color = fill,
+                    contentColor = onFill,
+                    interactionSource = interaction,
+                    content = inner,
+                ) else HarnessGlassSurface(
+                    modifier = item.modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(0.dp),
+                    color = fill,
+                    contentColor = onFill,
+                    content = inner,
+                )
+                if (index < items.lastIndex) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = scheme.outlineVariant.copy(alpha = 0.65f),
+                    )
+                }
+            }
         }
     }
 }
@@ -329,7 +370,7 @@ internal fun <T> SettingsChoiceGroup(
     }
 }
 
-/** The settings switch: the app's glass-aware switch with a check mark in the thumb while it is on. */
+/** The settings switch: Antigravity-style bright blue track with a crisp white circular thumb. */
 @Composable
 internal fun Switch(
     checked: Boolean,
@@ -337,11 +378,18 @@ internal fun Switch(
     modifier: Modifier = Modifier,
     thumbContent: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
-    colors: SwitchColors = SwitchDefaults.colors(),
+    colors: SwitchColors = SwitchDefaults.colors(
+        checkedThumbColor = Color.White,
+        checkedTrackColor = MaterialTheme.colorScheme.primary,
+        checkedBorderColor = Color.Transparent,
+        uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        uncheckedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+    ),
     interactionSource: MutableInteractionSource? = null,
 ) = HarnessGlassSwitch(
     checked, onCheckedChange, modifier,
-    thumbContent ?: if (checked) ({ Icon(Icons.Rounded.Check, null, Modifier.size(SwitchDefaults.IconSize)) }) else null,
+    thumbContent,
     enabled, colors, interactionSource,
 )
 

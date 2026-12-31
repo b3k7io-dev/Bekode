@@ -11,7 +11,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
@@ -69,7 +68,7 @@ private fun RecommendedBadge() {
             .background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape)
             .padding(start = 6.dp, end = 9.dp, top = 3.dp, bottom = 3.dp),
     ) {
-        Icon(Icons.Filled.AutoAwesome, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer)
+        Icon(Icons.Filled.Check, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer)
         Text(
             stringResource(R.string.question_recommended),
             style = MaterialTheme.typography.labelSmall,
@@ -91,7 +90,7 @@ private fun ChoiceMark(checked: Boolean, multi: Boolean, enabled: Boolean) {
             Modifier
                 .size(26.dp)
                 .graphicsLayer { scaleX = fill; scaleY = fill; rotationZ = (1f - fill) * -90f }
-                .background(scheme.primary, if (multi) MaterialShapes.Square.toShape() else MaterialShapes.Cookie6Sided.toShape()),
+                .background(scheme.primary, if (multi) RoundedCornerShape(7.dp) else CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = scheme.onPrimary)

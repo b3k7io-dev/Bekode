@@ -250,10 +250,10 @@ private fun LiveCodeTail(file: LiveCodeFile) {
             durationMillis = 1000
             1f at 0; 1f at 499; 0f at 500; 0f at 999
         }), label = "Live code caret blink")
-    Surface(color = scheme.surfaceContainerLowest, shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+    Surface(color = scheme.surfaceContainerLowest, shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
         modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, bottom = 10.dp)) {
         com.bekode.app.ui.common.LeftToRightContent {
-            Column(Modifier.fillMaxWidth().height(86.dp).padding(vertical = 6.dp), verticalArrangement = Arrangement.Bottom) {
+            Column(Modifier.fillMaxWidth().heightIn(max = 86.dp).padding(vertical = 6.dp), verticalArrangement = Arrangement.Bottom) {
                 tail.forEachIndexed { offset, line ->
                     key(firstIndex + offset) {
                         val enter = remember { androidx.compose.animation.core.Animatable(if (file.lines.size > 1) 0f else 1f) }

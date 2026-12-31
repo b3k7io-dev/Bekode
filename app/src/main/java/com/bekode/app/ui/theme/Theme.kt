@@ -22,8 +22,8 @@ val LocalProgressBarStyle = staticCompositionLocalOf { ProgressBarStyle.FLAT }
 val LocalChatLayout = androidx.compose.runtime.compositionLocalOf { com.bekode.app.data.ChatLayoutStyle() }
 
 /**
- * App theme: Claude + Linear warm graphite / warm paper palettes with muted
- * terracotta accent, tight radii, and calm non-expressive motion.
+ * App theme: Google Antigravity-inspired obsidian dark (#0A0B0E) and cool paper
+ * light (#F7F8FA) palettes with Antigravity blue (#3B8CEC) accent and balanced radii.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

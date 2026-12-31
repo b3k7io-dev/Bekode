@@ -1039,10 +1039,12 @@ private fun styled(
     linkIcons: Boolean = true,
     onOpenUrl: ((String) -> Unit)? = null,
 ): StyledResult {
-    val codeColor = MaterialTheme.colorScheme.onSurface
-    val codeBackground = MaterialTheme.colorScheme.surfaceContainerHigh
-    val linkColor = MaterialTheme.colorScheme.primary
-    val mathColor = MaterialTheme.colorScheme.onSurface
+    val scheme = MaterialTheme.colorScheme
+    val isDark = scheme.background.red + scheme.background.green + scheme.background.blue < 1.5f
+    val codeColor = if (isDark) androidx.compose.ui.graphics.Color(0xFF95BFFA) else androidx.compose.ui.graphics.Color(0xFF1D4E89)
+    val codeBackground = if (isDark) androidx.compose.ui.graphics.Color(0xFF1B2029) else androidx.compose.ui.graphics.Color(0xFFE6EEF9)
+    val linkColor = scheme.primary
+    val mathColor = scheme.onSurface
     val density = LocalDensity.current
     val context = LocalContext.current
     val currentOpenUrl by androidx.compose.runtime.rememberUpdatedState(onOpenUrl)

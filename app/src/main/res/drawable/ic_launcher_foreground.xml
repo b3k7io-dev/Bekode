@@ -1,20 +1,27 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- AH monogram: the A's right leg is the H's left leg, and one strap crosses both letters. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- A diagonal and shared stem -->
-    <path
-        android:fillColor="#FFF4F4F7"
-        android:pathData="M32.04,72.36 L39.96,72.36 L51.12,51.79 L51.12,72.36 L58.32,72.36 L58.32,35.64 L51.12,35.64 Z" />
-    <!-- H right leg -->
-    <path
-        android:fillColor="#FFF4F4F7"
-        android:pathData="M68.76,35.64 L75.96,35.64 L75.96,72.36 L68.76,72.36 Z" />
-    <!-- strap -->
-    <path
-        android:fillColor="#FF3DDC84"
-        android:pathData="M37.66,61.56 L40.64,55.8 L75.96,55.8 L75.96,61.56 Z" />
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:scaleX="0.54"
+        android:scaleY="0.54">
+        <path android:pathData="M4.0,19.8 L7.4,19.8 L10.4,4.2 L7.0,4.2 Z M12.2,4.2 L16.8,4.2 L20.6,7.7 L16.2,11.2 L10.85,11.2 L14.8,7.7 Z M10.55,12.8 L16.0,12.8 L20.4,16.3 L15.6,19.8 L9.2,19.8 L14.4,16.3 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="4"
+                    android:startY="4"
+                    android:endX="20.6"
+                    android:endY="19.8">
+                    <item android:color="#FFEAF3FF" android:offset="0" />
+                    <item android:color="#FF72B4FF" android:offset="0.55" />
+                    <item android:color="#FF3B8CEC" android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
 </vector>

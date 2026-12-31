@@ -82,13 +82,13 @@ internal fun PermissionMode.description(): String = when (this) {
 internal fun PermissionModeButton(
     mode: PermissionMode,
     onSetMode: (PermissionMode) -> Unit,
-    size: Dp = 40.dp,
+    size: Dp = 34.dp,
 ) {
     val uiContext = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
     val tint by animateColorAsState(mode.tint(), expressiveEffectsSpec(), label = "permissionTint")
     val container by animateColorAsState(
-        if (expanded) MaterialTheme.colorScheme.secondaryContainer else tint.copy(alpha = .12f),
+        if (expanded) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
         expressiveEffectsSpec(), label = "permissionContainer")
     val label = uiContext.getString(R.string.ui_permission, localizedOption(mode.label))
 
@@ -98,7 +98,7 @@ internal fun PermissionModeButton(
             glassDecoration = false,
             modifier = Modifier.size(size).testTag("composer-permission")
                 .semantics { contentDescription = label },
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
+            shape = CircleShape,
             colors = IconButtonDefaults.iconButtonColors(containerColor = container, contentColor = tint),
         ) {
             AnimatedContent(
@@ -109,7 +109,7 @@ internal fun PermissionModeButton(
                 },
                 label = "permissionIcon",
             ) { shown ->
-                Icon(shown.icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(shown.icon, contentDescription = null, modifier = Modifier.size(18.dp))
             }
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false },

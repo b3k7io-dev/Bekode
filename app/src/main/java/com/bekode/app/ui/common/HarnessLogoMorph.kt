@@ -179,10 +179,10 @@ private class Slot(val from: FloatArray, val to: FloatArray) {
     }
 }
 
-// The monogram, same geometry as HarnessMark's PromptMark (24 unit viewport).
-private val A_STEM = floatArrayOf(2f, 20.36f, 5.6f, 20.36f, 10.69f, 10.99f, 10.69f, 20.36f, 13.97f, 20.36f, 13.97f, 3.64f, 10.69f, 3.64f)
-private val H_LEG = floatArrayOf(18.72f, 3.64f, 22f, 3.64f, 22f, 20.36f, 18.72f, 20.36f)
-private val STRAP = floatArrayOf(4.55f, 15.44f, 5.92f, 12.82f, 22f, 12.82f, 22f, 15.44f)
+// Bekode Lifted Airfoil B mark, matching HarnessMark's PromptMark (24 unit viewport).
+private val A_STEM = floatArrayOf(4.0f, 19.8f, 7.4f, 19.8f, 10.4f, 4.2f, 7.0f, 4.2f)
+private val H_LEG = floatArrayOf(12.2f, 4.2f, 16.8f, 4.2f, 20.6f, 7.7f, 16.2f, 11.2f, 10.85f, 11.2f, 14.8f, 7.7f)
+private val STRAP = floatArrayOf(10.55f, 12.8f, 16.0f, 12.8f, 20.4f, 16.3f, 15.6f, 19.8f, 9.2f, 19.8f, 14.4f, 16.3f)
 
 // "</>"
 private val LESS = floatArrayOf(1f, 12f, 6f, 5.5f, 8.2f, 7.3f, 4.4f, 12f, 8.2f, 16.7f, 6f, 18.5f)

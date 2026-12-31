@@ -35,7 +35,6 @@ import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -273,7 +272,7 @@ internal fun ToolGroupCard(
         }
         CodeCardHeader(
             badge = {
-                MorphingStatusBadge(groupState, if (allSubagents) Icons.Filled.AutoAwesome else Icons.Outlined.Build)
+                MorphingStatusBadge(groupState, Icons.Outlined.Build)
             },
             title = when {
                 allSubagents && anyRunning ->

@@ -2798,6 +2798,7 @@ private fun UpdatesCard(container: AppContainer) {
 // About
 // ---------------------------------------------------------------------------
 
+private const val FORK_REPO_URL = "https://github.com/b3k7io-dev/Bekode"
 private const val AUTHOR_URL = "https://github.com/Sanuu7"
 private const val REPO_URL = "https://github.com/Sanuu7/AndroidHarness"
 
@@ -2834,10 +2835,14 @@ private val INSPIRED_BY = listOf(
 
 @Composable
 private fun AboutSection(container: AppContainer) {
-    val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val context = LocalContext.current
+    val uiContext = LocalContext.current
+    val context = uiContext
     val scheme = MaterialTheme.colorScheme
     val version = remember(container) { appVersionLabel(container.appContext) }
+    val isRu = remember(uiContext) {
+        val locales = uiContext.resources.configuration.locales
+        !locales.isEmpty && locales[0].language.startsWith("ru")
+    }
     val open: (String) -> Unit = { url ->
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
     }
@@ -2848,20 +2853,76 @@ private fun AboutSection(container: AppContainer) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            HarnessMark(size = 58.dp)
+            HarnessMark(size = 64.dp)
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
             Text(
-                uiContext.getString(R.string.ui_a_coding_agent_that_lives_on_your),
+                if (isRu) {
+                    "Bekode — облегчённый форк AndroidHarness с обновлённым дизайном, " +
+                        "оптимизацией под бюджетные устройства, улучшенным файловым менеджером " +
+                        "(ZIP, распаковка, безопасное переименование) и режимом ПК в браузере."
+                } else {
+                    "Bekode is a lightweight fork of AndroidHarness with a refreshed interface, " +
+                        "low-end device optimizations, enhanced file utilities (ZIP, extract, safe rename), " +
+                        "and browser Desktop Mode."
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = scheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            Surface(color = scheme.surfaceContainerHigh, shape = CircleShape) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(color = scheme.surfaceContainerHigh, shape = CircleShape) {
+                    Text(
+                        uiContext.getString(R.string.ui_version, (version).toString()),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = scheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    )
+                }
+                Surface(color = scheme.primaryContainer, shape = CircleShape) {
+                    Text(
+                        if (isRu) "Форк AndroidHarness" else "AndroidHarness Fork",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = scheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    )
+                }
+            }
+        }
+    }
+
+    SettingsHeader(if (isRu) "Репозиторий Bekode" else "Bekode Fork")
+    SettingsPanel(Modifier.fillMaxWidth()) {
+        SettingsRow(
+            leading = { GitHubMark() },
+            title = "b3k7io-dev/Bekode",
+            subtitle = if (isRu) "Исходный код и релизы форка" else "Fork source code & releases",
+            onClick = { open(FORK_REPO_URL) },
+            trailing = { ExternalLinkIcon() },
+        )
+    }
+
+    SettingsHeader(if (isRu) "Что изменено в форке" else "What's changed in this fork")
+    SettingsPanel(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            val bullets = if (isRu) listOf(
+                "Облегчённая сборка без лишних модулей (Telegram, локальных моделей, голоса/STT/TTS, Live Mode, вибрации)",
+                "Улучшенный файловый менеджер: архивы ZIP, распаковка, безопасное переименование, свойства/SHA-256, сортировка, скрытые файлы",
+                "Переключатель «Версия для ПК» во встроенном браузере",
+                "Обновлённый тёмный интерфейс и новый логотип Bekode",
+            ) else listOf(
+                "Lightweight build with unused modules removed (Telegram, local models, voice/STT/TTS, Live Mode, rumble)",
+                "Upgraded file manager: ZIP compress/extract, safe rename, properties/SHA-256, sorting, hidden files",
+                "Desktop Mode toggle inside the built-in web preview browser",
+                "Refreshed dark interface and new Bekode emblem",
+            )
+            bullets.forEach { line ->
                 Text(
-                    uiContext.getString(R.string.ui_version, (version).toString()),
-                    style = MaterialTheme.typography.labelMedium,
+                    "• $line",
+                    style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                 )
             }
         }
@@ -2906,7 +2967,11 @@ private fun AboutSection(container: AppContainer) {
                 }
             }
             Text(
-                stringResource(R.string.settings_about_attribution),
+                if (isRu) {
+                    "Bekode основан на открытом проекте AndroidHarness (© Sanuu7) и распространяется по лицензии MIT с полным сохранением оригинала."
+                } else {
+                    "Bekode is based on the open-source AndroidHarness project (© Sanuu7) and distributed under the original MIT License."
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = scheme.onSurfaceVariant,
             )

@@ -79,7 +79,12 @@ import com.bekode.app.ui.common.TextButton
  * while writing) and the line of text beside it rolls up to each new step.
  */
 @Composable
-internal fun AgentStatusBar(action: String?, busy: Boolean, shape: LogoShape = LogoShape.Monogram) {
+internal fun AgentStatusBar(
+    action: String?,
+    busy: Boolean,
+    shape: LogoShape = LogoShape.Monogram,
+    embedded: Boolean = false,
+) {
     AnimatedVisibility(
         visible = busy && action != null,
         enter = fadeIn(tween(150)) + expandVertically(animationSpec = fastSpatialSpec()),
@@ -89,23 +94,28 @@ internal fun AgentStatusBar(action: String?, busy: Boolean, shape: LogoShape = L
         val context = androidx.compose.ui.platform.LocalContext.current
         val motion = remember(context) { android.provider.Settings.Global.getFloat(context.contentResolver,
             android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(scheme.surface)
-                .padding(horizontal = 14.dp, vertical = 4.dp),
-        ) {
-            HarnessActivityLogo(shape, scheme.primary, Modifier.size(14.dp), animate = motion)
-            Spacer(Modifier.width(8.dp))
-            Text(
-                action.orEmpty(),
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+        Column(Modifier.fillMaxWidth()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (embedded) Modifier else Modifier.background(scheme.surface))
+                    .padding(horizontal = if (embedded) 16.dp else 14.dp, vertical = if (embedded) 10.dp else 4.dp),
+            ) {
+                HarnessActivityLogo(shape, scheme.primary, Modifier.size(14.dp), animate = motion)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    action.orEmpty(),
+                    style = if (embedded) MaterialTheme.typography.bodySmall else MaterialTheme.typography.labelSmall,
+                    color = if (embedded) scheme.onSurface else scheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (embedded) {
+                androidx.compose.material3.HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.7f))
+            }
         }
     }
 }

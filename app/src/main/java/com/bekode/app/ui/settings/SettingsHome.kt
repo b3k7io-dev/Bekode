@@ -338,8 +338,8 @@ internal fun ThemeChoice(
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val swatch = when (mode) {
-                com.bekode.app.data.ThemeMode.LIGHT -> androidx.compose.ui.graphics.Color(0xFFF7F5F0)
-                com.bekode.app.data.ThemeMode.DARK -> androidx.compose.ui.graphics.Color(0xFF1A1917)
+                com.bekode.app.data.ThemeMode.LIGHT -> androidx.compose.ui.graphics.Color(0xFFF7F8FA)
+                com.bekode.app.data.ThemeMode.DARK -> androidx.compose.ui.graphics.Color(0xFF0A0B0E)
                 com.bekode.app.data.ThemeMode.AMOLED -> androidx.compose.ui.graphics.Color.Black
                 else -> colors.surfaceContainerHigh
             }

@@ -189,13 +189,13 @@ internal fun Modifier.swapEntrance(key: Any, direction: Int): Modifier {
     }
 }
 
-/** Small spinning cookie used to mark running chats. */
+/** Small pulsing dot used to mark running chats. */
 @Composable
-internal fun SpinningCookie(color: Color, modifier: Modifier = Modifier, size: Dp = 12.dp) {
-    val spin by rememberInfiniteTransition(label = "cookie").animateFloat(
-        0f, 360f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "cookie spin",
+internal fun SpinningCookie(color: Color, modifier: Modifier = Modifier, size: Dp = 10.dp) {
+    val pulse by rememberInfiniteTransition(label = "dotPulse").animateFloat(
+        0.45f, 1f, infiniteRepeatable(tween(900, easing = LinearEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "dot alpha",
     )
-    Box(modifier.size(size).graphicsLayer { rotationZ = spin }.background(color, MaterialShapes.Cookie9Sided.toShape()))
+    Box(modifier.size(size).graphicsLayer { alpha = pulse }.background(color, CircleShape))
 }
 
 /** Tonal tile for the sidebar tool grid; squishes on press and lights up when it is the open screen. */
@@ -230,7 +230,7 @@ internal fun SidebarToolTile(
         Box(
             Modifier.size(30.dp).background(
                 if (selected) scheme.primary else scheme.surfaceContainerLow,
-                MaterialShapes.Cookie6Sided.toShape(),
+                RoundedCornerShape(10.dp),
             ),
             contentAlignment = Alignment.Center,
         ) {

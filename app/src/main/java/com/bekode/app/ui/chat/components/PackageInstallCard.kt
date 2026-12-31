@@ -37,15 +37,15 @@ internal fun PackageInstallCard(call: ToolCallData, result: ChatMessage?, runnin
     }
     val scheme = MaterialTheme.colorScheme
     val active = running && result == null && !awaitingApproval
-    Surface(onClick = { expanded = !expanded }, shape = MaterialTheme.shapes.large,
+    Surface(onClick = { expanded = !expanded }, shape = RoundedCornerShape(16.dp),
         color = scheme.surfaceContainerLow, border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = .5f)),
         modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.size(32.dp).background(scheme.surfaceContainerHigh, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
-                    Icon(toolIcon("pkg_install"), null, Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
+                Box(Modifier.size(30.dp).background(scheme.surfaceContainerHigh, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
+                    Icon(toolIcon("pkg_install"), null, Modifier.size(16.dp), tint = scheme.primary)
                 }
-                Text(info.title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(info.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 result?.let {
                     Icon(if (it.isError) Icons.Filled.Close else Icons.Filled.CheckCircle,
                         if (it.isError) "Installation failed" else "Installation complete", Modifier.size(18.dp),
@@ -55,17 +55,20 @@ internal fun PackageInstallCard(call: ToolCallData, result: ChatMessage?, runnin
                     if (expanded) "Hide installation details" else "Show installation details", Modifier.size(20.dp), tint = scheme.onSurfaceVariant)
             }
             info.phase?.let { phase ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(phase, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f)
-                        .semantics { liveRegion = LiveRegionMode.Polite })
-                    info.percentage?.let { Text("$it%", style = MaterialTheme.typography.labelLarge, color = scheme.primary) }
-                }
+                Text(phase, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface,
+                    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite })
             }
             if (active) {
                 if (info.fraction != null) ThinLinearProgress(progress = { info.fraction }, modifier = Modifier.fillMaxWidth())
                 else ThinLinearProgress(Modifier.fillMaxWidth())
-                info.bytes?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant) }
-                info.count?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant) }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    val meta = listOfNotNull(info.count, info.bytes).joinToString(" · ")
+                    Text(meta, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    info.percentage?.let {
+                        Text("$it%", style = MaterialTheme.typography.labelMedium, color = scheme.primary)
+                    }
+                }
                 if (info.recent.isNotEmpty()) {
                     Text("Recently unpacked · ${info.recent.joinToString(", ")}", style = MaterialTheme.typography.bodySmall,
                         color = scheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)

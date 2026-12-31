@@ -71,7 +71,7 @@ import androidx.compose.material.icons.rounded.AltRoute
 import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -160,6 +160,8 @@ internal fun MessageComposer(
     onPasteImages: ((List<android.net.Uri>) -> Unit)? = null,
     /** Coding-only: holding send while the agent works picks when this one message is read. */
     onSendSteered: ((SteeringMode) -> Unit)? = null,
+    /** Optional compact status strip rendered inside the top of the floating composer card. */
+    statusStrip: (@Composable () -> Unit)? = null,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val desktop = com.bekode.app.ui.LocalDesktopLayout.current
@@ -229,31 +231,28 @@ internal fun MessageComposer(
         label = "composerRing",
     )
 
+    val scheme = MaterialTheme.colorScheme
     val buttonColor by animateColorAsState(
         targetValue = when {
-            showStopOnly -> MaterialTheme.colorScheme.error
-            canSend -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.surfaceContainerHighest
+            showStopOnly -> scheme.surfaceContainerHighest
+            canSend -> scheme.primary
+            else -> scheme.surfaceContainerHigh
         },
         animationSpec = expressiveEffectsSpec(),
         label = "sendColor",
     )
     val iconColor by animateColorAsState(
         targetValue = when {
-            showStopOnly -> MaterialTheme.colorScheme.onError
-            canSend -> MaterialTheme.colorScheme.onPrimary
-            else -> MaterialTheme.colorScheme.onSurfaceVariant
+            showStopOnly -> scheme.onSurface
+            canSend -> scheme.onPrimary
+            else -> scheme.onSurfaceVariant
         },
         animationSpec = expressiveEffectsSpec(),
         label = "sendIconColor",
     )
-    val corner by animateDpAsState(
-        targetValue = if (canSend || showStopOnly) 26.dp else 17.dp,
-        animationSpec = expressiveSpatialSpec(),
-        label = "sendCorner",
-    )
 
-    val actionSize = if (desktopInput) 36.dp else if (desktop) 52.dp else 44.dp
+    val actionSize = if (desktopInput) 34.dp else if (desktop) 40.dp else 34.dp
+    val slotSize = if (desktopInput) 38.dp else if (desktop) 44.dp else 40.dp
     val leading: @Composable () -> Unit = {
         ComposerLeadingButton(
             onPickImage = onAttachImage,
@@ -267,16 +266,13 @@ internal fun MessageComposer(
 
     val field: @Composable () -> Unit = {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color.Transparent),
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = if (!desktop || desktopInput) 8.dp else 16.dp),
+                    .padding(horizontal = if (!desktop || desktopInput) 4.dp else 12.dp),
             ) {
                 val inputTextStyle = MaterialTheme.typography.bodyLarge.copy(
                     color = MaterialTheme.colorScheme.onSurface,
@@ -363,19 +359,6 @@ internal fun MessageComposer(
                     },
                 )
             }
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .border(
-                        width = 1.dp,
-                        color = if (desktop) Color.Transparent else if (ringAlpha > 0f) {
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.7f * ringAlpha)
-                        } else {
-                            MaterialTheme.colorScheme.outlineVariant
-                        },
-                        shape = RoundedCornerShape(10.dp),
-                    ),
-            )
         }
     }
 
@@ -395,13 +378,13 @@ internal fun MessageComposer(
                     enabled = sendAllowed,
                     modifier = Modifier.size(actionSize)
                         .semantics { contentDescription = uiContext.getString(R.string.ui_queue_message) },
-                    shape = RoundedCornerShape(corner),
+                    shape = CircleShape,
                     colors = IconButtonDefaults.iconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        containerColor = scheme.primary,
+                        contentColor = scheme.onPrimary,
                     ),
                 ) {
-                    Icon(painterResource(R.drawable.ic_chat_arrow_up), null, Modifier.size(20.dp))
+                    Icon(painterResource(R.drawable.ic_chat_arrow_up), null, Modifier.size(18.dp))
                 }
             }
 
@@ -411,10 +394,10 @@ internal fun MessageComposer(
                     onClick = { onStop() },
                     modifier = Modifier.size(actionSize)
                         .semantics { contentDescription = uiContext.getString(R.string.settings_action_stop) },
-                    shape = RoundedCornerShape(corner),
+                    shape = CircleShape,
                     colors = IconButtonDefaults.iconButtonColors(containerColor = buttonColor, contentColor = iconColor),
                 ) {
-                    StopGlyph(color = iconColor)
+                    StopGlyph(color = iconColor, size = 18.dp)
                 }
             }
 
@@ -425,10 +408,10 @@ internal fun MessageComposer(
                     enabled = sendAllowed,
                     modifier = Modifier.size(actionSize)
                         .semantics { contentDescription = uiContext.getString(R.string.ui_send_message) },
-                    shape = RoundedCornerShape(corner),
+                    shape = CircleShape,
                     colors = IconButtonDefaults.iconButtonColors(containerColor = buttonColor, contentColor = iconColor),
                 ) {
-                    Icon(painterResource(R.drawable.ic_chat_arrow_up), null, Modifier.size(20.dp))
+                    Icon(painterResource(R.drawable.ic_chat_arrow_up), null, Modifier.size(18.dp))
                 }
             }
 
@@ -441,21 +424,16 @@ internal fun MessageComposer(
                         .semantics { contentDescription = uiContext.getString(R.string.ui_send_message) },
                     shape = CircleShape,
                     colors = IconButtonDefaults.iconButtonColors(
-                        disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = .38f),
-                        disabledContentColor = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.onPrimary
-                        },
+                        disabledContainerColor = scheme.surfaceContainerHigh,
+                        disabledContentColor = scheme.onSurfaceVariant.copy(alpha = 0.65f),
                     ),
                 ) {
-                    Icon(painterResource(R.drawable.ic_chat_arrow_up), null, Modifier.size(20.dp))
+                    Icon(painterResource(R.drawable.ic_chat_arrow_up), null, Modifier.size(18.dp))
                 }
             }
         }
     }
 
-    val slotSize = actionSize.coerceAtLeast(48.dp)
     val askAsideShown = showQueueSend && onAskAside != null
     val composerContent: @Composable () -> Unit = {
         CompositionLocalProvider(
@@ -467,19 +445,20 @@ internal fun MessageComposer(
                     alignment = Alignment.BottomCenter,
                 ),
             ) {
+                statusStrip?.invoke()
                 if (attachedSkills.isNotEmpty()) AttachedSkillsRow(attachedSkills, onRemoveSkill)
                 attachments()
                 ComposerInputLayout(
                     stacked = stacked && !desktop,
                     bottomAligned = inputAlignment == Alignment.Bottom,
                     modifier = Modifier.fillMaxWidth().padding(
-                        horizontal = 4.dp,
-                        vertical = if (focused && !desktop && LocalHarnessGlass.current.mode == HarnessGlassMode.OFF) 8.dp else 4.dp,
+                        horizontal = 8.dp,
+                        vertical = 4.dp,
                     ),
                 ) {
                     Box(Modifier.layoutId(ComposerSlot.LEADING).width(slotSize), contentAlignment = Alignment.Center) { leading() }
                     if (!chatOnly) permissionControl?.let { control ->
-                        Box(Modifier.layoutId(ComposerSlot.PERMISSION).width(48.dp), contentAlignment = Alignment.Center) { control() }
+                        Box(Modifier.layoutId(ComposerSlot.PERMISSION).width(38.dp), contentAlignment = Alignment.Center) { control() }
                     }
                     Box(Modifier.layoutId(ComposerSlot.FIELD)) { field() }
                     if (onImprovePrompt != null && value.text.isNotBlank() && !busy && !value.text.trimStart().startsWith("/")) {
@@ -508,29 +487,30 @@ internal fun MessageComposer(
         }
     }
 
-    val scheme = MaterialTheme.colorScheme
-    val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
+    val outline = androidx.compose.ui.graphics.lerp(
+        scheme.outlineVariant,
+        scheme.primary.copy(alpha = 0.72f),
+        ringAlpha.coerceIn(0f, 1f),
+    )
+    val pillShape = RoundedCornerShape(24.dp)
     if (!desktop) {
-        val shape = RoundedCornerShape(12.dp)
-        val outline = if (focused) scheme.primary else scheme.outlineVariant
         Column(
             modifier.fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
                 .testTag("message-composer")
-                .background(scheme.surfaceContainerLow, shape)
-                .border(1.dp, outline, shape),
+                .shadow(elevation = 4.dp, shape = pillShape, clip = false)
+                .clip(pillShape)
+                .background(scheme.surfaceContainerLow, pillShape)
+                .border(1.dp, outline, pillShape),
         ) { composerContent() }
     } else {
-        val shape = RoundedCornerShape(12.dp)
+        val desktopShape = RoundedCornerShape(20.dp)
         Column(
             modifier.fillMaxWidth()
                 .padding(horizontal = if (desktopInput) 12.dp else 16.dp, vertical = if (desktopInput) 6.dp else 8.dp)
-                .background(scheme.surfaceContainerLow, shape)
-                .border(
-                    1.dp,
-                    if (focused) scheme.primary else scheme.outlineVariant,
-                    shape,
-                ),
+                .clip(desktopShape)
+                .background(scheme.surfaceContainerLow, desktopShape)
+                .border(1.dp, outline, desktopShape),
         ) { composerContent() }
     }
 }
@@ -588,10 +568,10 @@ private fun ImprovePromptButton(modifier: Modifier = Modifier, onClick: () -> Un
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            Icons.Outlined.AutoAwesome,
+            Icons.Outlined.EditNote,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(19.dp),
         )
     }
 }
@@ -729,10 +709,8 @@ private fun ContextRingPlusButton(
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) .88f else 1f, expressiveSpatialSpec(), label = "plusRingScale")
-    val progress by animateFloatAsState(meter.fraction, expressiveEffectsSpec(), label = "plusRingProgress")
     val container by animateColorAsState(if (active) scheme.secondaryContainer else Color.Transparent, expressiveEffectsSpec(), label = "plusRingContainer")
     val glyph by animateColorAsState(if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant, expressiveEffectsSpec(), label = "plusRingGlyph")
-    val ringSize = (size - 6.dp).coerceIn(30.dp, 40.dp)
     val actions = uiContext.getString(R.string.ui_message_actions)
     val contextLabel = uiContext.getString(R.string.ui_context_and_usage)
     Box(
@@ -754,18 +732,14 @@ private fun ContextRingPlusButton(
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(ringSize)
+            Modifier.size(34.dp)
                 .graphicsLayer { scaleX = scale; scaleY = scale }
                 .clip(CircleShape)
                 .background(container)
-                .indication(interactions, ripple())
-                .drawWithContent {
-                    drawContent()
-                    drawContextRing(meter, 2.5.dp, progress)
-                },
+                .indication(interactions, ripple()),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.ic_chat_plus), null, Modifier.size(18.dp), tint = glyph)
+            Icon(painterResource(R.drawable.ic_chat_plus), null, Modifier.size(19.dp), tint = glyph)
         }
     }
 }
@@ -782,8 +756,7 @@ private fun QueueSendButton(
     var menuOpen by remember { mutableStateOf(false) }
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
-    val held = pressed || menuOpen
-    val shape = RoundedCornerShape(8.dp)
+    val shape = CircleShape
     val fill = if (enabled) scheme.primary else scheme.primary.copy(alpha = .38f)
     val sendLabel = uiContext.getString(R.string.ui_queue_message)
     val chooseLabel = uiContext.getString(R.string.steering_send_menu_label)
@@ -805,7 +778,7 @@ private fun QueueSendButton(
             contentAlignment = Alignment.Center,
         ) {
             Box(
-                Modifier.size(32.dp)
+                Modifier.size(size.coerceAtMost(36.dp))
                     .clip(shape)
                     .background(fill)
                     .indication(interactions, ripple(color = scheme.onPrimary)),
