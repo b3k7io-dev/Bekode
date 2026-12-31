@@ -46,18 +46,14 @@ You can start for free with the built-in provider, which needs no account, or ru
 
 <table>
   <tr>
-    <td align="center" width="20%"><img src=".github/assets/showcase/01-code.jpg" alt="Code agent building an app" width="100%"><br><sub>Code agent at work</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/02-chat.jpg" alt="Chat answering a question with a rich card" width="100%"><br><sub>Chat with rich answers</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/03-providers.jpg" alt="Provider picker" width="100%"><br><sub>Switch providers</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/04-code-installation.jpg" alt="Approval card for installing Linux packages" width="100%"><br><sub>Approve before installs</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/05-code-options.jpg" alt="Code chat options menu" width="100%"><br><sub>Chat tools and modes</sub></td>
+    <td align="center" width="33%"><img src=".github/assets/showcase/01.jpg" alt="Bekode main screen" width="100%"></td>
+    <td align="center" width="33%"><img src=".github/assets/showcase/02.jpg" alt="Bekode chat" width="100%"></td>
+    <td align="center" width="33%"><img src=".github/assets/showcase/03.jpg" alt="Bekode settings" width="100%"></td>
   </tr>
   <tr>
-    <td align="center" width="20%"><img src=".github/assets/showcase/06-settings.jpg" alt="Settings screen" width="100%"><br><sub>Settings</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/07-code-settings.jpg" alt="Coding settings" width="100%"><br><sub>Coding settings</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/08-plugins.jpg" alt="Plugin manager" width="100%"><br><sub>Plugins and skills</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/09-9router.jpg" alt="9Router local router page" width="100%"><br><sub>9Router on the phone</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/10-local-models.jpg" alt="Local models page" width="100%"><br><sub>Offline local models</sub></td>
+    <td align="center" width="33%"><img src=".github/assets/showcase/04.jpg" alt="Bekode code agent" width="100%"></td>
+    <td align="center" width="33%"><img src=".github/assets/showcase/05.jpg" alt="Bekode file manager" width="100%"></td>
+    <td align="center" width="33%"><img src=".github/assets/showcase/06.jpg" alt="Bekode terminal" width="100%"></td>
   </tr>
 </table>
 
