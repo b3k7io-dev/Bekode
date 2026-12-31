@@ -63,7 +63,7 @@ internal fun ChatActivity(
     runningCalls: List<ToolCallData> = emptyList(),
     streamId: String = "live",
     streamingCommentary: String = "",
-    autoExpand: Boolean = true,
+    autoExpand: Boolean = false,
     showThinkingMetrics: Boolean = false,
     thinkingTiming: com.bekode.app.agent.ThinkingTiming? = null,
     reasoningTokens: Int? = null,
@@ -252,7 +252,7 @@ private fun ChatActivityRow(
     live: Boolean,
     expandable: Boolean,
     followLatest: Boolean = false,
-    autoExpand: Boolean = true,
+    autoExpand: Boolean = false,
     /** The answer is streaming: the working log steps aside so the reply has the focus. */
     writing: Boolean = false,
     progress: ChatActivityPresentation.ResearchProgress? = null,

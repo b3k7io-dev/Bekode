@@ -71,7 +71,7 @@ internal fun ThinkingBlock(
     thinkingMs: Long = 0,
     reasoningTokens: Int? = null,
     timing: ThinkingTiming? = null,
-    autoExpand: Boolean = true,
+    autoExpand: Boolean = false,
 ) {
     if (thinking.isBlank() && !live && (reasoningTokens ?: 0) <= 0) return
     ChatActivity(

@@ -33,7 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -242,55 +242,61 @@ internal fun CodeCard(
     onClick: (() -> Unit)? = null,
     expanded: Boolean = false,
     accent: WorkState? = null,
-    collapsedRadius: Dp = 6.dp,
-    expandedRadius: Dp = 8.dp,
+    collapsedRadius: Dp = 14.dp,
+    expandedRadius: Dp = 18.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
+    val dark = com.bekode.app.ui.common.isLiquidDarkTheme()
     val color by animateColorAsState(
         when {
-            accent == WorkState.Failed -> scheme.errorContainer.copy(alpha = 0.35f)
-            accent == WorkState.Waiting -> scheme.surfaceContainerHigh
-            expanded -> scheme.surfaceContainer
-            else -> scheme.surfaceContainerLow
+            accent == WorkState.Failed -> scheme.errorContainer.copy(alpha = 0.28f)
+            accent == WorkState.Waiting -> if (dark) Color(0xCC1C2130) else scheme.surfaceContainerHigh
+            expanded -> if (dark) Color(0xC2171B28) else scheme.surfaceContainer
+            else -> if (dark) Color(0x9E121621) else scheme.surfaceContainerLow
         },
         settleSpec(), label = "code card color",
     )
     val shape = RoundedCornerShape(if (expanded) expandedRadius else collapsedRadius)
-    val borderColor = if (accent == WorkState.Failed) scheme.error.copy(alpha = 0.45f) else scheme.outlineVariant
+    val borderBrush = if (accent == WorkState.Failed) {
+        androidx.compose.ui.graphics.SolidColor(scheme.error.copy(alpha = 0.45f))
+    } else {
+        com.bekode.app.ui.common.LiquidGlassTokens.borderBrush(dark)
+    }
     val layered = modifier.fillMaxWidth()
     if (onClick != null) {
         Surface(
             onClick = onClick,
             shape = shape,
             color = color,
-            border = androidx.compose.foundation.BorderStroke(1.dp, borderColor),
+            border = androidx.compose.foundation.BorderStroke(1.dp, borderBrush),
             interactionSource = interaction,
             modifier = layered,
         ) {
             Column(content = content)
         }
     } else {
-        Surface(shape = shape, color = color, modifier = layered) { Column(content = content) }
+        Surface(
+            shape = shape,
+            color = color,
+            border = androidx.compose.foundation.BorderStroke(1.dp, borderBrush),
+            modifier = layered,
+        ) { Column(content = content) }
     }
 }
 
-/** Round chevron button face that springs half a turn. */
+/** Clean naked chevron that rotates 90 degrees when expanded (Antigravity style). */
 @Composable
 internal fun ExpandChevron(expanded: Boolean, contentDescription: String?, modifier: Modifier = Modifier) {
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, bouncySpec(), label = "chevron")
-    val tone by animateColorAsState(
-        if (expanded) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
-        settleSpec(), label = "chevron tone",
-    )
+    val rotation by animateFloatAsState(if (expanded) 90f else 0f, bouncySpec(), label = "chevron")
     Box(
-        modifier.size(28.dp).background(tone, CircleShape),
+        modifier.size(24.dp),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            Icons.Filled.KeyboardArrowDown, contentDescription,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            Icons.Rounded.ChevronRight, contentDescription,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
             modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = rotation },
         )
     }

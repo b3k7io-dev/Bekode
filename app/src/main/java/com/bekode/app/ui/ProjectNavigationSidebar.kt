@@ -33,6 +33,11 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.MenuOpen
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -53,14 +58,22 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.bekode.app.agent.RunManager
 import com.bekode.app.data.MessageHit
 import com.bekode.app.data.db.ProjectEntity
 import com.bekode.app.data.db.WorkProjectEntity
 import com.bekode.app.data.db.SessionEntity
+import com.bekode.app.ui.common.GlassActiveUnderline
+import com.bekode.app.ui.common.GlassEmptyFolderMark
+import com.bekode.app.ui.common.LiquidGlassTokens
 import com.bekode.app.ui.common.SwipeDismissibleSnackbarHost
+import com.bekode.app.ui.common.isLiquidDarkTheme
+import com.bekode.app.ui.common.liquidAmbientBackdrop
+import com.bekode.app.ui.common.liquidGlass
 import com.bekode.app.ui.theme.LocalStatusColors
 import com.bekode.app.ui.common.formatRelativeTime
 import com.bekode.app.ui.theme.expressiveEffectsSpec
@@ -161,6 +174,11 @@ internal fun ProjectNavigationSidebar(
     }
     fun toggle(id: String) { if (!selectionBusy) onSelectedChatsChange(if (id in selection) selection - id else selection + id) }
     androidx.activity.compose.BackHandler(selecting && !selectionBusy) { onSelectedChatsChange(emptySet()) }
+    val dark = isLiquidDarkTheme()
+    val mutedColor = LiquidGlassTokens.mutedContent(dark)
+    val activeInk = if (dark) Color(0xFFF3F6FF) else scheme.onSurface
+    var tuneMenu by remember { mutableStateOf(false) }
+    var moreMenu by remember { mutableStateOf(false) }
     @Composable fun Chat(chat: SessionEntity, indented: Boolean = false, showProject: Boolean = false) {
         SidebarChatRow(chat, chat.id == selectedSession, chat.id in pinned, chat.id in archived, activity(chat),
             projectName = if (showProject) projects.firstOrNull { it.id == chat.projectId }?.name else null,
@@ -168,169 +186,400 @@ internal fun ProjectNavigationSidebar(
             onActions = { if (selecting) toggle(chat.id) else onChatActions(chat) },
             onAction = { if (it == SidebarChatAction.SELECT) onSelectedChatsChange(selection + chat.id) else onAction(chat, it) },
             selecting = selecting, checked = chat.id in selection)
-        if (glass) HorizontalDivider(Modifier.padding(start = if (indented) 40.dp else 20.dp, end = 20.dp),
-            color = scheme.onSurface.copy(alpha = .16f))
     }
-    @Composable fun Footer() {
-        val uiContext = androidx.compose.ui.platform.LocalContext.current
-        Column(Modifier.fillMaxWidth().onSizeChanged { footerHeight = with(density) { it.height.toDp() } }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (!chatOnly) {
-                val turn by androidx.compose.animation.core.animateFloatAsState(if (toolsOpen) 180f else 0f,
-                    androidx.compose.animation.core.tween(150), label = "tools chevron")
-                val panelShape = RoundedCornerShape(8.dp)
-                Column(Modifier.fillMaxWidth().clip(panelShape).background(scheme.surfaceContainer)
-                    .border(androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant), panelShape)) {
-                    Row(Modifier.fillMaxWidth().clickable { toolsOpen = !toolsOpen }
-                        .semantics { stateDescription = if (toolsOpen) uiContext.getString(R.string.ui_expanded) else uiContext.getString(R.string.ui_collapsed) }
-                        .heightIn(min = 44.dp).padding(start = 10.dp, end = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.size(28.dp).background(scheme.primaryContainer, RoundedCornerShape(6.dp)),
-                            contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.Widgets, null, Modifier.size(16.dp), tint = scheme.onPrimaryContainer)
-                        }
-                        Column(Modifier.weight(1f)) {
-                            Text(uiContext.getString(R.string.ui_tools), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
-                            Text(changesSummary ?: workspaceSummary, style = MaterialTheme.typography.labelSmall,
-                                color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(18.dp).graphicsLayer { rotationZ = turn },
-                            tint = scheme.onSurfaceVariant)
+    @Composable fun FloatingToolsSheet() {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        androidx.compose.animation.AnimatedVisibility(
+            toolsOpen,
+            enter = androidx.compose.animation.expandVertically(
+                expandFrom = Alignment.Bottom,
+                animationSpec = androidx.compose.animation.core.tween(180),
+            ) + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(150)),
+            exit = androidx.compose.animation.shrinkVertically(
+                shrinkTowards = Alignment.Bottom,
+                animationSpec = androidx.compose.animation.core.tween(140),
+            ) + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100)),
+        ) {
+            val panelShape = RoundedCornerShape(22.dp)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 10.dp)
+                    .liquidGlass(panelShape, elevated = true, strongBorder = true)
+                    .padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (!chatOnly) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SidebarToolTile("Terminal", Icons.Outlined.Terminal, Modifier.weight(1f),
+                            selected = currentRoute?.startsWith("terminal") == true, onClick = { toolsOpen = false; onTerminal() })
+                        SidebarToolTile("Build & test", Icons.Outlined.Build, Modifier.weight(1f),
+                            selected = currentRoute?.startsWith("build-test") == true, onClick = { toolsOpen = false; onBuild() })
                     }
-                    androidx.compose.animation.AnimatedVisibility(toolsOpen,
-                        enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(160)) +
-                            androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(140)),
-                        exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(140)) +
-                            androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100))) {
-                        Column(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                SidebarToolTile("Terminal", Icons.Outlined.Terminal, Modifier.weight(1f),
-                                    selected = currentRoute?.startsWith("terminal") == true, onClick = onTerminal)
-                                SidebarToolTile("Build & test", Icons.Outlined.Build, Modifier.weight(1f),
-                                    selected = currentRoute?.startsWith("build-test") == true, onClick = onBuild)
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                SidebarToolTile(uiContext.getString(R.string.ui_scheduled_tasks), Icons.Outlined.Schedule, Modifier.weight(1f),
-                                    selected = currentRoute == "automation", onClick = onAutomation)
-                                changesSummary?.let { SidebarToolTile(it, Icons.Outlined.Difference, Modifier.weight(1f), onClick = onChanges) }
-                            }
-                            SidebarToolTile(workspaceLabel, Icons.Outlined.FolderOpen, Modifier.fillMaxWidth(),
-                                subtitle = workspaceSummary, onClick = onWorkspaces)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SidebarToolTile(ctx.getString(R.string.ui_scheduled_tasks), Icons.Outlined.Schedule, Modifier.weight(1f),
+                            selected = currentRoute == "automation", onClick = { toolsOpen = false; onAutomation() })
+                        changesSummary?.let {
+                            SidebarToolTile(it, Icons.Outlined.Difference, Modifier.weight(1f), onClick = { toolsOpen = false; onChanges() })
+                        } ?: SidebarToolTile(
+                            ctx.getString(R.string.settings_providers_title), Icons.Outlined.Hub, Modifier.weight(1f),
+                            selected = currentRoute == "providers", onClick = { toolsOpen = false; onProviders() },
+                        )
+                    }
+                    SidebarToolTile(workspaceLabel, Icons.Outlined.FolderOpen, Modifier.fillMaxWidth(),
+                        subtitle = workspaceSummary, onClick = { toolsOpen = false; onWorkspaces() })
+                    if (changesSummary != null) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SidebarToolTile(
+                                ctx.getString(R.string.settings_providers_title), Icons.Outlined.Hub, Modifier.weight(1f),
+                                selected = currentRoute == "providers", onClick = { toolsOpen = false; onProviders() },
+                            )
+                            SidebarToolTile(
+                                ctx.getString(if (showArchived) R.string.ui_chats else R.string.ui_archived_chats),
+                                if (showArchived) Icons.AutoMirrored.Outlined.ArrowBack else Icons.Outlined.Archive,
+                                Modifier.weight(1f),
+                                selected = showArchived,
+                                onClick = { toolsOpen = false; onQueryChange(""); showSaved = false; showArchived = !showArchived },
+                            )
                         }
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SidebarToolTile(
+                                ctx.getString(R.string.conversation_new_code_chat), Icons.Outlined.EditNote, Modifier.weight(1f),
+                                onClick = { toolsOpen = false; onNewChat() },
+                            )
+                            SidebarToolTile(
+                                ctx.getString(if (showArchived) R.string.ui_chats else R.string.ui_archived_chats),
+                                if (showArchived) Icons.AutoMirrored.Outlined.ArrowBack else Icons.Outlined.Archive,
+                                Modifier.weight(1f),
+                                selected = showArchived,
+                                onClick = { toolsOpen = false; onQueryChange(""); showSaved = false; showArchived = !showArchived },
+                            )
+                        }
+                    }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SidebarToolTile(
+                            ctx.getString(R.string.chat_label_new_chat), Icons.Outlined.EditNote, Modifier.weight(1f),
+                            onClick = { toolsOpen = false; onNewChat() },
+                        )
+                        SidebarToolTile(
+                            ctx.getString(R.string.settings_providers_title), Icons.Outlined.Hub, Modifier.weight(1f),
+                            selected = currentRoute == "providers", onClick = { toolsOpen = false; onProviders() },
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (savedAnswers.isNotEmpty()) {
+                            SidebarToolTile(
+                                ctx.getString(R.string.sidebar_saved_answers), Icons.Outlined.BookmarkBorder, Modifier.weight(1f),
+                                selected = showSaved,
+                                onClick = { toolsOpen = false; onQueryChange(""); showArchived = false; showSaved = !showSaved },
+                            )
+                        }
+                        SidebarToolTile(
+                            ctx.getString(if (showArchived) R.string.ui_chats else R.string.ui_archived_chats),
+                            if (showArchived) Icons.AutoMirrored.Outlined.ArrowBack else Icons.Outlined.Archive,
+                            Modifier.weight(1f),
+                            selected = showArchived,
+                            onClick = { toolsOpen = false; onQueryChange(""); showSaved = false; showArchived = !showArchived },
+                        )
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SidebarFooterPill(uiContext.getString(R.string.settings_providers_title), Icons.Outlined.Hub,
-                    currentRoute == "providers", Modifier.weight(1f), onClick = onProviders)
-                SidebarFooterPill(uiContext.getString(R.string.settings_page_title), Icons.Outlined.Settings,
-                    currentRoute == "settings", Modifier.weight(1f), onClick = onSettings)
+        }
+    }
+    @Composable fun Footer() {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .onSizeChanged { footerHeight = with(density) { it.height.toDp() } }
+                .padding(bottom = 12.dp),
+        ) {
+            FloatingToolsSheet()
+            val barShape = RoundedCornerShape(28.dp)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .height(64.dp)
+                    .liquidGlass(barShape, elevated = true, strongBorder = true)
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val navItems = listOf(
+                    Triple(
+                        ctx.getString(R.string.ui_tools),
+                        if (toolsOpen) Icons.Rounded.GridView else Icons.Outlined.GridView,
+                        toolsOpen,
+                    ) { toolsOpen = !toolsOpen },
+                    Triple(
+                        ctx.getString(R.string.ui_projects),
+                        Icons.Outlined.Layers,
+                        !toolsOpen && projectsView,
+                    ) {
+                        toolsOpen = false
+                        if (chatOnly) onProjects() else onProjectsViewChange(!projectsView)
+                    },
+                    Triple(
+                        ctx.getString(R.string.settings_page_title),
+                        Icons.Outlined.Settings,
+                        !toolsOpen && currentRoute == "settings",
+                    ) {
+                        toolsOpen = false
+                        onSettings()
+                    },
+                )
+                navItems.forEach { (label, icon, active, action) ->
+                    val tint by animateColorAsState(if (active) activeInk else mutedColor, label = "nav tint")
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(22.dp))
+                            .clickable(onClick = action)
+                            .semantics { role = Role.Tab; selected = active },
+                    ) {
+                        Column(
+                            Modifier.align(Alignment.Center),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Icon(icon, label, Modifier.size(22.dp), tint = tint)
+                            Text(
+                                label,
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                                color = tint,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        GlassActiveUnderline(
+                            visible = active,
+                            width = 28.dp,
+                            height = 2.5.dp,
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp),
+                        )
+                    }
+                }
             }
         }
     }
-    // The drawer's opening focus request should land here, not in chat search.
+    // Deep midnight obsidian backdrop with lightweight silk waves (zero GPU blur).
     val panelBackdrop = if (glass) com.kyant.backdrop.backdrops.rememberLayerBackdrop() else null
-    Surface(color = scheme.surface,
+    Surface(
+        color = Color.Transparent,
         contentColor = scheme.onSurface,
-        centerOpacityFloor = if (glass) .48f else 0f, exportedBackdrop = panelBackdrop,
+        centerOpacityFloor = 0f,
+        exportedBackdrop = panelBackdrop,
         shape = if (glass) RoundedCornerShape(32.dp) else androidx.compose.ui.graphics.RectangleShape,
-        modifier = Modifier.fillMaxSize()
-            .focusable().semantics { contentDescription = uiContext.getString(R.string.ui_project_and_chat_sidebar) }) {
+        modifier = Modifier
+            .fillMaxSize()
+            .liquidAmbientBackdrop()
+            .focusable()
+            .semantics { contentDescription = uiContext.getString(R.string.ui_project_and_chat_sidebar) },
+    ) {
         CompositionLocalProvider(LocalHarnessGlassBackdrop provides (panelBackdrop ?: LocalHarnessGlassBackdrop.current)) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val short = maxHeight < 440.dp
-            val narrow = maxWidth < 280.dp
-            val stackTabs = maxWidth < 180.dp * density.fontScale
             @Composable fun Header() {
-    val uiContext = androidx.compose.ui.platform.LocalContext.current
+                val ctx = androidx.compose.ui.platform.LocalContext.current
                 Column {
-                    if (selecting) ChatSelectionToolbar(if (selectionBusy) selectedChats.size else selection.size, selectableIds.isNotEmpty() && selection.containsAll(selectableIds),
-                        selection.all { it in archived }, selectionBusy,
+                    if (selecting) ChatSelectionToolbar(
+                        if (selectionBusy) selectedChats.size else selection.size,
+                        selectableIds.isNotEmpty() && selection.containsAll(selectableIds),
+                        selection.all { it in archived },
+                        selectionBusy,
                         onClose = { onSelectedChatsChange(emptySet()) },
                         onSelectAll = { onSelectedChatsChange(if (selection.containsAll(selectableIds)) emptySet() else selection + selectableIds) },
-                        onAction = { onSelectedChatsAction(selection, it) })
+                        onAction = { onSelectedChatsAction(selection, it) },
+                    )
                     if (!selecting) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 18.dp, end = 8.dp, top = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        // Tapping the brand replays its entrance.
-                        var brandReplay by remember { mutableIntStateOf(0) }
-                        Row(Modifier.weight(1f).clickable(remember { MutableInteractionSource() }, indication = null,
-                            onClickLabel = uiContext.getString(R.string.ui_replay_intro)) { brandReplay++ },
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            com.bekode.app.ui.common.SidebarBrandLogo(opened, 30.dp, description = uiContext.getString(R.string.ui_androidharness_icon), replay = brandReplay)
-                            com.bekode.app.ui.common.SidebarBrandName("Bekode", opened, MaterialTheme.typography.titleMedium, Modifier.weight(1f), replay = brandReplay)
-                        }
-                        ExpressiveIconButton(onClick = onCollapse) { Icon(Icons.AutoMirrored.Outlined.MenuOpen, uiContext.getString(R.string.ui_collapse_sidebar), Modifier.size(19.dp)) }
-                    }
-                    com.bekode.app.ui.chat.components.ConversationSectionSwitcher(
-                        com.bekode.app.data.ConversationConfig(
-                            if (chatOnly) com.bekode.app.data.ConversationKind.CHAT else com.bekode.app.data.ConversationKind.CODE),
-                        sectionSwitchEnabled, onSelectSection)
-                    Button(onClick = onNewChat, enabled = projectCreationEnabled,
-                        colors = if (glass) ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                            contentColor = scheme.onPrimaryContainer) else ButtonDefaults.buttonColors(containerColor = scheme.primaryContainer,
-                            contentColor = scheme.onPrimaryContainer), shape = RoundedCornerShape(6.dp),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).heightIn(min = 44.dp)) {
-                        Icon(Icons.Outlined.EditNote, null, Modifier.size(21.dp)); Spacer(Modifier.width(10.dp))
-                        androidx.compose.animation.AnimatedContent(chatOnly, transitionSpec = {
-                            (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180, 60)) +
-                                androidx.compose.animation.slideInVertically(androidx.compose.animation.core.spring(0.8f, 500f)) { it / 2 }) togetherWith
-                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100))
-                        }, label = "new chat label") { chat ->
-                            Text(uiContext.getString(if (chat) R.string.chat_label_new_chat else R.string.conversation_new_code_chat),
-                                style = MaterialTheme.typography.titleSmall)
-                        }
-                    }
-                    }
-                    if (!selecting || !short) {
-                    BasicTextField(query, onQueryChange, singleLine = true, textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
-                        cursorBrush = SolidColor(scheme.primary), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
-                            .semantics { contentDescription = uiContext.getString(R.string.ui_search_chats_and_messages) },
-                        decorationBox = { field ->
-                            Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).harnessGlass(scheme.surfaceContainerHigh, CircleShape)
-                                .padding(start = 16.dp, end = if (query.isBlank() && !chatOnly) 12.dp else 0.dp, top = 4.dp, bottom = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Outlined.Search, null, Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
-                                Spacer(Modifier.width(8.dp))
-                                Box(Modifier.weight(1f)) {
-                                    if (query.isEmpty()) Text(if (narrow) uiContext.getString(R.string.ui_search_chats) else uiContext.getString(R.string.ui_search_chats_and_messages),
-                                        style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1)
-                                    field()
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(start = 18.dp, end = 16.dp, top = 12.dp, bottom = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            var brandReplay by remember { mutableIntStateOf(0) }
+                            Row(
+                                Modifier
+                                    .weight(1f)
+                                    .clickable(remember { MutableInteractionSource() }, indication = null,
+                                        onClickLabel = ctx.getString(R.string.ui_replay_intro)) { brandReplay++ },
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                com.bekode.app.ui.common.SidebarBrandLogo(
+                                    opened, 40.dp,
+                                    description = ctx.getString(R.string.ui_androidharness_icon),
+                                    replay = brandReplay,
+                                )
+                                com.bekode.app.ui.common.SidebarBrandName(
+                                    "Bekode", opened,
+                                    MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, letterSpacing = (-0.2).sp),
+                                    Modifier.weight(1f), replay = brandReplay,
+                                )
+                            }
+                            Box {
+                                Box(
+                                    Modifier
+                                        .size(38.dp)
+                                        .liquidGlass(CircleShape)
+                                        .clickable { tuneMenu = true },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(Icons.Rounded.Tune, ctx.getString(R.string.ui_tools), Modifier.size(19.dp), tint = activeInk)
                                 }
-                                if (query.isNotEmpty()) ExpressiveIconButton(onClick = { onQueryChange("") }) {
-                                    Icon(Icons.Outlined.Close, uiContext.getString(R.string.settings_search_clear), Modifier.size(17.dp))
+                                DropdownMenu(tuneMenu, { tuneMenu = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(ctx.getString(if (chatOnly) R.string.chat_label_new_chat else R.string.conversation_new_code_chat)) },
+                                        leadingIcon = { Icon(Icons.Outlined.EditNote, null) },
+                                        enabled = projectCreationEnabled,
+                                        onClick = { tuneMenu = false; onNewChat() },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(ctx.getString(if (projectsView) R.string.ui_chats else R.string.ui_projects)) },
+                                        leadingIcon = { Icon(if (projectsView) Icons.Outlined.ChatBubbleOutline else Icons.Outlined.Layers, null) },
+                                        onClick = { tuneMenu = false; onProjectsViewChange(!projectsView) },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(ctx.getString(if (showArchived) R.string.ui_chats else R.string.ui_archived_chats)) },
+                                        leadingIcon = { Icon(if (showArchived) Icons.AutoMirrored.Outlined.ArrowBack else Icons.Outlined.Archive, null) },
+                                        onClick = { tuneMenu = false; onQueryChange(""); showSaved = false; showArchived = !showArchived },
+                                    )
+                                    if (savedAnswers.isNotEmpty()) {
+                                        DropdownMenuItem(
+                                            text = { Text(ctx.getString(R.string.sidebar_saved_answers)) },
+                                            leadingIcon = { Icon(Icons.Outlined.BookmarkBorder, null) },
+                                            onClick = { tuneMenu = false; onQueryChange(""); showArchived = false; showSaved = !showSaved },
+                                        )
+                                    }
+                                    DropdownMenuItem(
+                                        text = { Text(ctx.getString(if (fuzzy) R.string.ui_contains_text else R.string.ui_match_words)) },
+                                        leadingIcon = { Icon(Icons.Rounded.Search, null) },
+                                        onClick = { tuneMenu = false; onFuzzyChange() },
+                                    )
                                 }
                             }
-                        })
-                    if (chatOnly) SidebarCollectionButtons(
-                        savedCount = savedAnswers.size, showSaved = showSaved, showArchived = showArchived,
-                        onToggleSaved = { onQueryChange(""); showArchived = false; showSaved = !showSaved },
-                        onToggleArchived = { onQueryChange(""); showSaved = false; showArchived = !showArchived },
-                    )
-                    if (!chatOnly) Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 2.dp, bottom = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        SlidingSegmentedControl(
-                            options = listOf(SegmentOption(uiContext.getString(R.string.ui_chats), Icons.Outlined.ChatBubbleOutline),
-                                SegmentOption(uiContext.getString(R.string.ui_projects), Icons.Outlined.Layers)),
-                            selectedIndex = if (projectsView) 1 else 0,
-                            onSelect = { onProjectsViewChange(it == 1) },
-                            height = 46.dp,
-                            modifier = Modifier.weight(1f),
-                        )
-                        ExpressiveIconButton(onClick = { onQueryChange(""); showArchived = !showArchived }) {
-                            Icon(if (showArchived) Icons.AutoMirrored.Outlined.ArrowBack else Icons.Outlined.Archive,
-                                if (showArchived) uiContext.getString(R.string.ui_back_to_active, (if (projectsView) "projects" else "chats").toString()) else uiContext.getString(R.string.ui_show_archived, (if (projectsView) "projects" else "chats").toString()),
-                                Modifier.size(19.dp), tint = if (showArchived) scheme.primary else scheme.onSurfaceVariant)
+                            Box {
+                                Box(
+                                    Modifier
+                                        .size(38.dp)
+                                        .liquidGlass(CircleShape)
+                                        .clickable { moreMenu = true },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(Icons.Rounded.MoreVert, ctx.getString(R.string.ui_more_options), Modifier.size(19.dp), tint = activeInk)
+                                }
+                                DropdownMenu(moreMenu, { moreMenu = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text(ctx.getString(R.string.ui_manage_projects)) },
+                                        leadingIcon = { Icon(Icons.Outlined.Layers, null) },
+                                        onClick = { moreMenu = false; onProjects() },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(ctx.getString(R.string.settings_providers_title)) },
+                                        leadingIcon = { Icon(Icons.Outlined.Hub, null) },
+                                        onClick = { moreMenu = false; onProviders() },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(ctx.getString(R.string.settings_page_title)) },
+                                        leadingIcon = { Icon(Icons.Outlined.Settings, null) },
+                                        onClick = { moreMenu = false; onSettings() },
+                                    )
+                                    HorizontalDivider()
+                                    DropdownMenuItem(
+                                        text = { Text(ctx.getString(R.string.ui_collapse_sidebar)) },
+                                        leadingIcon = { Icon(Icons.AutoMirrored.Outlined.MenuOpen, null) },
+                                        onClick = { moreMenu = false; onCollapse() },
+                                    )
+                                }
+                            }
                         }
+                        com.bekode.app.ui.chat.components.ConversationSectionSwitcher(
+                            com.bekode.app.data.ConversationConfig(
+                                if (chatOnly) com.bekode.app.data.ConversationKind.CHAT else com.bekode.app.data.ConversationKind.CODE
+                            ),
+                            sectionSwitchEnabled,
+                            onSelectSection,
+                        )
                     }
-                    if (query.isNotBlank()) TextButton(onClick = onFuzzyChange,
-                        modifier = Modifier.padding(horizontal = 14.dp).semantics { stateDescription = if (fuzzy) uiContext.getString(R.string.ui_contains_text) else uiContext.getString(R.string.ui_match_words) }) {
-                        Icon(Icons.Outlined.Tune, null, Modifier.size(15.dp)); Spacer(Modifier.width(6.dp))
-                        Text(if (fuzzy) uiContext.getString(R.string.ui_contains_text) else uiContext.getString(R.string.ui_match_words), style = MaterialTheme.typography.labelSmall)
-                    }
+                    if (!selecting || !short) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            BasicTextField(
+                                query, onQueryChange, singleLine = true,
+                                textStyle = MaterialTheme.typography.bodyMedium.copy(color = scheme.onSurface),
+                                cursorBrush = SolidColor(LiquidGlassTokens.activeIndicator(dark)),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .semantics { contentDescription = ctx.getString(R.string.ui_search_chats_and_messages) },
+                                decorationBox = { field ->
+                                    Row(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .height(44.dp)
+                                            .liquidGlass(CircleShape)
+                                            .padding(start = 15.dp, end = if (query.isNotBlank()) 4.dp else 14.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Icon(Icons.Rounded.Search, null, Modifier.size(18.dp), tint = mutedColor)
+                                        Spacer(Modifier.width(9.dp))
+                                        Box(Modifier.weight(1f)) {
+                                            if (query.isEmpty()) Text(
+                                                ctx.getString(R.string.ui_search_chats),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = mutedColor,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            field()
+                                        }
+                                        if (query.isNotEmpty()) ExpressiveIconButton(onClick = { onQueryChange("") }) {
+                                            Icon(Icons.Outlined.Close, ctx.getString(R.string.settings_search_clear), Modifier.size(17.dp), tint = mutedColor)
+                                        }
+                                    }
+                                },
+                            )
+                            Box(
+                                Modifier
+                                    .size(44.dp)
+                                    .liquidGlass(CircleShape)
+                                    .combinedClickable(
+                                        enabled = projectCreationEnabled,
+                                        onClick = { if (projectsView) onCreateProject() else onNewChat() },
+                                        onLongClick = { if (projectsView) onNewChat() else onCreateProject() },
+                                        onClickLabel = ctx.getString(if (projectsView) R.string.wp_create_project else R.string.chat_label_new_chat),
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    Icons.Outlined.CreateNewFolder,
+                                    ctx.getString(if (projectsView) R.string.wp_create_project else R.string.chat_label_new_chat),
+                                    Modifier.size(20.dp),
+                                    tint = activeInk,
+                                )
+                            }
+                        }
+                        if (query.isNotBlank()) TextButton(
+                            onClick = onFuzzyChange,
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp)
+                                .semantics { stateDescription = if (fuzzy) ctx.getString(R.string.ui_contains_text) else ctx.getString(R.string.ui_match_words) },
+                        ) {
+                            Icon(Icons.Rounded.Tune, null, Modifier.size(14.dp)); Spacer(Modifier.width(6.dp))
+                            Text(if (fuzzy) ctx.getString(R.string.ui_contains_text) else ctx.getString(R.string.ui_match_words), style = MaterialTheme.typography.labelSmall)
+                        }
                     }
                 }
             }
@@ -448,8 +697,23 @@ internal fun ProjectNavigationSidebar(
                             }
                         }
                         if (recent.isEmpty() && grouped.pinned.isEmpty()) item {
-                            Text(uiContext.getString(R.string.ui_your_conversations_will_appear_here), Modifier.padding(20.dp),
-                                style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                            Column(
+                                Modifier
+                                    .fillParentMaxWidth()
+                                    .fillParentMaxHeight(0.86f)
+                                    .padding(horizontal = 32.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                GlassEmptyFolderMark(size = 160.dp)
+                                Spacer(Modifier.height(10.dp))
+                                Text(
+                                    uiContext.getString(R.string.ui_your_conversations_will_appear_here),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = mutedColor.copy(alpha = 0.88f),
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
                         }
                     }
                     if (short) item { Footer() }
@@ -473,7 +737,13 @@ private fun SidebarProjectRow(project: WorkProjectEntity, expanded: Boolean, pin
     val press = remember { MutableInteractionSource() }
     // The row rounds off and tints while its chats are open, and the chevron turns with a spring.
     val corner by animateDpAsState(if (expanded || selected) 22.dp else 12.dp, expressiveSpatialSpec(), label = "project row shape")
-    val fill by animateColorAsState(if (selected) scheme.secondaryContainer else if (expanded) scheme.surfaceContainerHigh else scheme.surface,
+    val darkRow = isLiquidDarkTheme()
+    val fill by animateColorAsState(
+        when {
+            selected -> if (darkRow) Color.White.copy(alpha = 0.10f) else scheme.secondaryContainer
+            expanded -> if (darkRow) Color.White.copy(alpha = 0.05f) else scheme.surfaceContainerHigh
+            else -> Color.Transparent
+        },
         expressiveEffectsSpec(), label = "project row color")
     val turn by androidx.compose.animation.core.animateFloatAsState(if (expanded) 90f else 0f, expressiveSpatialSpec(), label = "project chevron")
     val shape = RoundedCornerShape(corner.coerceAtLeast(0.dp))
@@ -522,22 +792,20 @@ private fun SidebarProjectRow(project: WorkProjectEntity, expanded: Boolean, pin
 @Composable
 private fun SidebarSectionHeader(label: String, expanded: Boolean, onClick: (() -> Unit)?) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) HorizontalDivider(
-        Modifier.padding(horizontal = 18.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = .24f))
     val contents: @Composable () -> Unit = {
-        Row(Modifier.fillMaxWidth().heightIn(min = if (onClick == null) 40.dp else 44.dp).padding(start = 24.dp, end = 18.dp, top = 6.dp),
+        Row(Modifier.fillMaxWidth().heightIn(min = if (onClick == null) 34.dp else 40.dp).padding(start = 20.dp, end = 16.dp, top = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if (label == uiContext.getString(R.string.ui_pinned)) {
                 Icon(Icons.Outlined.PushPin, null, Modifier.size(13.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(6.dp))
             }
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (onClick != null) Icon(if (expanded) Icons.Outlined.KeyboardArrowDown else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                null, Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium,
+                color = LiquidGlassTokens.mutedContent(isLiquidDarkTheme()))
+            if (onClick != null) Icon(if (expanded) Icons.Outlined.KeyboardArrowDown else Icons.Rounded.ChevronRight,
+                null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
-    if (onClick == null) contents() else Surface(onClick = onClick, color = MaterialTheme.colorScheme.surface,
+    if (onClick == null) contents() else Surface(onClick = onClick, color = Color.Transparent,
         modifier = Modifier.semantics { contentDescription = uiContext.getString(R.string.ui_chats_extra87, (label).toString()); stateDescription = if (expanded) uiContext.getString(R.string.ui_expanded) else uiContext.getString(R.string.ui_collapsed) }) { contents() }
 }
 
@@ -552,7 +820,13 @@ private fun SidebarWorkspaceHeader(workspace: ProjectEntity?, count: Int, open: 
     val name = workspace?.name ?: uiContext.getString(R.string.sidebar_workspace_other)
     val turn by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, expressiveSpatialSpec(), label = "workspace chevron")
     val corner by animateDpAsState(if (open) 14.dp else 22.dp, expressiveSpatialSpec(), label = "workspace row shape")
-    val fill by animateColorAsState(if (holdsSelection) scheme.secondaryContainer else if (open) scheme.surface else scheme.surfaceContainer,
+    val darkWs = isLiquidDarkTheme()
+    val fill by animateColorAsState(
+        when {
+            holdsSelection -> if (darkWs) Color.White.copy(alpha = 0.10f) else scheme.secondaryContainer
+            open -> Color.Transparent
+            else -> if (darkWs) Color.White.copy(alpha = 0.04f) else scheme.surfaceContainer
+        },
         expressiveEffectsSpec(), label = "workspace row color")
     val badgeShape = RoundedCornerShape(4.dp)
     val icon = when (workspace?.kind) {
@@ -604,14 +878,23 @@ private fun SidebarChatRow(chat: SessionEntity, selected: Boolean, pinned: Boole
         com.bekode.app.data.ConversationConfig.decode(chat.conversationJson).draftText.isNotBlank()
     }
     val active = (selecting && checked) || (!selecting && selected)
-    val rowColor by animateColorAsState(if (active) scheme.secondaryContainer
-        else if (focused) scheme.surfaceContainerHigh else scheme.surface, expressiveEffectsSpec(), label = "Chat selection")
-    val rowCorner by animateDpAsState(if (active) 28.dp else 16.dp, androidx.compose.animation.core.spring(0.65f, 500f), label = "Chat row shape")
+    val dark = isLiquidDarkTheme()
+    val rowColor by animateColorAsState(
+        when {
+            active -> if (dark) Color.White.copy(alpha = 0.10f) else scheme.secondaryContainer
+            focused -> scheme.onSurface.copy(alpha = 0.05f)
+            else -> Color.Transparent
+        },
+        expressiveEffectsSpec(),
+        label = "Chat selection",
+    )
+    val rowCorner by animateDpAsState(if (active) 16.dp else 14.dp, androidx.compose.animation.core.spring(0.70f, 560f), label = "Chat row shape")
     val rowShape = RoundedCornerShape(rowCorner)
-    Row(Modifier.fillMaxWidth().padding(start = if (indented) 30.dp else 10.dp, end = 10.dp, top = 2.dp, bottom = 2.dp)) {
-        if (indented) Box(Modifier.width(1.dp).height(56.dp).background(scheme.outlineVariant))
-        Row(Modifier.weight(1f).padding(start = if (indented) 5.dp else 0.dp)
-            .background(rowColor, rowShape),
+    Row(Modifier.fillMaxWidth().padding(start = if (indented) 26.dp else 12.dp, end = 12.dp, top = 1.dp, bottom = 1.dp)) {
+        if (indented) Box(Modifier.width(1.dp).height(50.dp).background(scheme.onSurface.copy(alpha = 0.08f)))
+        Row(Modifier.weight(1f).padding(start = if (indented) 6.dp else 0.dp)
+            .background(rowColor, rowShape)
+            .then(if (active) Modifier.border(0.8.dp, if (dark) Color.White.copy(alpha = 0.12f) else scheme.outlineVariant, rowShape) else Modifier),
             verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).expressivePressFeedback(press).clip(rowShape).secondaryClick(onActions).pointerHoverIcon(PointerIcon.Hand)
                 .onFocusChanged { focused = it.isFocused }.onPreviewKeyEvent { event ->

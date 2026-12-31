@@ -287,7 +287,9 @@ internal fun ToolGroupCard(
                 ExpandChevron(expanded, if (expanded) uiContext.getString(R.string.ui_collapse) else uiContext.getString(R.string.ui_expand))
             },
         )
-        OutcomeStrip(outcomes, Modifier.padding(start = 60.dp, end = 16.dp, bottom = 14.dp))
+        if (expanded || failedCount > 0 || anyRunning) {
+            OutcomeStrip(outcomes, Modifier.padding(start = 52.dp, end = 16.dp, bottom = 8.dp))
+        }
         calls.filter { it.name != "read_image" && !com.bekode.app.browser.BrowserToolActivity.isBrowserTool(it.name) }
             .flatMap { results[it.id]?.images.orEmpty() }
             .takeIf { it.isNotEmpty() }?.let { imgs ->
@@ -394,7 +396,9 @@ internal fun TurnActivityCard(
                 }
             },
         )
-        if (outcomes.isNotEmpty()) OutcomeStrip(outcomes, Modifier.padding(start = 60.dp, end = 16.dp, bottom = 14.dp))
+        if (outcomes.isNotEmpty() && (expanded || failedCount > 0)) {
+            OutcomeStrip(outcomes, Modifier.padding(start = 52.dp, end = 16.dp, bottom = 8.dp))
+        }
         AnimatedVisibility(
             expanded,
             enter = expandVertically(animationSpec = bouncySpec()) + fadeIn(defaultEffectsSpec()),

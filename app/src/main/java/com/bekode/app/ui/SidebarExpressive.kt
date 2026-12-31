@@ -64,6 +64,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.bekode.app.ui.common.LiquidGlassTokens
+import com.bekode.app.ui.common.isLiquidDarkTheme
+import com.bekode.app.ui.common.liquidGlass
 import com.bekode.app.ui.theme.HarnessGlassMode
 import com.bekode.app.ui.theme.LocalHarnessGlass
 import com.bekode.app.ui.theme.harnessGlass
@@ -71,10 +74,8 @@ import com.bekode.app.ui.theme.harnessGlass
 internal data class SegmentOption(val label: String, val icon: ImageVector? = null)
 
 /**
- * Segmented switch with one pill that slides to the chosen option. The leading
- * edge moves on a stiffer spring than the trailing edge, so the pill stretches
- * toward its target and settles, the way Material 3 Expressive indicators move.
- * The pill is drawn in the draw phase: animating it never recomposes the row.
+ * Segmented Liquid Glass pill with a sliding translucent capsule and a short
+ * centered periwinkle-ice bottom underline under the active option.
  */
 @Composable
 internal fun SlidingSegmentedControl(
@@ -83,33 +84,35 @@ internal fun SlidingSegmentedControl(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    height: Dp = 48.dp,
+    height: Dp = 46.dp,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
+    val dark = isLiquidDarkTheme()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val count = options.size.coerceAtLeast(1)
     var previous by remember { mutableIntStateOf(selectedIndex) }
     val forward = selectedIndex >= previous
     LaunchedEffect(selectedIndex) { previous = selectedIndex }
-    val fast = spring<Float>(dampingRatio = 0.7f, stiffness = 900f)
-    val slow = spring<Float>(dampingRatio = 0.78f, stiffness = 320f)
+    val fast = spring<Float>(dampingRatio = 0.74f, stiffness = 920f)
+    val slow = spring<Float>(dampingRatio = 0.80f, stiffness = 360f)
     val start by animateFloatAsState(selectedIndex.toFloat(), if (forward) slow else fast, label = "segment start")
     val end by animateFloatAsState(selectedIndex + 1f, if (forward) fast else slow, label = "segment end")
-    val pill = scheme.secondaryContainer
+    val activeBrush = LiquidGlassTokens.activePillBrush(dark)
+    val indicatorColor = LiquidGlassTokens.activeIndicator(dark)
+    val innerRim = if (dark) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.08f)
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
-            .harnessGlass(scheme.surfaceContainerHigh, CircleShape)
-            .padding(4.dp),
+            .liquidGlass(CircleShape)
+            .padding(2.dp),
     ) {
         val narrow = maxWidth < 170.dp * LocalDensity.current.fontScale
         if (narrow) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 options.forEachIndexed { index, option ->
                     val active = index == selectedIndex
-                    val tone by animateColorAsState(if (active) pill else Color.Transparent, label = "segment stack")
-                    SegmentLabel(option, active, enabled, Modifier.fillMaxWidth().height(height - 8.dp).background(tone, CircleShape)) {
+                    val tone by animateColorAsState(if (active) scheme.onSurface.copy(alpha = 0.10f) else Color.Transparent, label = "segment stack")
+                    SegmentLabel(option, active, enabled, Modifier.fillMaxWidth().height(height - 4.dp).background(tone, CircleShape)) {
                         if (!active) onSelect(index)
                     }
                 }
@@ -118,16 +121,34 @@ internal fun SlidingSegmentedControl(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(height - 8.dp)
+                    .height(height - 4.dp)
                     .drawBehind {
                         val segment = size.width / count
                         val left = (if (rtl) count - end else start) * segment
                         val right = (if (rtl) count - start else end) * segment
+                        val pillW = (right - left).coerceAtLeast(0f)
+                        val radius = CornerRadius(size.height / 2f)
                         drawRoundRect(
-                            pill,
+                            brush = activeBrush,
                             topLeft = Offset(left, 0f),
-                            size = Size((right - left).coerceAtLeast(0f), size.height),
-                            cornerRadius = CornerRadius(size.height / 2f),
+                            size = Size(pillW, size.height),
+                            cornerRadius = radius,
+                        )
+                        drawRoundRect(
+                            color = innerRim,
+                            topLeft = Offset(left, 0f),
+                            size = Size(pillW, size.height),
+                            cornerRadius = radius,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 0.8.dp.toPx()),
+                        )
+                        val lineW = (pillW * 0.28f).coerceIn(28.dp.toPx(), 54.dp.toPx())
+                        val lineH = 2.5.dp.toPx()
+                        val lineLeft = left + (pillW - lineW) / 2f
+                        drawRoundRect(
+                            color = indicatorColor,
+                            topLeft = Offset(lineLeft, size.height - lineH + 0.5.dp.toPx()),
+                            size = Size(lineW, lineH),
+                            cornerRadius = CornerRadius(lineH / 2f),
                         )
                     },
             ) {
@@ -143,12 +164,16 @@ internal fun SlidingSegmentedControl(
 @Composable
 private fun SegmentLabel(option: SegmentOption, active: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
+    val dark = isLiquidDarkTheme()
     val content by animateColorAsState(
-        if (active) scheme.onSecondaryContainer else scheme.onSurfaceVariant, tween(220), label = "segment content",
+        if (active) (if (dark) Color(0xFFF3F6FF) else scheme.onSurface)
+        else LiquidGlassTokens.mutedContent(dark),
+        tween(200),
+        label = "segment content",
     )
     val press = remember { MutableInteractionSource() }
     val pressed by press.collectIsPressedAsState()
-    val squish by animateFloatAsState(if (pressed) 0.94f else 1f, spring(0.6f, 700f), label = "segment press")
+    val squish by animateFloatAsState(if (pressed) 0.96f else 1f, spring(0.65f, 760f), label = "segment press")
     Row(
         modifier
             .clip(CircleShape)
@@ -161,7 +186,7 @@ private fun SegmentLabel(option: SegmentOption, active: Boolean, enabled: Boolea
     ) {
         option.icon?.let {
             Icon(it, null, Modifier.size(18.dp), tint = content)
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(7.dp))
         }
         Text(
             option.label,
@@ -209,39 +234,40 @@ internal fun SidebarToolTile(
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val dark = isLiquidDarkTheme()
     val press = remember { MutableInteractionSource() }
     val pressed by press.collectIsPressedAsState()
-    val corner by animateDpAsState(if (pressed) 26.dp else if (selected) 22.dp else 16.dp, spring(0.6f, 600f), label = "tile corner")
-    val squish by animateFloatAsState(if (pressed) 0.95f else 1f, spring(0.6f, 700f), label = "tile press")
-    val fill by animateColorAsState(if (selected) scheme.secondaryContainer else scheme.surfaceContainerHighest, label = "tile fill")
+    val corner by animateDpAsState(if (pressed) 18.dp else 14.dp, spring(0.65f, 650f), label = "tile corner")
+    val squish by animateFloatAsState(if (pressed) 0.96f else 1f, spring(0.65f, 760f), label = "tile press")
     val shape = RoundedCornerShape(corner)
+    val accent = LiquidGlassTokens.activeIndicator(dark)
+    val textColor = if (selected) (if (dark) Color(0xFFF3F6FF) else scheme.onSurface) else scheme.onSurface
     Row(
         modifier
             .graphicsLayer { scaleX = squish; scaleY = squish }
-            .clip(shape)
-            .harnessGlass(fill, shape)
+            .liquidGlass(shape, elevated = selected, strongBorder = selected, borderWidth = 0.8.dp)
             .clickable(press, ripple(color = scheme.primary), onClick = onClick)
             .semantics { this.selected = selected }
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 11.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(9.dp),
     ) {
         Box(
-            Modifier.size(30.dp).background(
-                if (selected) scheme.primary else scheme.surfaceContainerLow,
-                RoundedCornerShape(10.dp),
+            Modifier.size(28.dp).background(
+                if (selected) accent.copy(alpha = 0.22f) else scheme.onSurface.copy(alpha = 0.06f),
+                RoundedCornerShape(9.dp),
             ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, Modifier.size(16.dp), tint = if (selected) scheme.onPrimary else scheme.onSurfaceVariant)
+            Icon(icon, null, Modifier.size(16.dp), tint = if (selected) accent else scheme.onSurfaceVariant)
         }
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium,
-                color = if (selected) scheme.onSecondaryContainer else scheme.onSurface,
+                color = textColor,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             subtitle?.let {
-                Text(it, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant,
+                Text(it, style = MaterialTheme.typography.labelSmall, color = LiquidGlassTokens.mutedContent(dark),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

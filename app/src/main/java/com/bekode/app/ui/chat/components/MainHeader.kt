@@ -10,6 +10,7 @@ import com.bekode.app.ui.theme.HarnessGlassSurface as Surface
 import com.bekode.app.ui.common.ExpressiveDropdownMenu as DropdownMenu
 import com.bekode.app.ui.common.ExpressiveDropdownMenuItem as DropdownMenuItem
 
+import com.bekode.app.ui.common.liquidGlass
 import com.bekode.app.ui.common.localizedOption
 import com.bekode.app.ui.common.localizedThinkingOption
 import androidx.compose.material.icons.filled.Add
@@ -172,10 +173,11 @@ internal fun MainHeader(
                         .padding(horizontal = if (glass) 0.dp else 10.dp),
                 ) {
                     val headerBtnColors = androidx.compose.material3.IconButtonDefaults.iconButtonColors(
-                        containerColor = scheme.surfaceContainerHigh,
+                        containerColor = Color.Transparent,
                         contentColor = scheme.onSurface,
                     )
-                    ExpressiveIconButton(glassChrome = true, onClick = onOpenDrawer, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = Modifier.size(38.dp)) {
+                    val headerBtnMod = Modifier.size(38.dp).liquidGlass(androidx.compose.foundation.shape.CircleShape)
+                    ExpressiveIconButton(glassChrome = false, onClick = onOpenDrawer, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = headerBtnMod) {
                         Icon(painterResource(R.drawable.ic_chat_menu), contentDescription = uiContext.getString(R.string.ui_open_navigation), modifier = Modifier.size(18.dp))
                     }
                     Spacer(Modifier.width(6.dp))
@@ -196,7 +198,7 @@ internal fun MainHeader(
 
                     // Workspace files explorer, migrated here from the drawer;
                     // workspace switching itself lives inside the file manager.
-                    if (!conversation.isChat) ExpressiveIconButton(glassChrome = true, onClick = onOpenFiles, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = Modifier.size(38.dp)) {
+                    if (!conversation.isChat) ExpressiveIconButton(glassChrome = false, onClick = onOpenFiles, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = headerBtnMod) {
                         Icon(
                             painterResource(R.drawable.ic_chat_folder),
                             modifier = Modifier.size(18.dp),
@@ -205,7 +207,7 @@ internal fun MainHeader(
                         )
                     }
                     if (!conversation.isChat) Spacer(Modifier.width(6.dp))
-                    if (!conversation.isChat) ExpressiveIconButton(glassChrome = true, onClick = onOpenGitHub, enabled = canOpenGitHub, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = Modifier.size(38.dp)) {
+                    if (!conversation.isChat) ExpressiveIconButton(glassChrome = false, onClick = onOpenGitHub, enabled = canOpenGitHub, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = headerBtnMod) {
                         Icon(painterResource(R.drawable.ic_github), contentDescription = uiContext.getString(R.string.ui_open_github),
                             modifier = Modifier.size(18.dp))
                     }
@@ -216,7 +218,7 @@ internal fun MainHeader(
                         Spacer(Modifier.width(4.dp))
                     }
                     Box {
-                        ExpressiveIconButton(glassChrome = true, onClick = { menu = true }, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = Modifier.size(38.dp)) {
+                        ExpressiveIconButton(glassChrome = false, onClick = { menu = true }, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = headerBtnMod) {
                             Icon(painterResource(R.drawable.ic_chat_ellipsis_vertical), contentDescription = uiContext.getString(R.string.ui_more_options), modifier = Modifier.size(18.dp))
                         }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

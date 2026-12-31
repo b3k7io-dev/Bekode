@@ -30,7 +30,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -91,7 +91,7 @@ internal fun InlineActivityRow(
         WorkState.Running -> scheme.primary
         else -> scheme.onSurfaceVariant
     }
-    val turn by animateFloatAsState(if (expanded) 180f else 0f, fastEffectsSpec(), label = "activity chevron")
+    val turn by animateFloatAsState(if (expanded) 90f else 0f, fastEffectsSpec(), label = "activity chevron")
     val status = when (state) {
         WorkState.Failed -> context.getString(R.string.ui_failed_64)
         WorkState.Waiting, WorkState.Running -> context.getString(R.string.chat_working)
@@ -99,17 +99,17 @@ internal fun InlineActivityRow(
     }
     Column(modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 30.dp).clip(RoundedCornerShape(6.dp))
+            Modifier.fillMaxWidth().heightIn(min = 28.dp).clip(RoundedCornerShape(10.dp))
                 .then(if (content != null) Modifier.clickable(role = Role.Button,
                     onClickLabel = context.getString(if (expanded) R.string.ui_collapse else R.string.ui_expand), onClick = onToggle) else Modifier)
                 .semantics { status?.let { stateDescription = it } }
-                .padding(horizontal = 6.dp, vertical = 4.dp),
+                .padding(horizontal = 6.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            Icon(icon, null, Modifier.size(15.dp), tint = tint)
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val titleStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+            Icon(icon, null, Modifier.size(14.dp), tint = tint)
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                val titleStyle = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium)
                 Box(Modifier.weight(1f, fill = false)) {
                     if (animateTitle) AnimatedContent(title, transitionSpec = {
                         (slideInVertically(tween(260)) { it } + fadeIn(tween(220))) togetherWith
@@ -120,17 +120,17 @@ internal fun InlineActivityRow(
                 // Some titles already quote their detail ("Run ls -la"); never say it twice.
                 val extra = detail?.trim()?.takeIf { it.isNotEmpty() && !title.contains(it.removeSuffix("…").take(16)) }
                 if (extra != null) Text(extra, Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.bodySmall.let { if (detailMono) it.copy(fontFamily = FontFamily.Monospace) else it },
-                    color = scheme.onSurfaceVariant.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    style = MaterialTheme.typography.labelSmall.let { if (detailMono) it.copy(fontFamily = FontFamily.Monospace) else it },
+                    color = scheme.onSurfaceVariant.copy(alpha = 0.72f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (count != null && count > 1) Text("$count", style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant, modifier = Modifier.clip(RoundedCornerShape(4.dp))
-                    .background(scheme.surfaceContainerHigh).padding(horizontal = 5.dp, vertical = 1.dp))
+                color = scheme.onSurfaceVariant, modifier = Modifier.clip(RoundedCornerShape(6.dp))
+                    .background(scheme.onSurface.copy(alpha = 0.08f)).padding(horizontal = 5.dp, vertical = 1.dp))
             if (state == WorkState.Failed) Text(context.getString(R.string.ui_failed_64),
                 style = MaterialTheme.typography.labelSmall, color = scheme.error)
             trailing?.invoke()
-            if (content != null) Icon(Icons.Filled.KeyboardArrowDown, null,
-                Modifier.size(18.dp).graphicsLayer { rotationZ = turn }, tint = scheme.onSurfaceVariant.copy(alpha = 0.7f))
+            if (content != null) Icon(Icons.Rounded.ChevronRight, null,
+                Modifier.size(16.dp).graphicsLayer { rotationZ = turn }, tint = scheme.onSurfaceVariant.copy(alpha = 0.65f))
         }
         if (always != null) Column(Modifier.padding(start = 34.dp, top = 2.dp, bottom = 4.dp), content = always)
         if (content != null) AnimatedVisibility(

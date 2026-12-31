@@ -4,7 +4,7 @@ import com.bekode.app.ui.theme.HarnessGlassSurface as Surface
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -39,21 +39,21 @@ internal fun ConversationSectionSwitcher(
         options = kinds.map { kind ->
             com.bekode.app.ui.SegmentOption(
                 stringResource(if (kind == ConversationKind.CODE) R.string.conversation_code else R.string.conversation_chat),
-                if (kind == ConversationKind.CODE) Icons.Outlined.Code else Icons.Outlined.ChatBubbleOutline,
+                if (kind == ConversationKind.CODE) Icons.Rounded.Code else Icons.Outlined.ChatBubbleOutline,
             )
         },
         selectedIndex = kinds.indexOf(shown).coerceAtLeast(0),
         onSelect = { shown = kinds[it]; onSelect(kinds[it]) },
         enabled = enabled,
-        height = 52.dp,
-        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+        height = 46.dp,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
     )
 }
 
 @Composable
 internal fun ConversationModeLabel(config: ConversationConfig, workspaceName: String? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Icon(if (config.isChat) Icons.Outlined.ChatBubbleOutline else Icons.Outlined.Code, null,
+        Icon(if (config.isChat) Icons.Outlined.ChatBubbleOutline else Icons.Rounded.Code, null,
             Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         val section = stringResource(if (config.isChat) R.string.conversation_chat else R.string.conversation_code)
         val detail = workspaceName?.takeIf { !config.isChat && it.isNotBlank() }
