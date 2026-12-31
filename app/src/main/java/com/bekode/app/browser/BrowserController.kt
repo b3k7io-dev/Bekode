@@ -241,7 +241,7 @@ class BrowserController(
     }
 
     private fun findHostWindow(view: View): Window? {
-        offscreen.windowFor(view)?.let { return it }
+        (view as? WebView)?.let { offscreen.windowFor(it)?.let { w -> return w } }
         var ctx: Context? = view.context
         while (ctx is ContextWrapper) {
             if (ctx is Activity) return ctx.window
