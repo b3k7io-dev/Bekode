@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/assets/icon.svg" alt="Bekode logo" width="128">
+<img src=".github/assets/icon.png" alt="Bekode logo" width="128">
 
 # Bekode
 
