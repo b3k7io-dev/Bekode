@@ -2,9 +2,11 @@ name: Release Build
 
 # Builds the release APK (:app:assembleRelease) on workflow_dispatch or on a
 # v* tag push. Uses the same toolchain steps as the working "Debug build"
-# workflow: the runner's preinstalled Android SDK + explicit pinned NDK install
-# (android-actions/setup-android broke the previous run). Unit tests run but do
-# not block the APK build.
+# workflow: the runner's preinstalled Android SDK (which already ships the
+# Android 37 platform + build-tools) plus the pinned NDK install. Note that
+# "platforms;android-37" does not exist in Google's SDK repository (API 37 is
+# published as android-37.0/37.1/37.2), so it must not be passed to sdkmanager.
+# Unit tests run but do not block the APK build.
 
 on:
   push:
@@ -45,13 +47,13 @@ jobs:
 
       # The runner image does not ship the NDK version pinned in
       # app/build.gradle.kts (27.2.12479018) and AGP refuses to configure
-      # without it; platform 37 + build-tools are installed explicitly so the
-      # release build never depends on auto-download.
-      - name: Install SDK platform, build-tools & pinned NDK
+      # without it; the build also pins CMake 3.22.1, which the image lacks.
+      # The Android 37 platform and build-tools come preinstalled on the runner.
+      - name: Install pinned NDK and CMake
         run: |
           SDK_MANAGER="${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDK_MANAGER" --licenses > /dev/null || true
-          "$SDK_MANAGER" --install "platforms;android-37" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+          "$SDK_MANAGER" --install "ndk;27.2.12479018" "cmake;3.22.1"
 
       - name: Install Vulkan shader compiler
         run: sudo apt-get update && sudo apt-get install -y glslc
