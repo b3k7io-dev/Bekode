@@ -7,15 +7,15 @@ import androidx.compose.ui.unit.dp
 /**
  * Balanced Antigravity corner-radius scale:
  * - extraSmall: 6.dp (inline code chips, micro badges)
- * - small: 10.dp (compact buttons, inputs, icon tiles)
- * - medium: 14.dp (code blocks, diffs, inline cards)
- * - large: 18.dp (grouped settings cards, dialogs, bubbles)
- * - extraLarge: 24.dp (floating composer pill, bottom sheets)
+ * - small: 12.dp (compact buttons, inputs, icon tiles)
+ * - medium: 16.dp (code blocks, diffs, inline cards)
+ * - large: 22.dp (grouped settings cards, dialogs, bubbles)
+ * - extraLarge: 28.dp (floating composer pill, bottom sheets)
  */
 val HarnessShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(24.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )

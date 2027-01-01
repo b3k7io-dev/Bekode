@@ -372,8 +372,8 @@ internal fun ProjectNavigationSidebar(
             }
         }
     }
-    // Deep midnight obsidian backdrop with lightweight silk waves (zero GPU blur).
-    val drawerShape = if (glass) RoundedCornerShape(32.dp) else androidx.compose.ui.graphics.RectangleShape
+    // Deep palette-aware backdrop with lightweight silk waves (zero GPU blur).
+    val drawerShape = if (glass) RoundedCornerShape(32.dp) else RoundedCornerShape(28.dp)
     androidx.compose.material3.Surface(
         color = Color.Transparent,
         contentColor = scheme.onSurface,
@@ -739,7 +739,7 @@ private fun SidebarProjectRow(project: WorkProjectEntity, expanded: Boolean, pin
     var menu by remember { mutableStateOf(false) }
     val press = remember { MutableInteractionSource() }
     // The row rounds off and tints while its chats are open, and the chevron turns with a spring.
-    val corner by animateDpAsState(if (expanded || selected) 22.dp else 12.dp, expressiveSpatialSpec(), label = "project row shape")
+    val corner by animateDpAsState(if (expanded || selected) 22.dp else 18.dp, expressiveSpatialSpec(), label = "project row shape")
     val darkRow = isLiquidDarkTheme()
     val fill by animateColorAsState(
         when {
@@ -768,7 +768,7 @@ private fun SidebarProjectRow(project: WorkProjectEntity, expanded: Boolean, pin
                     style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1)
             }
             if (pinned) Icon(Icons.Outlined.PushPin, null, Modifier.size(12.dp), tint = scheme.onSurfaceVariant)
-            Text(count.toString(), Modifier.background(scheme.surfaceContainerHighest, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
+            Text(count.toString(), Modifier.background(scheme.surfaceContainerHighest, RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
                 style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
         }
         Box {
@@ -831,7 +831,7 @@ private fun SidebarWorkspaceHeader(workspace: ProjectEntity?, count: Int, open: 
             else -> if (darkWs) Color.White.copy(alpha = 0.04f) else scheme.surfaceContainer
         },
         expressiveEffectsSpec(), label = "workspace row color")
-    val badgeShape = RoundedCornerShape(4.dp)
+    val badgeShape = RoundedCornerShape(8.dp)
     val icon = when (workspace?.kind) {
         "APP" -> Icons.Outlined.PhoneAndroid
         "SSH" -> Icons.Outlined.Dns
@@ -861,7 +861,7 @@ private fun SidebarWorkspaceHeader(workspace: ProjectEntity?, count: Int, open: 
                 (androidx.compose.animation.slideOutVertically(expressiveSpatialSpec()) { -it } + androidx.compose.animation.fadeOut(expressiveEffectsSpec()))
         }, label = "workspace count") { shown ->
             Text(shown.toString(), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant,
-                modifier = Modifier.background(scheme.surfaceContainerHighest, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 1.dp))
+                modifier = Modifier.background(scheme.surfaceContainerHighest, RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 1.dp))
         }
     }
 }
@@ -891,13 +891,13 @@ private fun SidebarChatRow(chat: SessionEntity, selected: Boolean, pinned: Boole
         expressiveEffectsSpec(),
         label = "Chat selection",
     )
-    val rowCorner by animateDpAsState(if (active) 16.dp else 14.dp, androidx.compose.animation.core.spring(0.70f, 560f), label = "Chat row shape")
+    val rowCorner by animateDpAsState(if (active) 20.dp else 18.dp, androidx.compose.animation.core.spring(0.70f, 560f), label = "Chat row shape")
     val rowShape = RoundedCornerShape(rowCorner)
     Row(Modifier.fillMaxWidth().padding(start = if (indented) 26.dp else 12.dp, end = 12.dp, top = 1.dp, bottom = 1.dp)) {
         if (indented) Box(Modifier.width(1.dp).height(50.dp).background(scheme.onSurface.copy(alpha = 0.08f)))
         Row(Modifier.weight(1f).padding(start = if (indented) 6.dp else 0.dp)
             .background(rowColor, rowShape)
-            .then(if (active) Modifier.border(0.8.dp, if (dark) Color.White.copy(alpha = 0.12f) else scheme.outlineVariant, rowShape) else Modifier),
+            .then(if (active) Modifier.border(0.9.dp, if (dark) scheme.primary.copy(alpha = 0.52f) else scheme.outline.copy(alpha = 0.58f), rowShape) else Modifier),
             verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).expressivePressFeedback(press).clip(rowShape).secondaryClick(onActions).pointerHoverIcon(PointerIcon.Hand)
                 .onFocusChanged { focused = it.isFocused }.onPreviewKeyEvent { event ->

@@ -15,7 +15,15 @@ import com.bekode.app.ui.common.localizedOption
 import com.bekode.app.ui.common.localizedThinkingOption
 import androidx.compose.material.icons.filled.Add
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,6 +69,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInWindow
@@ -177,17 +186,20 @@ internal fun MainHeader(
                         containerColor = Color.Transparent,
                         contentColor = scheme.onSurface,
                     )
-                    val groupBg = scheme.surfaceContainer.copy(alpha = 0.78f)
-                    val dividerColor = scheme.outlineVariant.copy(alpha = 0.30f)
+                    val groupBg = scheme.surfaceContainerHigh.copy(alpha = 0.85f)
+                    val groupBorder = scheme.outlineVariant.copy(alpha = 0.55f)
+                    val dividerColor = scheme.outlineVariant.copy(alpha = 0.45f)
+                    val buttonShape = RoundedCornerShape(14.dp)
                     ExpressiveIconButton(
                         glassChrome = false,
                         onClick = onOpenDrawer,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = buttonShape,
                         colors = headerBtnColors,
                         modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(groupBg, RoundedCornerShape(12.dp)),
+                            .size(44.dp)
+                            .clip(buttonShape)
+                            .background(groupBg, buttonShape)
+                            .border(0.9.dp, groupBorder, buttonShape),
                     ) {
                         Icon(painterResource(R.drawable.ic_chat_menu), contentDescription = uiContext.getString(R.string.ui_open_navigation), modifier = Modifier.size(18.dp))
                     }
@@ -205,6 +217,10 @@ internal fun MainHeader(
                                     { thinkingMenu = it }, onSetThinking, onPickModel, thinkingResolved, busy, onCustomizeThinking, onSetCustomThinking, onAddThinkingLevel)
                             }
                         }
+                        if (busy) {
+                            Spacer(Modifier.width(6.dp))
+                            HeaderAgentBusyDot(color = scheme.primary)
+                        }
                     }
 
                     if (conversation.isChat) {
@@ -212,15 +228,15 @@ internal fun MainHeader(
                         SearchDepthControl(searchDepth, onSetSearchDepth)
                         Spacer(Modifier.width(6.dp))
                     }
-                    // Unified compact action group: Files | GitHub | More (no harsh circles or glass rims).
-                    val actionGroupShape = RoundedCornerShape(12.dp)
+                    // Unified compact action group: Files | GitHub | More (visible fill + crisp 0.9dp rim).
                     Box {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
-                                .height(40.dp)
-                                .clip(actionGroupShape)
-                                .background(groupBg, actionGroupShape),
+                                .height(44.dp)
+                                .clip(buttonShape)
+                                .background(groupBg, buttonShape)
+                                .border(0.9.dp, groupBorder, buttonShape),
                         ) {
                             if (!conversation.isChat) {
                                 ExpressiveIconButton(
@@ -228,7 +244,7 @@ internal fun MainHeader(
                                     onClick = onOpenFiles,
                                     shape = RoundedCornerShape(0.dp),
                                     colors = headerBtnColors,
-                                    modifier = Modifier.size(width = 40.dp, height = 40.dp),
+                                    modifier = Modifier.size(width = 44.dp, height = 44.dp),
                                 ) {
                                     Icon(
                                         painterResource(R.drawable.ic_chat_folder),
@@ -237,14 +253,14 @@ internal fun MainHeader(
                                         tint = scheme.onSurfaceVariant,
                                     )
                                 }
-                                Box(Modifier.width(0.5.dp).height(18.dp).background(dividerColor))
+                                Box(Modifier.width(0.6.dp).height(18.dp).background(dividerColor))
                                 ExpressiveIconButton(
                                     glassChrome = false,
                                     onClick = onOpenGitHub,
                                     enabled = canOpenGitHub,
                                     shape = RoundedCornerShape(0.dp),
                                     colors = headerBtnColors,
-                                    modifier = Modifier.size(width = 40.dp, height = 40.dp),
+                                    modifier = Modifier.size(width = 44.dp, height = 44.dp),
                                 ) {
                                     Icon(
                                         painterResource(R.drawable.ic_github),
@@ -252,14 +268,14 @@ internal fun MainHeader(
                                         modifier = Modifier.size(18.dp),
                                     )
                                 }
-                                Box(Modifier.width(0.5.dp).height(18.dp).background(dividerColor))
+                                Box(Modifier.width(0.6.dp).height(18.dp).background(dividerColor))
                             }
                             ExpressiveIconButton(
                                 glassChrome = false,
                                 onClick = { menu = true },
                                 shape = RoundedCornerShape(0.dp),
                                 colors = headerBtnColors,
-                                modifier = Modifier.size(width = 40.dp, height = 40.dp),
+                                modifier = Modifier.size(width = 44.dp, height = 44.dp),
                             ) {
                                 Icon(painterResource(R.drawable.ic_chat_ellipsis_vertical), contentDescription = uiContext.getString(R.string.ui_more_options), modifier = Modifier.size(18.dp))
                             }
@@ -439,6 +455,51 @@ internal fun MainHeader(
             }
         }
         if (!glass) HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.5f))
+    }
+}
+
+@Composable
+private fun HeaderAgentBusyDot(color: Color, modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val motion = remember(context) {
+        runCatching {
+            android.provider.Settings.Global.getFloat(
+                context.contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            ) > 0f
+        }.getOrDefault(true)
+    }
+    val pulse = if (motion) {
+        val transition = rememberInfiniteTransition(label = "Header agent glow")
+        transition.animateFloat(
+            initialValue = 0.55f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1600, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "Header agent glow pulse",
+        ).value
+    } else {
+        0.9f
+    }
+    Canvas(modifier.size(16.dp)) {
+        val radius = size.minDimension / 2f
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(color.copy(alpha = 0.34f * pulse), Color.Transparent),
+                center = center,
+                radius = radius,
+            ),
+            radius = radius,
+            center = center,
+        )
+        drawCircle(
+            color = color.copy(alpha = (0.65f + 0.35f * pulse).coerceAtMost(1f)),
+            radius = 4.dp.toPx() * (0.94f + 0.10f * pulse),
+            center = center,
+        )
     }
 }
 

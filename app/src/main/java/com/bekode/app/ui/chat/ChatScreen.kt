@@ -17,6 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.bekode.app.R
 import com.bekode.app.ui.chat.components.ChatAppearance
+import com.bekode.app.ui.common.liquidAmbientBackdrop
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -206,8 +207,11 @@ fun ChatScreen(
         })
         val conversation by viewModel.state.collectAsStateWithLifecycle()
         com.bekode.app.ui.theme.HarnessCanvasBackdrop(appearance.harnessCanvas, conversation.conversation.isChat, Modifier.fillMaxSize()) {
-        ChatScreenContent(viewModel, onOpenDrawer, onOpenFile, onNewChat, onOpenTerminal,
-            onOpenFiles, onOpenSubagent, onOpenSettings, onNavigateToSession, searchMessageId, onSelectSection, onNavigateToMessage)
+            if (!com.bekode.app.ui.theme.LocalHarnessCanvasVisible.current) {
+                Box(Modifier.fillMaxSize().liquidAmbientBackdrop())
+            }
+            ChatScreenContent(viewModel, onOpenDrawer, onOpenFile, onNewChat, onOpenTerminal,
+                onOpenFiles, onOpenSubagent, onOpenSettings, onNavigateToSession, searchMessageId, onSelectSection, onNavigateToMessage)
         }
     }
 }

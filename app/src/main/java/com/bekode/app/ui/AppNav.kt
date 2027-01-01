@@ -1282,7 +1282,7 @@ internal fun MessageHitRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 14.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(16.dp))
             .combinedClickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 9.dp),
     ) {

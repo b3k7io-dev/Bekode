@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -35,114 +36,175 @@ import androidx.compose.ui.unit.dp
 /**
  * Lightweight, zero-blur "Liquid Glass" visual tokens and modifiers.
  *
- * Uses pure vertical alpha gradients and 1dp specular hairline strokes instead
- * of RenderEffect / offscreen blurs so scrolling stays smooth on entry-level GPUs.
+ * Uses translucent palette-derived gradients, a top-left specular gleam,
+ * soft inner bottom shading, a light shadow backing, and a thin
+ * primary->outline rim instead of RenderEffect / offscreen blurs so
+ * scrolling stays smooth on entry-level GPUs.
  */
 object LiquidGlassTokens {
-    val DarkGround = Color(0xFF07080C)
-    val DarkGlowUpper = Color(0xFF1A2036)
-    val DarkWaveBack = Color(0xFF0F1320)
-    val DarkWaveFront = Color(0xFF131726)
-    val DarkActiveIndicator = Color(0xFF8DA2FB)
-    val LightActiveIndicator = Color(0xFF256BCE)
-    val DarkMutedText = Color(0xFF8B92A5)
-    val LightMutedText = Color(0xFF5D6678)
-
+    @Composable
     fun activeIndicator(dark: Boolean): Color =
-        if (dark) DarkActiveIndicator else LightActiveIndicator
+        MaterialTheme.colorScheme.primary
 
+    @Composable
     fun mutedContent(dark: Boolean): Color =
-        if (dark) DarkMutedText else LightMutedText
+        MaterialTheme.colorScheme.onSurfaceVariant
 
-    fun fillBrush(dark: Boolean, elevated: Boolean = false): Brush =
-        if (dark) {
-            if (elevated) {
-                Brush.verticalGradient(
-                    listOf(Color(0xD8212738), Color(0xE6131722))
-                )
-            } else {
-                Brush.verticalGradient(
-                    listOf(Color(0xA31B2030), Color(0xB80F131C))
-                )
-            }
+    @Composable
+    fun fillBrush(dark: Boolean, elevated: Boolean = false): Brush {
+        val scheme = MaterialTheme.colorScheme
+        return if (dark) {
+            val baseTop = if (elevated) scheme.surfaceContainerHigh else scheme.surfaceContainer
+            val baseBottom = if (elevated) scheme.surfaceContainer else scheme.surface
+            val top = lerp(baseTop, scheme.onSurface, if (elevated) 0.09f else 0.06f)
+                .copy(alpha = if (elevated) 0.80f else 0.66f)
+            val bottom = lerp(baseBottom, Color.Black, 0.14f)
+                .copy(alpha = if (elevated) 0.86f else 0.76f)
+            Brush.verticalGradient(listOf(top, bottom))
         } else {
-            if (elevated) {
-                Brush.verticalGradient(
-                    listOf(Color(0xF5FFFFFF), Color(0xF2EEF2F9))
-                )
-            } else {
-                Brush.verticalGradient(
-                    listOf(Color(0xDCFFFFFF), Color(0xD4F0F4FA))
-                )
-            }
+            val top = lerp(scheme.surfaceContainerLowest, Color.White, 0.35f)
+                .copy(alpha = if (elevated) 0.90f else 0.76f)
+            val bottom = (if (elevated) scheme.surfaceContainerLow else scheme.surfaceContainer)
+                .copy(alpha = if (elevated) 0.82f else 0.68f)
+            Brush.verticalGradient(listOf(top, bottom))
         }
+    }
 
-    fun activePillBrush(dark: Boolean): Brush =
-        if (dark) {
-            Brush.verticalGradient(
-                listOf(Color(0x28FFFFFF), Color(0x10FFFFFF))
-            )
-        } else {
-            Brush.verticalGradient(
-                listOf(Color(0xFFFFFFFF), Color(0xFFE7ECF6))
-            )
-        }
-
-    fun borderBrush(dark: Boolean, strong: Boolean = false): Brush =
-        if (dark) {
+    @Composable
+    fun activePillBrush(dark: Boolean): Brush {
+        val scheme = MaterialTheme.colorScheme
+        return if (dark) {
             Brush.verticalGradient(
                 listOf(
-                    Color.White.copy(alpha = if (strong) 0.08f else 0.05f),
-                    Color.White.copy(alpha = if (strong) 0.04f else 0.02f),
-                )
+                    lerp(scheme.onSurface, scheme.primary, 0.18f).copy(alpha = 0.22f),
+                    scheme.primary.copy(alpha = 0.08f),
+                ),
             )
         } else {
             Brush.verticalGradient(
                 listOf(
-                    Color.Black.copy(alpha = if (strong) 0.07f else 0.05f),
-                    Color.Black.copy(alpha = if (strong) 0.04f else 0.02f),
-                )
+                    scheme.surfaceContainerLowest.copy(alpha = 0.96f),
+                    lerp(scheme.surfaceContainerLow, scheme.primaryContainer, 0.35f).copy(alpha = 0.90f),
+                ),
             )
         }
+    }
+
+    @Composable
+    fun borderBrush(dark: Boolean, strong: Boolean = false): Brush {
+        val scheme = MaterialTheme.colorScheme
+        val start = scheme.primary.copy(
+            alpha = if (strong) (if (dark) 0.56f else 0.48f) else (if (dark) 0.30f else 0.24f),
+        )
+        val mid = scheme.onSurface.copy(
+            alpha = if (strong) (if (dark) 0.18f else 0.12f) else (if (dark) 0.10f else 0.07f),
+        )
+        val end = scheme.outline.copy(
+            alpha = if (strong) (if (dark) 0.44f else 0.38f) else (if (dark) 0.24f else 0.18f),
+        )
+        return Brush.linearGradient(listOf(start, mid, end))
+    }
 }
 
 @Composable
 fun isLiquidDarkTheme(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
 /**
- * Applies a calm translucent matte fill with a barely visible hairline edge (zero GPU blur).
+ * Applies a depth-layered translucent glass surface with zero RenderEffect/blur:
+ * subtle elevation backing, translucent fill gradient, top highlight wash,
+ * top-left specular gleam, soft bottom inner edge shadow, and a thin
+ * primary->outline gradient rim.
  */
 @Composable
 fun Modifier.liquidGlass(
     shape: Shape,
     elevated: Boolean = false,
     strongBorder: Boolean = false,
-    borderWidth: Dp = 0.5.dp,
+    borderWidth: Dp = 0.85.dp,
+    depth: Boolean = true,
 ): Modifier {
     val dark = isLiquidDarkTheme()
+    val scheme = MaterialTheme.colorScheme
+    val fill = LiquidGlassTokens.fillBrush(dark, elevated)
+    val rim = LiquidGlassTokens.borderBrush(dark, strongBorder)
+    val topWashColor = if (dark) {
+        scheme.onSurface.copy(alpha = if (elevated) 0.11f else 0.08f)
+    } else {
+        Color.White.copy(alpha = if (elevated) 0.52f else 0.36f)
+    }
+    val gleamColor = if (dark) {
+        lerp(Color.White, scheme.primary, 0.20f).copy(alpha = if (elevated) 0.20f else 0.13f)
+    } else {
+        Color.White.copy(alpha = if (elevated) 0.58f else 0.42f)
+    }
+    val innerShadowColor = Color.Black.copy(
+        alpha = if (dark) (if (elevated) 0.30f else 0.22f) else (if (elevated) 0.09f else 0.06f),
+    )
     return this
-        .clip(shape)
-        .background(LiquidGlassTokens.fillBrush(dark, elevated), shape)
-        .border(borderWidth, LiquidGlassTokens.borderBrush(dark, strongBorder), shape)
+        .graphicsLayer {
+            shadowElevation = if (depth) (if (elevated) 3.dp else 1.5.dp).toPx() else 0f
+            this.shape = shape
+            clip = true
+        }
+        .drawWithCache {
+            val w = size.width.coerceAtLeast(1f)
+            val h = size.height.coerceAtLeast(1f)
+            val topHighlight = Brush.verticalGradient(
+                colors = listOf(topWashColor, Color.Transparent),
+                startY = 0f,
+                endY = h * 0.46f,
+            )
+            val specularGleam = if (depth) {
+                Brush.radialGradient(
+                    colors = listOf(gleamColor, Color.Transparent),
+                    center = Offset(w * 0.18f, h * 0.06f),
+                    radius = (maxOf(w, h) * 0.72f).coerceAtLeast(1f),
+                )
+            } else {
+                null
+            }
+            val bottomInnerShadow = if (depth) {
+                Brush.verticalGradient(
+                    colors = listOf(Color.Transparent, innerShadowColor),
+                    startY = h * 0.68f,
+                    endY = h,
+                )
+            } else {
+                null
+            }
+            onDrawBehind {
+                drawRect(brush = fill)
+                drawRect(brush = topHighlight)
+                if (specularGleam != null) drawRect(brush = specularGleam)
+                if (bottomInnerShadow != null) drawRect(brush = bottomInnerShadow)
+            }
+        }
+        .border(borderWidth, rim, shape)
 }
 
 /**
- * Deep midnight obsidian backdrop with soft silk-indigo waves matching the Bekode Liquid Glass style.
- * Drawn in a single lightweight pass with no offscreen compositing.
+ * Palette-aware ambient backdrop with soft translucent silk waves and radial light.
+ * Derived strictly from MaterialTheme.colorScheme so MONOCHROME stays neutral grey
+ * and accented palettes carry a subtle tint without harsh neon saturation.
+ * Drawn in a single lightweight pass with no offscreen compositing or blur.
  */
 @Composable
 fun Modifier.liquidAmbientBackdrop(): Modifier {
     val dark = isLiquidDarkTheme()
     val scheme = MaterialTheme.colorScheme
     val bgColor = scheme.background
+    val primary = scheme.primary
+    val secondary = scheme.secondary
+    val waveBackBase = lerp(scheme.surfaceContainer, primary, if (dark) 0.07f else 0.06f)
+    val waveFrontBase = lerp(scheme.surfaceContainerHigh, secondary, if (dark) 0.06f else 0.05f)
     return this.drawWithCache {
         val w = size.width
         val h = size.height
         if (dark) {
             val upperGlow = Brush.radialGradient(
-                colors = listOf(LiquidGlassTokens.DarkGlowUpper.copy(alpha = 0.78f), Color.Transparent),
-                center = Offset(w * 0.78f, h * 0.08f),
-                radius = (w * 1.1f).coerceAtLeast(1f),
+                colors = listOf(primary.copy(alpha = 0.17f), Color.Transparent),
+                center = Offset(w * 0.80f, h * 0.08f),
+                radius = (w * 1.12f).coerceAtLeast(1f),
             )
             val upperWave = Path().apply {
                 moveTo(0f, h * 0.22f)
@@ -153,8 +215,8 @@ fun Modifier.liquidAmbientBackdrop(): Modifier {
             }
             val upperWaveBrush = Brush.verticalGradient(
                 colors = listOf(
-                    LiquidGlassTokens.DarkWaveBack.copy(alpha = 0.68f),
-                    LiquidGlassTokens.DarkGround.copy(alpha = 0.05f),
+                    waveBackBase.copy(alpha = 0.62f),
+                    bgColor.copy(alpha = 0.04f),
                 ),
                 startY = h * 0.12f,
                 endY = h * 0.72f,
@@ -168,19 +230,19 @@ fun Modifier.liquidAmbientBackdrop(): Modifier {
             }
             val lowerWaveBrush = Brush.verticalGradient(
                 colors = listOf(
-                    LiquidGlassTokens.DarkWaveFront.copy(alpha = 0.62f),
-                    LiquidGlassTokens.DarkGround,
+                    waveFrontBase.copy(alpha = 0.52f),
+                    bgColor,
                 ),
                 startY = h * 0.44f,
                 endY = h,
             )
             val bottomGlow = Brush.radialGradient(
-                colors = listOf(Color(0xFF1A2238).copy(alpha = 0.42f), Color.Transparent),
+                colors = listOf(secondary.copy(alpha = 0.11f), Color.Transparent),
                 center = Offset(w * 0.5f, h * 0.96f),
-                radius = (w * 0.78f).coerceAtLeast(1f),
+                radius = (w * 0.80f).coerceAtLeast(1f),
             )
             onDrawBehind {
-                drawRect(LiquidGlassTokens.DarkGround)
+                drawRect(bgColor)
                 drawRect(brush = upperGlow)
                 drawPath(path = upperWave, brush = upperWaveBrush)
                 drawPath(path = lowerWave, brush = lowerWaveBrush)
@@ -188,9 +250,14 @@ fun Modifier.liquidAmbientBackdrop(): Modifier {
             }
         } else {
             val upperGlow = Brush.radialGradient(
-                colors = listOf(Color(0xFFDCE8FA).copy(alpha = 0.55f), Color.Transparent),
-                center = Offset(w * 0.8f, h * 0.08f),
-                radius = (w * 1.1f).coerceAtLeast(1f),
+                colors = listOf(primary.copy(alpha = 0.11f), Color.Transparent),
+                center = Offset(w * 0.82f, h * 0.08f),
+                radius = (w * 1.12f).coerceAtLeast(1f),
+            )
+            val upperLeftGlow = Brush.radialGradient(
+                colors = listOf(secondary.copy(alpha = 0.07f), Color.Transparent),
+                center = Offset(w * 0.14f, h * 0.24f),
+                radius = (w * 0.82f).coerceAtLeast(1f),
             )
             val wave = Path().apply {
                 moveTo(0f, h * 0.58f)
@@ -200,13 +267,17 @@ fun Modifier.liquidAmbientBackdrop(): Modifier {
                 close()
             }
             val waveBrush = Brush.verticalGradient(
-                colors = listOf(Color(0xFFE7EEF9).copy(alpha = 0.65f), bgColor),
+                colors = listOf(
+                    waveBackBase.copy(alpha = 0.62f),
+                    bgColor,
+                ),
                 startY = h * 0.48f,
                 endY = h,
             )
             onDrawBehind {
                 drawRect(bgColor)
                 drawRect(brush = upperGlow)
+                drawRect(brush = upperLeftGlow)
                 drawPath(path = wave, brush = waveBrush)
             }
         }
@@ -264,7 +335,7 @@ internal fun DrawScope.drawBekodeMark(
 
 /**
  * Translucent frosted glass folder emblem with an orbital ring and embedded Bekode "B" mark,
- * used as the calm empty state on the sidebar/home view.
+ * used as the calm empty state on the sidebar/home view. Colors follow MaterialTheme.colorScheme.
  */
 @Composable
 fun GlassEmptyFolderMark(
@@ -272,17 +343,19 @@ fun GlassEmptyFolderMark(
     size: Dp = 156.dp,
 ) {
     val dark = isLiquidDarkTheme()
-    val strokeTop = if (dark) Color.White.copy(alpha = 0.28f) else Color(0xFF4C5D7A).copy(alpha = 0.30f)
-    val strokeBottom = if (dark) Color(0xFF7B90C4).copy(alpha = 0.22f) else Color(0xFF3B8CEC).copy(alpha = 0.18f)
-    val fillTop = if (dark) Color(0xFF283047).copy(alpha = 0.42f) else Color(0xFFDCE6F7).copy(alpha = 0.60f)
-    val fillBottom = if (dark) Color(0xFF0E121D).copy(alpha = 0.62f) else Color(0xFFF3F6FC).copy(alpha = 0.72f)
-    val backTab = if (dark) Color(0xFF1E2436).copy(alpha = 0.46f) else Color(0xFFD2DDF2).copy(alpha = 0.56f)
-    val orbitColor = if (dark) Color(0xFF6B7BA6).copy(alpha = 0.36f) else Color(0xFF537FC4).copy(alpha = 0.26f)
-    val markBrush = if (dark) {
-        Brush.verticalGradient(listOf(Color(0xFF8C97B2).copy(alpha = 0.75f), Color(0xFF5F6A86).copy(alpha = 0.58f)))
-    } else {
-        Brush.verticalGradient(listOf(Color(0xFF4A6FA5).copy(alpha = 0.72f), Color(0xFF256BCE).copy(alpha = 0.52f)))
-    }
+    val scheme = MaterialTheme.colorScheme
+    val strokeTop = if (dark) scheme.onSurface.copy(alpha = 0.28f) else scheme.outline.copy(alpha = 0.42f)
+    val strokeBottom = scheme.primary.copy(alpha = if (dark) 0.26f else 0.22f)
+    val fillTop = lerp(scheme.surfaceContainerHigh, scheme.primary, 0.08f).copy(alpha = if (dark) 0.48f else 0.62f)
+    val fillBottom = scheme.surfaceContainerLowest.copy(alpha = if (dark) 0.62f else 0.74f)
+    val backTab = lerp(scheme.surfaceContainer, scheme.secondary, 0.06f).copy(alpha = if (dark) 0.50f else 0.58f)
+    val orbitColor = lerp(scheme.outline, scheme.primary, 0.35f).copy(alpha = if (dark) 0.36f else 0.28f)
+    val markBrush = Brush.verticalGradient(
+        listOf(
+            scheme.onSurfaceVariant.copy(alpha = if (dark) 0.80f else 0.76f),
+            lerp(scheme.onSurfaceVariant, scheme.primary, 0.32f).copy(alpha = if (dark) 0.60f else 0.56f),
+        ),
+    )
 
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width

@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -520,10 +521,30 @@ private fun ChatActivityGlyph(name: String?, live: Boolean, motion: Boolean) {
     var blink = 1f
     var blinkAlpha = 1f
     var lookX = 0f
+    var glowAlpha = if (live) 0.85f else 0f
+    var glowScale = 1f
     if (animated) {
         // lucide-animated (MIT) loops: sparkles hop then blink, search lifts and settles,
         // code nudges side to side, and the reading eyes scan a line then blink.
         val transition = rememberInfiniteTransition(label = "Chat activity orbit")
+        glowAlpha = transition.animateFloat(
+            initialValue = 0.55f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1800, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "Chat glow alpha",
+        ).value
+        glowScale = transition.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.04f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1800, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "Chat glow scale",
+        ).value
         angle = transition.animateFloat(0f, 360f, infiniteRepeatable(tween(2200, easing = LinearEasing)), label = "Chat orbit rotation").value
         sparkleHop = transition.animateFloat(0f, 0f, infiniteRepeatable(keyframes {
             durationMillis = 3000
@@ -590,9 +611,41 @@ private fun ChatActivityGlyph(name: String?, live: Boolean, motion: Boolean) {
             0f at 2200
         }), label = "Chat eye scan").value
     }
-    Box(Modifier.size(28.dp).background(scheme.surfaceContainerHigh.copy(alpha = .65f), CircleShape), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier
+            .size(28.dp)
+            .graphicsLayer {
+                scaleX = glowScale
+                scaleY = glowScale
+            },
+        contentAlignment = Alignment.Center,
+    ) {
         if (live) Canvas(Modifier.fillMaxSize()) {
-            drawArc(scheme.onSurfaceVariant.copy(alpha = .35f), angle - 90f, 95f, false,
+            val haloRadius = size.minDimension * 0.78f
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(scheme.primary.copy(alpha = 0.25f * glowAlpha), Color.Transparent),
+                    center = center,
+                    radius = haloRadius,
+                ),
+                radius = haloRadius,
+                center = center,
+            )
+            drawCircle(
+                color = scheme.primary.copy(alpha = 0.24f * glowAlpha),
+                radius = size.minDimension / 2f - 0.6.dp.toPx(),
+                center = center,
+                style = Stroke(width = 0.9.dp.toPx()),
+            )
+        }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(scheme.surfaceContainerHigh.copy(alpha = if (live) 0.80f else 0.65f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+        if (live) Canvas(Modifier.fillMaxSize()) {
+            drawArc(scheme.primary.copy(alpha = 0.65f * glowAlpha), angle - 90f, 95f, false,
                 topLeft = Offset(1.dp.toPx(), 1.dp.toPx()), size = size.copy(width = size.width - 2.dp.toPx(), height = size.height - 2.dp.toPx()),
                 style = Stroke(1.3.dp.toPx(), cap = StrokeCap.Round))
         }
@@ -630,6 +683,7 @@ private fun ChatActivityGlyph(name: String?, live: Boolean, motion: Boolean) {
                 }
             }
         }
+        }
     }
 }
 
@@ -662,24 +716,45 @@ private fun activityLabel(name: String, running: Boolean): String = stringResour
 @Composable
 internal fun ChatShimmerText(text: String, running: Boolean, style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.labelLarge) {
     val scheme = MaterialTheme.colorScheme
-    if (!running) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val motion = remember(context) {
+        runCatching {
+            android.provider.Settings.Global.getFloat(
+                context.contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            ) > 0f
+        }.getOrDefault(true)
+    }
+    if (!running || !motion) {
         Text(
             text,
             style = style,
-            color = scheme.onSurfaceVariant,
+            color = if (running) scheme.primary else scheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         return
     }
     val transition = rememberInfiniteTransition(label = "Chat activity")
-    val x by transition.animateFloat(-180f, 650f,
-        infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart), label = "Chat text shimmer")
+    val x by transition.animateFloat(
+        initialValue = -180f,
+        targetValue = 650f,
+        animationSpec = infiniteRepeatable(
+            tween(1400, easing = FastOutSlowInEasing),
+            RepeatMode.Restart,
+        ),
+        label = "Chat text shimmer",
+    )
     Text(
         text,
-        style = style.copy(brush = Brush.linearGradient(
-            listOf(scheme.onSurfaceVariant, scheme.onSurface, scheme.onSurfaceVariant),
-            start = Offset(x, 0f), end = Offset(x + 160f, 0f))),
+        style = style.copy(
+            brush = Brush.linearGradient(
+                listOf(scheme.primary, scheme.onSurface, scheme.primary),
+                start = Offset(x, 0f),
+                end = Offset(x + 180f, 0f),
+            ),
+        ),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )

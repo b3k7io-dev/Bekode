@@ -60,7 +60,9 @@ fun SidebarBrandLogo(opened: Boolean, size: Dp, modifier: Modifier = Modifier, d
     val dark = isLiquidDarkTheme()
     val scheme = MaterialTheme.colorScheme
     val accent = LiquidGlassTokens.activeIndicator(dark)
-    val glyphColor = if (dark) Color(0xFFF3F6FF) else scheme.primary
+    val glyphColor = if (dark) scheme.onSurface else scheme.primary
+    val tileFill = LiquidGlassTokens.fillBrush(dark, elevated = true)
+    val tileBorder = LiquidGlassTokens.borderBrush(dark, strong = true)
     Box(modifier.size(size).semantics { description?.let { contentDescription = it } }
         .drawBehind {
             // Subtle ripple ring as the tile settles in.
@@ -85,11 +87,11 @@ fun SidebarBrandLogo(opened: Boolean, size: Dp, modifier: Modifier = Modifier, d
         Canvas(Modifier.matchParentSize()) {
             val corner = CornerRadius(this.size.minDimension * 0.30f)
             drawRoundRect(
-                brush = LiquidGlassTokens.fillBrush(dark, elevated = true),
+                brush = tileFill,
                 cornerRadius = corner,
             )
             drawRoundRect(
-                brush = LiquidGlassTokens.borderBrush(dark, strong = true),
+                brush = tileBorder,
                 cornerRadius = corner,
                 style = Stroke(width = 1.dp.toPx()),
             )
