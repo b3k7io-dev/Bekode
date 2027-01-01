@@ -1,5 +1,0 @@
-{
-  "name": "Bekode",
-  "description": "Imported b3k7io-dev/Bekode Android repository served with a minimal read-only Node.js dev server.",
-  "requestFramePermissions": []
-}
