@@ -68,27 +68,27 @@ class ThemeColorDeviceTest {
                             }
                         }
                     } }
-                    scrollTo("Ocean")
-                    click("Ocean")
-                    await { observed.get()?.primary == ThemePalette.OCEAN.colorScheme(false).primary }
+                    scrollTo("Red")
+                    click("Red")
+                    await { observed.get()?.primary == ThemePalette.RED.colorScheme(false).primary }
                     assertFalse(repository.settings.first().dynamicColor)
-                    assertEquals(ThemePalette.OCEAN, SettingsRepository(context).settings.first().colorPalette)
-                    scrollTo("Teal")
-                    click("Teal")
-                    await { observed.get()?.primary == ThemePalette.TEAL.colorScheme(false).primary }
-                    await { choice("Teal").let { it.isSelected || it.isChecked } }
+                    assertEquals(ThemePalette.RED, SettingsRepository(context).settings.first().colorPalette)
+                    scrollTo("Green")
+                    click("Green")
+                    await { observed.get()?.primary == ThemePalette.GREEN.colorScheme(false).primary }
+                    await { choice("Green").let { it.isSelected || it.isChecked } }
                     scrollTo("Wallpaper colors", forward = false)
                     if (android.os.Build.VERSION.SDK_INT >= 31) {
                         click("Wallpaper colors")
                         await { runBlocking { repository.settings.first().dynamicColor } && observed.get()?.primary == expectedWallpaper.get()?.primary }
                         click("Wallpaper colors")
-                        await { observed.get()?.primary == ThemePalette.TEAL.colorScheme(false).primary }
+                        await { observed.get()?.primary == ThemePalette.GREEN.colorScheme(false).primary }
                     }
                     for (mode in listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.AMOLED)) {
                         repository.setThemeMode(mode)
                         await {
                             val scheme = observed.get()
-                            scheme?.primary == ThemePalette.TEAL.colorScheme(mode != ThemeMode.LIGHT).primary &&
+                            scheme?.primary == ThemePalette.GREEN.colorScheme(mode != ThemeMode.LIGHT).primary &&
                                 (mode != ThemeMode.AMOLED || scheme.surface == androidx.compose.ui.graphics.Color.Black)
                         }
                         SystemClock.sleep(350)
@@ -98,9 +98,9 @@ class ThemeColorDeviceTest {
             }
             // The same portable restore path used by backups includes both color preferences.
             val selected = repository.settings.first()
-            repository.setColorPalette(ThemePalette.CORAL)
+            repository.setColorPalette(ThemePalette.YELLOW)
             repository.restorePortable(selected)
-            assertEquals(ThemePalette.TEAL, repository.settings.first().colorPalette)
+            assertEquals(ThemePalette.GREEN, repository.settings.first().colorPalette)
             assertFalse(repository.settings.first().dynamicColor)
         } finally {
             repository.setColorPalette(saved.colorPalette)

@@ -92,15 +92,15 @@ object LiquidGlassTokens {
         if (dark) {
             Brush.verticalGradient(
                 listOf(
-                    Color.White.copy(alpha = if (strong) 0.24f else 0.16f),
-                    Color.White.copy(alpha = if (strong) 0.09f else 0.05f),
+                    Color.White.copy(alpha = if (strong) 0.08f else 0.05f),
+                    Color.White.copy(alpha = if (strong) 0.04f else 0.02f),
                 )
             )
         } else {
             Brush.verticalGradient(
                 listOf(
-                    Color.Black.copy(alpha = if (strong) 0.13f else 0.09f),
-                    Color.Black.copy(alpha = if (strong) 0.06f else 0.04f),
+                    Color.Black.copy(alpha = if (strong) 0.07f else 0.05f),
+                    Color.Black.copy(alpha = if (strong) 0.04f else 0.02f),
                 )
             )
         }
@@ -110,14 +110,14 @@ object LiquidGlassTokens {
 fun isLiquidDarkTheme(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
 /**
- * Applies a crisp translucent glass fill + 1dp specular hairline rim with zero GPU blur.
+ * Applies a calm translucent matte fill with a barely visible hairline edge (zero GPU blur).
  */
 @Composable
 fun Modifier.liquidGlass(
     shape: Shape,
     elevated: Boolean = false,
     strongBorder: Boolean = false,
-    borderWidth: Dp = 1.dp,
+    borderWidth: Dp = 0.5.dp,
 ): Modifier {
     val dark = isLiquidDarkTheme()
     return this

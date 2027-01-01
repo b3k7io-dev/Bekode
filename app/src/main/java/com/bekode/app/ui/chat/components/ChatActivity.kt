@@ -398,8 +398,8 @@ private fun ChatActivityRow(
             enter = fadeIn(tween(120)) + expandVertically(com.bekode.app.ui.theme.expressiveSpatialSpec()),
             exit = fadeOut(tween(100)) + shrinkVertically(com.bekode.app.ui.theme.expressiveSpatialSpec())) {
             CompositionLocalProvider(LocalActivityInteraction provides { following = false; userDragged = true }, LocalActivityDepth provides depth + 1) {
-                Surface(shape = RoundedCornerShape(if (inline) 16.dp else 20.dp), color = scheme.surfaceContainerLow,
-                    border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = .45f))) {
+                Surface(shape = RoundedCornerShape(if (inline) 16.dp else 20.dp), color = scheme.surfaceContainerLow.copy(alpha = .85f),
+                    border = BorderStroke(0.5.dp, scheme.outlineVariant.copy(alpha = .24f))) {
                     if (inline) Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) { inlineDetails!!() }
                     else Column {
                         ActivityScrollFrame(scroll, Modifier.fillMaxWidth().heightIn(max = if (compactPreview) 180.dp else detailHeight)) {

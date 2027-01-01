@@ -97,7 +97,7 @@ fun HarnessTheme(
             typography = HarnessTypography,
             shapes = HarnessShapes,
             motionScheme = MotionScheme.standard(),
-            content = { HarnessGlassRoot(glass, content) },
+            content = { HarnessGlassRoot(glass, isAmoled = themeMode == ThemeMode.AMOLED, content = content) },
         )
     }
 }

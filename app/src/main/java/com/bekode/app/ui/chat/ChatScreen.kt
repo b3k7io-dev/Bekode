@@ -1462,7 +1462,7 @@ private fun ChatScreenContent(
         },
     ) {
     Scaffold(
-        containerColor = if (com.bekode.app.ui.theme.LocalHarnessCanvasVisible.current) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surface,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
         topBar = {
             val currentProvider = state.activeProvider
@@ -1638,7 +1638,7 @@ private fun ChatScreenContent(
                 .padding(if (floatingGlass) PaddingValues(bottom = padding.calculateBottomPadding()) else padding)
                 // The keyboard height already covers the navigation bar, so imePadding below must not add it again (#127).
                 .consumeWindowInsets(padding)
-                .background(if (com.bekode.app.ui.theme.LocalHarnessCanvasVisible.current) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surface),
+                .background(androidx.compose.ui.graphics.Color.Transparent),
             contentAlignment = Alignment.TopCenter,
         ) {
             val chatLayout = com.bekode.app.ui.theme.LocalChatLayout.current

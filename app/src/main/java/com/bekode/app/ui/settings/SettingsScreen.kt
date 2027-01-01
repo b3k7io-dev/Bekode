@@ -2195,7 +2195,7 @@ private fun AppearanceSection(container: AppContainer, settings: AppSettings, sc
         scope.launch { container.settings.setWorkspaceLayout(it) }
     }
     SettingsPanel(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             SettingsAnchor(R.string.settings_anchor_theme) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(stringResource(R.string.settings_anchor_theme), style = MaterialTheme.typography.titleSmall)
@@ -2213,7 +2213,7 @@ private fun AppearanceSection(container: AppContainer, settings: AppSettings, sc
                     }
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
             SettingsAnchor(R.string.settings_anchor_dynamic_color) {
                 ThemeColorSection(
                     palette = settings.colorPalette, useWallpaper = settings.dynamicColor, themeMode = settings.themeMode,
@@ -2222,7 +2222,7 @@ private fun AppearanceSection(container: AppContainer, settings: AppSettings, sc
                     presetActive = settings.activeCustomPaletteId == null && !settings.harnessCanvas.adaptColors,
                 )
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
             SettingsAnchor(R.string.chat_layout_title) {
                 ChatLayoutSection(settings.chatLayout, container.settings)
             }

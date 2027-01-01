@@ -113,11 +113,11 @@ internal fun SettingsExpressiveTheme(content: @Composable () -> Unit) {
     }
 }
 
-/** Flat editorial panels use a crisp 1dp hairline border. */
+/** Calm matte panels use a barely visible 0.5dp hairline instead of harsh borders. */
 @Composable
 internal fun settingsPanelBorder(): androidx.compose.foundation.BorderStroke {
     val scheme = MaterialTheme.colorScheme
-    return androidx.compose.foundation.BorderStroke(1.dp, scheme.outlineVariant)
+    return androidx.compose.foundation.BorderStroke(0.5.dp, scheme.outlineVariant.copy(alpha = 0.24f))
 }
 
 /** Shape of row [index] of [count] in a segmented group. */
@@ -247,7 +247,7 @@ internal fun SettingsGroup(modifier: Modifier = Modifier, content: SettingsGroup
                 if (index < items.lastIndex) {
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
-                        color = scheme.outlineVariant.copy(alpha = 0.65f),
+                        color = scheme.outlineVariant.copy(alpha = 0.25f),
                     )
                 }
             }
@@ -379,12 +379,12 @@ internal fun Switch(
     thumbContent: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     colors: SwitchColors = SwitchDefaults.colors(
-        checkedThumbColor = Color.White,
+        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
         checkedTrackColor = MaterialTheme.colorScheme.primary,
         checkedBorderColor = Color.Transparent,
         uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
         uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        uncheckedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+        uncheckedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
     ),
     interactionSource: MutableInteractionSource? = null,
 ) = HarnessGlassSwitch(

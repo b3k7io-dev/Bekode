@@ -490,7 +490,7 @@ internal fun ToolResultImage(ref: ImageRef, previewHeight: androidx.compose.ui.u
                     else if (previewHeight != null) Modifier.heightIn(max = previewHeight) else Modifier)
                 .clip(RoundedCornerShape(6.dp))
                 .then(if (previewHeight != null) Modifier.clickable(onClickLabel = context.getString(R.string.ui_open_image)) { fullScreen = true } else Modifier)
-                .border(1.dp, scheme.outlineVariant, RoundedCornerShape(6.dp)),
+                .border(0.5.dp, scheme.outlineVariant.copy(alpha = 0.28f), RoundedCornerShape(6.dp)),
         )
         }
     }

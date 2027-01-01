@@ -267,7 +267,7 @@ internal fun SettingsPanel(modifier: Modifier = Modifier, content: @Composable C
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(SettingsOuterCorner),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.85f),
         border = settingsPanelBorder(),
     ) {
         Column(content = content)
@@ -331,15 +331,16 @@ internal fun ThemeChoice(
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(12.dp),
         color = fill,
-        contentColor = if (selected) colors.onSurface else colors.onSurface,
-        border = BorderStroke(1.dp, if (selected) colors.primary else colors.outlineVariant),
+        contentColor = colors.onSurface,
+        border = if (selected) BorderStroke(1.5.dp, colors.primary)
+            else BorderStroke(0.5.dp, colors.outlineVariant.copy(alpha = 0.28f)),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val swatch = when (mode) {
-                com.bekode.app.data.ThemeMode.LIGHT -> androidx.compose.ui.graphics.Color(0xFFF7F8FA)
-                com.bekode.app.data.ThemeMode.DARK -> androidx.compose.ui.graphics.Color(0xFF0A0B0E)
+                com.bekode.app.data.ThemeMode.LIGHT -> androidx.compose.ui.graphics.Color(0xFFF6F8FB)
+                com.bekode.app.data.ThemeMode.DARK -> androidx.compose.ui.graphics.Color(0xFF0F1115)
                 com.bekode.app.data.ThemeMode.AMOLED -> androidx.compose.ui.graphics.Color.Black
                 else -> colors.surfaceContainerHigh
             }

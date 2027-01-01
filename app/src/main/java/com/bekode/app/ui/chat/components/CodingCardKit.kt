@@ -248,21 +248,20 @@ internal fun CodeCard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
-    val dark = com.bekode.app.ui.common.isLiquidDarkTheme()
     val color by animateColorAsState(
         when {
             accent == WorkState.Failed -> scheme.errorContainer.copy(alpha = 0.28f)
-            accent == WorkState.Waiting -> if (dark) Color(0xCC1C2130) else scheme.surfaceContainerHigh
-            expanded -> if (dark) Color(0xC2171B28) else scheme.surfaceContainer
-            else -> if (dark) Color(0x9E121621) else scheme.surfaceContainerLow
+            accent == WorkState.Waiting -> scheme.surfaceContainerHigh.copy(alpha = 0.88f)
+            expanded -> scheme.surfaceContainer.copy(alpha = 0.85f)
+            else -> scheme.surfaceContainerLow.copy(alpha = 0.78f)
         },
         settleSpec(), label = "code card color",
     )
     val shape = RoundedCornerShape(if (expanded) expandedRadius else collapsedRadius)
-    val borderBrush = if (accent == WorkState.Failed) {
-        androidx.compose.ui.graphics.SolidColor(scheme.error.copy(alpha = 0.45f))
+    val borderColor = if (accent == WorkState.Failed) {
+        scheme.error.copy(alpha = 0.40f)
     } else {
-        com.bekode.app.ui.common.LiquidGlassTokens.borderBrush(dark)
+        scheme.outlineVariant.copy(alpha = 0.24f)
     }
     val layered = modifier.fillMaxWidth()
     if (onClick != null) {
@@ -270,7 +269,7 @@ internal fun CodeCard(
             onClick = onClick,
             shape = shape,
             color = color,
-            border = androidx.compose.foundation.BorderStroke(1.dp, borderBrush),
+            border = androidx.compose.foundation.BorderStroke(0.5.dp, borderColor),
             interactionSource = interaction,
             modifier = layered,
         ) {
@@ -280,7 +279,7 @@ internal fun CodeCard(
         Surface(
             shape = shape,
             color = color,
-            border = androidx.compose.foundation.BorderStroke(1.dp, borderBrush),
+            border = androidx.compose.foundation.BorderStroke(0.5.dp, borderColor),
             modifier = layered,
         ) { Column(content = content) }
     }

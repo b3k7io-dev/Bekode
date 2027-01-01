@@ -199,24 +199,52 @@ internal fun rememberGlassContentBackdrop(base: Backdrop?, content: Backdrop?, s
 
 /** Ambient wallpaper and popup captures stay separate, so glass never samples itself. */
 @Composable
-internal fun HarnessGlassRoot(style: HarnessGlassStyle, content: @Composable () -> Unit) {
+internal fun HarnessGlassRoot(
+    style: HarnessGlassStyle,
+    isAmoled: Boolean = false,
+    content: @Composable () -> Unit,
+) {
     val backdrop = if (style.mode != HarnessGlassMode.OFF) rememberLayerBackdrop() else null
     val scene = if (backdrop != null) rememberCaptureScene(demandDriven = true) else null
     val overlay = rememberGlassContentBackdrop(if (style.mode == HarnessGlassMode.LIQUID) scene?.background ?: backdrop else backdrop,
         scene, if (style.mode == HarnessGlassMode.LIQUID) .26f else 1f)
     val colors = MaterialTheme.colorScheme
     val accent = colors.primary
-    val secondary = colors.tertiary
     val surface = style.surface
+    val dark = surface.luminance() < .5f
+    val topGlowAlpha = when {
+        isAmoled -> .05f
+        dark -> .09f
+        else -> .06f
+    }
+    val gradientModifier = Modifier.fillMaxSize().drawWithCache {
+        val topWash = Brush.verticalGradient(
+            colors = listOf(
+                accent.copy(alpha = topGlowAlpha * .55f),
+                Color.Transparent,
+            ),
+            startY = 0f,
+            endY = size.height * .48f,
+        )
+        val topGlow = Brush.radialGradient(
+            colors = listOf(
+                accent.copy(alpha = topGlowAlpha),
+                Color.Transparent,
+            ),
+            center = Offset(size.width * .5f, -size.height * .06f),
+            radius = size.maxDimension * .78f,
+        )
+        onDrawBehind {
+            drawRect(surface)
+            drawRect(topWash)
+            drawRect(topGlow)
+        }
+    }
     Box(Modifier.fillMaxSize()) {
         if (backdrop != null) {
-            Box(Modifier.fillMaxSize().layerBackdrop(backdrop).drawWithCache {
-                val primaryGlow = Brush.radialGradient(listOf(accent.copy(alpha = .27f), Color.Transparent),
-                    center = Offset(size.width * .12f, size.height * .12f), radius = size.maxDimension * .7f)
-                val secondaryGlow = Brush.radialGradient(listOf(secondary.copy(alpha = .21f), Color.Transparent),
-                    center = Offset(size.width * .95f, size.height * .7f), radius = size.maxDimension * .6f)
-                onDrawBehind { drawRect(surface); drawRect(primaryGlow); drawRect(secondaryGlow) }
-            })
+            Box(gradientModifier.layerBackdrop(backdrop))
+        } else {
+            Box(gradientModifier)
         }
         CompositionLocalProvider(LocalHarnessGlass provides style,
             LocalHarnessGlassBackdrop provides backdrop,
@@ -250,8 +278,6 @@ internal fun Modifier.harnessGlass(color: Color, shape: Shape = RoundedCornerSha
         val centerTint = Brush.verticalGradient(
             0f to tint.copy(alpha = 0f), (if (centerOpacityFloor > 0f) .06f else .22f) to tint.copy(alpha = centerOpacity),
             (if (centerOpacityFloor > 0f) .94f else .78f) to tint.copy(alpha = centerOpacity), 1f to tint.copy(alpha = 0f))
-        val gloss = Brush.verticalGradient(0f to Color.White.copy(alpha = .10f),
-            .3f to Color.Transparent, .7f to Color.Transparent, 1f to Color.Black.copy(alpha = .06f))
         Modifier.drawBackdrop(
             backdrop = backdrop,
             exportedBackdrop = exportedBackdrop,
@@ -263,17 +289,13 @@ internal fun Modifier.harnessGlass(color: Color, shape: Shape = RoundedCornerSha
                         minOf(32.dp.toPx(), size.minDimension * .65f), depthEffect = true, chromaticAberration = size.minDimension <= 44.dp.toPx())
                 }
             },
-            highlight = { Highlight(width = if (liquid) 1.dp else .75f.dp, alpha = if (liquid) .85f else .3f,
-                style = if (outline is CornerBasedShape) HighlightStyle.Default() else HighlightStyle.Plain()) },
-            shadow = if (overlay) { { Shadow(radius = 12.dp, color = Color.Black.copy(alpha = .16f)) } } else null,
+            highlight = { Highlight(width = .5f.dp, alpha = if (liquid) .20f else .14f,
+                style = HighlightStyle.Plain()) },
+            shadow = if (overlay) { { Shadow(radius = 10.dp, color = Color.Black.copy(alpha = .12f)) } } else null,
             onDrawSurface = {
                 drawRect(fill)
                 if (liquid && (!colored || centerOpacityFloor > 0f)) {
-                    // Keep the lens edges clear while giving foreground text a calmer backing.
                     drawRect(centerTint)
-                }
-                if (liquid) {
-                    drawRect(gloss)
                 }
             },
         ).clip(outline)
@@ -282,8 +304,8 @@ internal fun Modifier.harnessGlass(color: Color, shape: Shape = RoundedCornerSha
 
 @Composable
 internal fun Modifier.harnessGlassBar(color: Color): Modifier =
-    if (LocalHarnessGlass.current.mode == HarnessGlassMode.OFF) background(color)
-    else harnessGlassChrome(color, RoundedCornerShape(28.dp))
+    if (LocalHarnessGlass.current.mode == HarnessGlassMode.OFF) background(color.copy(alpha = .85f))
+    else harnessGlassChrome(color.copy(alpha = .85f), RoundedCornerShape(20.dp))
 
 @Composable
 internal fun Modifier.harnessGlassChrome(color: Color, shape: Shape, centerOpacityFloor: Float = 0f): Modifier = harnessGlass(color, shape,

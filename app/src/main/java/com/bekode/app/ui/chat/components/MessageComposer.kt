@@ -487,39 +487,31 @@ internal fun MessageComposer(
         }
     }
 
-    val darkComposer = com.bekode.app.ui.common.isLiquidDarkTheme()
     val focusedRing = ringAlpha.coerceIn(0f, 1f)
-    val glassFill = com.bekode.app.ui.common.LiquidGlassTokens.fillBrush(darkComposer, elevated = true)
-    val outlineBrush = if (focusedRing > 0.05f) {
-        androidx.compose.ui.graphics.SolidColor(
-            androidx.compose.ui.graphics.lerp(
-                scheme.outlineVariant,
-                scheme.primary.copy(alpha = 0.78f),
-                focusedRing,
-            )
-        )
-    } else {
-        com.bekode.app.ui.common.LiquidGlassTokens.borderBrush(darkComposer, strong = true)
-    }
-    val pillShape = RoundedCornerShape(26.dp)
+    val composerFill = scheme.surfaceContainer.copy(alpha = 0.88f)
+    val outlineColor = androidx.compose.ui.graphics.lerp(
+        scheme.outlineVariant.copy(alpha = 0.28f),
+        scheme.primary.copy(alpha = 0.55f),
+        focusedRing,
+    )
+    val pillShape = RoundedCornerShape(24.dp)
     if (!desktop) {
         Column(
             modifier.fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp)
                 .testTag("message-composer")
-                .shadow(elevation = 6.dp, shape = pillShape, clip = false)
                 .clip(pillShape)
-                .background(glassFill, pillShape)
-                .border(1.dp, outlineBrush, pillShape),
+                .background(composerFill, pillShape)
+                .border(0.5.dp, outlineColor, pillShape),
         ) { composerContent() }
     } else {
-        val desktopShape = RoundedCornerShape(22.dp)
+        val desktopShape = RoundedCornerShape(20.dp)
         Column(
             modifier.fillMaxWidth()
                 .padding(horizontal = if (desktopInput) 12.dp else 16.dp, vertical = if (desktopInput) 6.dp else 8.dp)
                 .clip(desktopShape)
-                .background(glassFill, desktopShape)
-                .border(1.dp, outlineBrush, desktopShape),
+                .background(composerFill, desktopShape)
+                .border(0.5.dp, outlineColor, desktopShape),
         ) { composerContent() }
     }
 }

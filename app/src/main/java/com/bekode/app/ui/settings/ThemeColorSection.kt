@@ -2,17 +2,12 @@ package com.bekode.app.ui.settings
 
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -21,11 +16,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bekode.app.R
 import com.bekode.app.data.ThemeMode
@@ -33,7 +30,7 @@ import com.bekode.app.data.ThemePalette
 import com.bekode.app.ui.theme.amoledSurfaces
 import com.bekode.app.ui.theme.colorScheme
 import com.bekode.app.ui.theme.expressiveEffectsSpec
-import com.bekode.app.ui.theme.expressiveSpatialSpec
+import java.util.Locale
 
 @Composable
 internal fun ThemeColorSection(
@@ -51,64 +48,115 @@ internal fun ThemeColorSection(
     val wallpaper = if (wallpaperAvailable) {
         if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else palette.colorScheme(dark)
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(Modifier.fillMaxWidth().settingsAnchor(R.string.theme_wallpaper_colors).toggleable(
-            value = useWallpaper && wallpaperAvailable, enabled = wallpaperAvailable,
-            role = Role.Switch, onValueChange = onWallpaperChange,
-        ).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PaletteSwatch(wallpaper, Modifier.size(42.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(
+            Modifier.fillMaxWidth()
+                .settingsAnchor(R.string.theme_wallpaper_colors)
+                .toggleable(
+                    value = useWallpaper && wallpaperAvailable,
+                    enabled = wallpaperAvailable,
+                    role = Role.Switch,
+                    onValueChange = onWallpaperChange,
+                )
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PaletteSwatch(wallpaper, Modifier.size(36.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.theme_wallpaper_colors), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(if (wallpaperAvailable) R.string.theme_wallpaper_hint else R.string.theme_wallpaper_unavailable),
-                    style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                Text(
+                    stringResource(if (wallpaperAvailable) R.string.theme_wallpaper_hint else R.string.theme_wallpaper_unavailable),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
             }
             Switch(checked = useWallpaper && wallpaperAvailable, onCheckedChange = null, enabled = wallpaperAvailable)
         }
-        Column(Modifier.fillMaxWidth().settingsAnchor(R.string.theme_color_palette), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.theme_color_palette), style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(R.string.theme_color_hint), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-        }
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val columns = if (maxWidth < 320.dp || LocalDensity.current.fontScale > 1.25f) 2 else 3
-            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                ThemePalette.entries.chunked(columns).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        row.forEach { option ->
-                            val scheme = option.colorScheme(dark).let { if (themeMode == ThemeMode.AMOLED) it.amoledSurfaces() else it }
-                            PaletteChoice(option, scheme, presetActive && palette == option && (!useWallpaper || !wallpaperAvailable),
-                                onClick = { onPaletteChange(option) }, modifier = Modifier.weight(1f))
-                        }
-                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
+        Text(
+            stringResource(R.string.theme_color_palette),
+            modifier = Modifier.fillMaxWidth().settingsAnchor(R.string.theme_color_palette),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Row(
+            Modifier.fillMaxWidth().selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            ThemePalette.entries.forEach { option ->
+                val scheme = option.colorScheme(dark).let {
+                    if (themeMode == ThemeMode.AMOLED) it.amoledSurfaces() else it
                 }
+                val selected = presetActive && palette == option && (!useWallpaper || !wallpaperAvailable)
+                PaletteChoice(
+                    palette = option,
+                    scheme = scheme,
+                    selected = selected,
+                    onClick = { onPaletteChange(option) },
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }
 }
 
 @Composable
-private fun PaletteChoice(palette: ThemePalette, scheme: ColorScheme, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun PaletteChoice(
+    palette: ThemePalette,
+    scheme: ColorScheme,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
     val colors = MaterialTheme.colorScheme
-    val border by animateColorAsState(if (selected) colors.primary else colors.outlineVariant.copy(alpha = .6f), expressiveEffectsSpec(), label = "Palette border")
-    val background by animateColorAsState(if (selected) colors.secondaryContainer else colors.surfaceContainerLow, expressiveEffectsSpec(), label = "Palette background")
-    val corner by animateDpAsState(if (selected) 26.dp else 18.dp, expressiveSpatialSpec(), label = "Palette shape")
-    Surface(modifier = modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-        shape = RoundedCornerShape(corner), color = background,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, border)) {
-        Column(Modifier.padding(horizontal = 8.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(contentAlignment = Alignment.Center) {
-                PaletteSwatch(scheme, Modifier.size(48.dp))
-                androidx.compose.animation.AnimatedVisibility(selected, enter = fadeIn() + scaleIn(expressiveSpatialSpec()), exit = fadeOut() + scaleOut(expressiveSpatialSpec())) {
-                    Surface(shape = CircleShape, color = scheme.primary, contentColor = scheme.onPrimary) {
-                        Icon(Icons.Rounded.Check, null, Modifier.padding(4.dp).size(18.dp))
+    val background by animateColorAsState(
+        if (selected) colors.surfaceContainerHigh else Color.Transparent,
+        expressiveEffectsSpec(),
+        label = "Palette background",
+    )
+    val ring by animateColorAsState(
+        if (selected) scheme.primary else Color.Transparent,
+        expressiveEffectsSpec(),
+        label = "Palette ring",
+    )
+    Surface(
+        modifier = modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = background,
+    ) {
+        Column(
+            Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = Color.Transparent,
+                border = if (selected) BorderStroke(2.dp, ring) else null,
+            ) {
+                Box(Modifier.padding(3.dp).size(34.dp), contentAlignment = Alignment.Center) {
+                    PaletteSwatch(scheme, Modifier.fillMaxSize())
+                    if (selected) {
+                        Surface(
+                            shape = CircleShape,
+                            color = scheme.primary,
+                            contentColor = scheme.onPrimary,
+                            modifier = Modifier.size(20.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Rounded.Check, null, Modifier.size(13.dp))
+                            }
+                        }
                     }
                 }
             }
-            Text(stringResource(palette.labelRes()), style = MaterialTheme.typography.labelLarge,
-                color = if (selected) colors.onSecondaryContainer else colors.onSurface,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Text(
+                palette.shortLabel(),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (selected) colors.onSurface else colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
@@ -122,17 +170,22 @@ internal fun PaletteSwatch(scheme: ColorScheme, modifier: Modifier = Modifier) {
     }
 }
 
+private fun ThemePalette.shortLabel(): String {
+    val ru = Locale.getDefault().language.startsWith("ru")
+    return when (this) {
+        ThemePalette.BLUE -> if (ru) "Синий" else "Blue"
+        ThemePalette.MONOCHROME -> if (ru) "Моно" else "Mono"
+        ThemePalette.RED -> if (ru) "Красный" else "Red"
+        ThemePalette.GREEN -> if (ru) "Зелёный" else "Green"
+        ThemePalette.YELLOW -> if (ru) "Жёлтый" else "Yellow"
+    }
+}
+
+/** Reuses guaranteed existing R.string.theme_palette_* keys so builds never fail on missing strings. */
 internal fun ThemePalette.labelRes(): Int = when (this) {
     ThemePalette.BLUE -> R.string.theme_palette_blue
-    ThemePalette.OCEAN -> R.string.theme_palette_ocean
-    ThemePalette.INDIGO -> R.string.theme_palette_indigo
-    ThemePalette.LAVENDER -> R.string.theme_palette_lavender
-    ThemePalette.ORCHID -> R.string.theme_palette_orchid
-    ThemePalette.ROSE -> R.string.theme_palette_rose
-    ThemePalette.CORAL -> R.string.theme_palette_coral
-    ThemePalette.AMBER -> R.string.theme_palette_amber
-    ThemePalette.LIME -> R.string.theme_palette_lime
-    ThemePalette.FOREST -> R.string.theme_palette_forest
-    ThemePalette.TEAL -> R.string.theme_palette_teal
-    ThemePalette.SLATE -> R.string.theme_palette_slate
+    ThemePalette.MONOCHROME -> R.string.theme_palette_slate
+    ThemePalette.RED -> R.string.theme_palette_coral
+    ThemePalette.GREEN -> R.string.theme_palette_forest
+    ThemePalette.YELLOW -> R.string.theme_palette_amber
 }

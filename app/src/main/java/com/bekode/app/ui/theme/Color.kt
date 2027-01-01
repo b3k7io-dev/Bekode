@@ -7,13 +7,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * Google Antigravity-inspired palettes:
- * - Dark (primary): crisp cool obsidian surfaces (#0A0B0E / #12141A / #171A22) with
- *   subtle cool hairline borders (#232732 / #323846) and Antigravity blue (#3B8CEC).
- * - Light: clean cool paper (#F7F8FA / #FFFFFF / #EEF1F6) with deeper blue (#256BCE).
+ * Calm Bekode base palettes (BLUE default):
+ * - Dark: neutral obsidian (#0F1115) with soft blue accent (#3B8CEC).
+ * - Light: soft paper (#F6F8FB) with deeper blue accent (#2B74D6).
  */
 internal val LightColors = lightColorScheme(
-    primary = Color(0xFF256BCE),
+    primary = Color(0xFF2B74D6),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFDCEAFE),
     onPrimaryContainer = Color(0xFF0C2342),
@@ -29,20 +28,20 @@ internal val LightColors = lightColorScheme(
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFFBE5E4),
     onErrorContainer = Color(0xFF5E1715),
-    background = Color(0xFFF7F8FA),
-    onBackground = Color(0xFF121419),
-    surface = Color(0xFFF7F8FA),
-    onSurface = Color(0xFF121419),
-    surfaceVariant = Color(0xFFEBEEF3),
-    onSurfaceVariant = Color(0xFF566070),
-    outline = Color(0xFFCBD2DD),
-    outlineVariant = Color(0xFFE0E5EC),
+    background = Color(0xFFF6F8FB),
+    onBackground = Color(0xFF13151A),
+    surface = Color(0xFFF6F8FB),
+    onSurface = Color(0xFF13151A),
+    surfaceVariant = Color(0xFFEAEEF4),
+    onSurfaceVariant = Color(0xFF596273),
+    outline = Color(0xFFC6CDD8),
+    outlineVariant = Color(0xFFDDE2EB),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF2F4F8),
-    surfaceContainer = Color(0xFFEBEEF3),
-    surfaceContainerHigh = Color(0xFFE2E6EE),
-    surfaceContainerHighest = Color(0xFFD8DEE8),
-    inverseSurface = Color(0xFF171A22),
+    surfaceContainerLow = Color(0xFFF0F3F8),
+    surfaceContainer = Color(0xFFE9EDF4),
+    surfaceContainerHigh = Color(0xFFE1E6EE),
+    surfaceContainerHighest = Color(0xFFD7DDE7),
+    inverseSurface = Color(0xFF181B22),
     inverseOnSurface = Color(0xFFF1F4F9),
     inversePrimary = Color(0xFF6AA7F5),
     scrim = Color(0xFF000000),
@@ -51,53 +50,53 @@ internal val LightColors = lightColorScheme(
 internal val DarkColors = darkColorScheme(
     primary = Color(0xFF3B8CEC),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF162944),
+    primaryContainer = Color(0xFF192B45),
     onPrimaryContainer = Color(0xFFDCEAFE),
-    secondary = Color(0xFF8B92A5),
-    onSecondary = Color(0xFF07080C),
-    secondaryContainer = Color(0xFF1D2232),
-    onSecondaryContainer = Color(0xFFEDF0F7),
-    tertiary = Color(0xFF8DA2FB),
-    onTertiary = Color(0xFF0B1430),
-    tertiaryContainer = Color(0xFF182240),
-    onTertiaryContainer = Color(0xFFE0E7FF),
+    secondary = Color(0xFF8C96A8),
+    onSecondary = Color(0xFF0E1014),
+    secondaryContainer = Color(0xFF1E232E),
+    onSecondaryContainer = Color(0xFFECEFF5),
+    tertiary = Color(0xFF6D9DF2),
+    onTertiary = Color(0xFF0B162C),
+    tertiaryContainer = Color(0xFF1A253B),
+    onTertiaryContainer = Color(0xFFDFE8FF),
     error = Color(0xFFE0645E),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFF3B1E1D),
     onErrorContainer = Color(0xFFFAD3D0),
-    background = Color(0xFF07080C),
-    onBackground = Color(0xFFEDF0F7),
-    surface = Color(0xFF07080C),
-    onSurface = Color(0xFFEDF0F7),
-    surfaceVariant = Color(0xFF151923),
-    onSurfaceVariant = Color(0xFF8B92A5),
-    outline = Color(0xFF30374A),
-    outlineVariant = Color(0xFF222736),
-    surfaceContainerLowest = Color(0xFF050609),
-    surfaceContainerLow = Color(0xFF0F1219),
-    surfaceContainer = Color(0xFF151923),
-    surfaceContainerHigh = Color(0xFF1C212E),
-    surfaceContainerHighest = Color(0xFF242A3A),
-    inverseSurface = Color(0xFFEDF0F7),
-    inverseOnSurface = Color(0xFF07080C),
-    inversePrimary = Color(0xFF256BCE),
+    background = Color(0xFF0F1115),
+    onBackground = Color(0xFFECEFF5),
+    surface = Color(0xFF0F1115),
+    onSurface = Color(0xFFECEFF5),
+    surfaceVariant = Color(0xFF191D24),
+    onSurfaceVariant = Color(0xFF939BAA),
+    outline = Color(0xFF363C49),
+    outlineVariant = Color(0xFF262B35),
+    surfaceContainerLowest = Color(0xFF0B0D11),
+    surfaceContainerLow = Color(0xFF14171D),
+    surfaceContainer = Color(0xFF191D24),
+    surfaceContainerHigh = Color(0xFF20252E),
+    surfaceContainerHighest = Color(0xFF282E38),
+    inverseSurface = Color(0xFFECEFF5),
+    inverseOnSurface = Color(0xFF121419),
+    inversePrimary = Color(0xFF2B74D6),
     scrim = Color(0xFF000000),
 )
 
-/** AMOLED variant keeping cool obsidian hairline outlines and Antigravity blue accent. */
+/** AMOLED variant keeping true black canvas and calm neutral dark containers. */
 internal fun ColorScheme.amoledSurfaces(): ColorScheme = copy(
     background = Color.Black,
     surface = Color.Black,
-    surfaceVariant = Color(0xFF10131B),
+    surfaceVariant = Color(0xFF111318),
     surfaceContainerLowest = Color.Black,
-    surfaceContainerLow = Color(0xFF090B10),
-    surfaceContainer = Color(0xFF10131B),
-    surfaceContainerHigh = Color(0xFF171B26),
-    surfaceContainerHighest = Color(0xFF202534),
-    outlineVariant = Color(0xFF212635),
+    surfaceContainerLow = Color(0xFF0B0C0F),
+    surfaceContainer = Color(0xFF111318),
+    surfaceContainerHigh = Color(0xFF181B22),
+    surfaceContainerHighest = Color(0xFF21252E),
+    outlineVariant = Color(0xFF232732),
 )
 
-/** Semantic status hues tuned for the Antigravity dark / light palettes. */
+/** Semantic status hues tuned for dark / light palettes. */
 class StatusColors(val success: Color, val warning: Color)
 
 internal val StatusLight = StatusColors(

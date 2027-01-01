@@ -161,7 +161,7 @@ internal fun MainHeader(
     Column(
         Modifier
             .then(if (glass) Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 12.dp, vertical = 8.dp)
-                else Modifier.harnessGlassBar(scheme.surface).statusBarsPadding()),
+                else Modifier.statusBarsPadding()),
     ) {
         Column(Modifier.fillMaxWidth()) {
             Column {
@@ -176,8 +176,18 @@ internal fun MainHeader(
                         containerColor = Color.Transparent,
                         contentColor = scheme.onSurface,
                     )
-                    val headerBtnMod = Modifier.size(38.dp).liquidGlass(androidx.compose.foundation.shape.CircleShape)
-                    ExpressiveIconButton(glassChrome = false, onClick = onOpenDrawer, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = headerBtnMod) {
+                    val groupBg = scheme.surfaceContainer.copy(alpha = 0.78f)
+                    val dividerColor = scheme.outlineVariant.copy(alpha = 0.30f)
+                    ExpressiveIconButton(
+                        glassChrome = false,
+                        onClick = onOpenDrawer,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = headerBtnColors,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(groupBg, RoundedCornerShape(12.dp)),
+                    ) {
                         Icon(painterResource(R.drawable.ic_chat_menu), contentDescription = uiContext.getString(R.string.ui_open_navigation), modifier = Modifier.size(18.dp))
                     }
                     Spacer(Modifier.width(6.dp))
@@ -196,30 +206,62 @@ internal fun MainHeader(
                         }
                     }
 
-                    // Workspace files explorer, migrated here from the drawer;
-                    // workspace switching itself lives inside the file manager.
-                    if (!conversation.isChat) ExpressiveIconButton(glassChrome = false, onClick = onOpenFiles, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = headerBtnMod) {
-                        Icon(
-                            painterResource(R.drawable.ic_chat_folder),
-                            modifier = Modifier.size(18.dp),
-                            contentDescription = uiContext.getString(R.string.ui_workspace_files),
-                            tint = scheme.onSurfaceVariant,
-                        )
-                    }
-                    if (!conversation.isChat) Spacer(Modifier.width(6.dp))
-                    if (!conversation.isChat) ExpressiveIconButton(glassChrome = false, onClick = onOpenGitHub, enabled = canOpenGitHub, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = headerBtnMod) {
-                        Icon(painterResource(R.drawable.ic_github), contentDescription = uiContext.getString(R.string.ui_open_github),
-                            modifier = Modifier.size(18.dp))
-                    }
-                    if (!conversation.isChat) Spacer(Modifier.width(6.dp))
                     if (conversation.isChat) {
-                        if (glass) Spacer(Modifier.width(4.dp))
-                        SearchDepthControl(searchDepth, onSetSearchDepth)
                         Spacer(Modifier.width(4.dp))
+                        SearchDepthControl(searchDepth, onSetSearchDepth)
+                        Spacer(Modifier.width(6.dp))
                     }
+                    // Unified compact action group: Files | GitHub | More (no harsh circles or glass rims).
+                    val actionGroupShape = RoundedCornerShape(12.dp)
                     Box {
-                        ExpressiveIconButton(glassChrome = false, onClick = { menu = true }, shape = androidx.compose.foundation.shape.CircleShape, colors = headerBtnColors, modifier = headerBtnMod) {
-                            Icon(painterResource(R.drawable.ic_chat_ellipsis_vertical), contentDescription = uiContext.getString(R.string.ui_more_options), modifier = Modifier.size(18.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .height(40.dp)
+                                .clip(actionGroupShape)
+                                .background(groupBg, actionGroupShape),
+                        ) {
+                            if (!conversation.isChat) {
+                                ExpressiveIconButton(
+                                    glassChrome = false,
+                                    onClick = onOpenFiles,
+                                    shape = RoundedCornerShape(0.dp),
+                                    colors = headerBtnColors,
+                                    modifier = Modifier.size(width = 40.dp, height = 40.dp),
+                                ) {
+                                    Icon(
+                                        painterResource(R.drawable.ic_chat_folder),
+                                        modifier = Modifier.size(18.dp),
+                                        contentDescription = uiContext.getString(R.string.ui_workspace_files),
+                                        tint = scheme.onSurfaceVariant,
+                                    )
+                                }
+                                Box(Modifier.width(0.5.dp).height(18.dp).background(dividerColor))
+                                ExpressiveIconButton(
+                                    glassChrome = false,
+                                    onClick = onOpenGitHub,
+                                    enabled = canOpenGitHub,
+                                    shape = RoundedCornerShape(0.dp),
+                                    colors = headerBtnColors,
+                                    modifier = Modifier.size(width = 40.dp, height = 40.dp),
+                                ) {
+                                    Icon(
+                                        painterResource(R.drawable.ic_github),
+                                        contentDescription = uiContext.getString(R.string.ui_open_github),
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                Box(Modifier.width(0.5.dp).height(18.dp).background(dividerColor))
+                            }
+                            ExpressiveIconButton(
+                                glassChrome = false,
+                                onClick = { menu = true },
+                                shape = RoundedCornerShape(0.dp),
+                                colors = headerBtnColors,
+                                modifier = Modifier.size(width = 40.dp, height = 40.dp),
+                            ) {
+                                Icon(painterResource(R.drawable.ic_chat_ellipsis_vertical), contentDescription = uiContext.getString(R.string.ui_more_options), modifier = Modifier.size(18.dp))
+                            }
                         }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             if (!conversation.isChat) {
@@ -433,7 +475,7 @@ private fun DesktopConversationHeader(
     Column {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            ExpressiveIconButton(glassChrome = true, onClick = onOpenDrawer, modifier = Modifier.size(36.dp)) {
+            ExpressiveIconButton(glassChrome = false, onClick = onOpenDrawer, modifier = Modifier.size(36.dp)) {
                 Icon(painterResource(R.drawable.ic_chat_menu), uiContext.getString(R.string.ui_open_navigation), Modifier.size(18.dp))
             }
             Column(Modifier.weight(1f)) {
@@ -448,15 +490,15 @@ private fun DesktopConversationHeader(
             if (!chatOnly) TextButton(onClick = { onMode(if (mode == AgentMode.PLAN) AgentMode.ACT else AgentMode.PLAN) }) {
                 Text(if (mode == AgentMode.PLAN) uiContext.getString(R.string.chat_label_plan) else uiContext.getString(R.string.chat_label_act), style = MaterialTheme.typography.labelMedium)
             }
-            if (!chatOnly) ExpressiveIconButton(glassChrome = true, onClick = onGitHub, enabled = canGitHub, modifier = Modifier.size(36.dp)) {
+            if (!chatOnly) ExpressiveIconButton(glassChrome = false, onClick = onGitHub, enabled = canGitHub, modifier = Modifier.size(36.dp)) {
                 Icon(painterResource(R.drawable.ic_github), uiContext.getString(R.string.ui_open_github), Modifier.size(18.dp))
             }
             if (!chatOnly && workspaceTools != null) {
                 androidx.compose.material3.VerticalDivider(Modifier.size(width = 1.dp, height = 24.dp).padding(horizontal = 4.dp),
-                    color = scheme.outlineVariant.copy(alpha = .6f))
+                    color = scheme.outlineVariant.copy(alpha = .4f))
                 workspaceTools()
             }
-            if (!chatOnly && showPreviewShortcut) ExpressiveIconButton(glassChrome = true, onClick = onPreview, modifier = Modifier.size(36.dp)) {
+            if (!chatOnly && showPreviewShortcut) ExpressiveIconButton(glassChrome = false, onClick = onPreview, modifier = Modifier.size(36.dp)) {
                 Icon(Icons.Outlined.Language, uiContext.getString(R.string.ui_open_web_browser), Modifier.size(18.dp))
             }
             if (chatOnly) {
@@ -464,7 +506,7 @@ private fun DesktopConversationHeader(
                 SearchDepthControl(searchDepth, onSetSearchDepth)
             }
             Box {
-                ExpressiveIconButton(glassChrome = true, onClick = { menu = true }, modifier = Modifier.size(36.dp)) {
+                ExpressiveIconButton(glassChrome = false, onClick = { menu = true }, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Filled.MoreVert, uiContext.getString(R.string.ui_conversation_actions), Modifier.size(18.dp))
                 }
                 DropdownMenu(menu, { menu = false }) {
@@ -517,9 +559,7 @@ private fun HeaderModelPicker(label: String, onPickModel: () -> Unit, modifier: 
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     Row(
         modifier.then(if (compact) Modifier.widthIn(max = 136.dp).semantics { contentDescription = label } else Modifier)
-            .then(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF)
-                Modifier.harnessGlassChrome(Color.Transparent, RoundedCornerShape(6.dp)) else Modifier)
-            .clip(RoundedCornerShape(6.dp)).clickable(onClick = onPickModel)
+            .clip(RoundedCornerShape(8.dp)).clickable(onClick = onPickModel)
             .heightIn(min = 34.dp).padding(horizontal = 6.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -571,13 +611,12 @@ private fun SearchDepthControl(
     val neutral = depth == com.bekode.app.data.SearchDepth.AUTO || depth == com.bekode.app.data.SearchDepth.OFF
     val label = uiContext.getString(searchDepthShort(depth))
     Box {
-        Surface(
-            chrome = true,
-            shape = RoundedCornerShape(6.dp),
-            color = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) Color.Transparent else if (neutral) scheme.surfaceContainerHigh else scheme.primaryContainer,
-            contentColor = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) scheme.onSurface else if (neutral) scheme.onSurfaceVariant else scheme.primary,
+        androidx.compose.material3.Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = if (neutral) scheme.surfaceContainer.copy(alpha = 0.78f) else scheme.primaryContainer.copy(alpha = 0.85f),
+            contentColor = if (neutral) scheme.onSurfaceVariant else scheme.onPrimaryContainer,
             modifier = Modifier
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(10.dp))
                 .clickable { menu = true }
                 .semantics { contentDescription = uiContext.getString(R.string.ui_search_depth_current, label) },
         ) {
@@ -675,21 +714,20 @@ internal fun HeaderThinkingControl(
     Box(Modifier.onGloballyPositioned { anchorBounds = it.boundsInWindow() }) {
         // The visible badge stays small; clickable expands its touch target as needed.
         Box(
-            Modifier.widthIn(max = 148.dp).heightIn(min = 36.dp).clip(RoundedCornerShape(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 100.dp else 8.dp)).clickable { onMenuChange(true) },
+            Modifier.widthIn(max = 148.dp).heightIn(min = 36.dp).clip(RoundedCornerShape(10.dp)).clickable { onMenuChange(true) },
             contentAlignment = Alignment.Center,
         ) {
-            Surface(
-                chrome = true,
-                shape = RoundedCornerShape(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 100.dp else 8.dp),
-                color = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) Color.Transparent else if (thinkingOn) scheme.primaryContainer else scheme.surfaceContainerHigh,
-                contentColor = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) scheme.onSurface else if (thinkingOn) scheme.primary else scheme.onSurfaceVariant,
+            androidx.compose.material3.Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = if (thinkingOn) scheme.primaryContainer.copy(alpha = 0.82f) else scheme.surfaceContainer.copy(alpha = 0.78f),
+                contentColor = if (thinkingOn) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
             ) {
-                Row(Modifier.heightIn(min = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 40.dp else 28.dp).padding(horizontal = 8.dp, vertical = 3.dp),
+                Row(Modifier.heightIn(min = 30.dp).padding(horizontal = 8.dp, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.ic_brain), contentDescription = uiContext.getString(R.string.ui_thinking_level), modifier = Modifier.size(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 18.dp else 14.dp),
-                        tint = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) scheme.onSurface else if (thinkingOn) scheme.primary else scheme.onSurfaceVariant)
+                    Icon(painterResource(R.drawable.ic_brain), contentDescription = uiContext.getString(R.string.ui_thinking_level), modifier = Modifier.size(14.dp),
+                        tint = if (thinkingOn) scheme.primary else scheme.onSurfaceVariant)
                     Spacer(Modifier.width(4.dp))
-                    Text(resolved?.label ?: localizedOption(thinkingLevel.label), maxLines = 1, overflow = TextOverflow.Ellipsis, style = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall,
+                    Text(resolved?.label ?: localizedOption(thinkingLevel.label), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium)
                 }
             }
