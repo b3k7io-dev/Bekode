@@ -9,12 +9,12 @@
 No PC needed. No root needed.
 
 <p>
-  <a href="https://github.com/b3k7io-dev/Bekode/releases/download/v4.1/Bekode-main-4bc9e66-release.apk"><img src=".github/assets/download-from-github.png" alt="Download APK from GitHub" height="54"></a>
+  <a href="https://github.com/b3k7io-dev/Bekode/releases/latest"><img src=".github/assets/download-from-github.png" alt="Download APK from GitHub" height="54"></a>
   <a href="https://github.com/b3k7io-dev/Bekode/actions/workflows/release-build.yml"><img src="https://img.shields.io/badge/Release%20APK-GitHub%20Actions-blue" height="54"></a>
 </p>
 
 [![Release Build](https://github.com/b3k7io-dev/Bekode/actions/workflows/release-build.yml/badge.svg)](https://github.com/b3k7io-dev/Bekode/actions/workflows/release-build.yml)
-[![Version](https://img.shields.io/badge/version-4.1-blue)](https://github.com/b3k7io-dev/Bekode/releases/tag/v4.1)
+[![Version](https://img.shields.io/badge/version-1-blue)](https://github.com/b3k7io-dev/Bekode/releases/latest)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3ddc84)](https://developer.android.com/about/versions/oreo)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
