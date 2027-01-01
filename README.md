@@ -14,7 +14,7 @@ No PC needed. No root needed.
 </p>
 
 [![Release Build](https://github.com/b3k7io-dev/Bekode/actions/workflows/release-build.yml/badge.svg)](https://github.com/b3k7io-dev/Bekode/actions/workflows/release-build.yml)
-[![Version](https://img.shields.io/badge/version-1-blue)](https://github.com/b3k7io-dev/Bekode/releases/latest)
+[![Version](https://img.shields.io/badge/version-1.1-blue)](https://github.com/b3k7io-dev/Bekode/releases/latest)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3ddc84)](https://developer.android.com/about/versions/oreo)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -40,7 +40,7 @@ The app has two sections:
 - **Code** is the agent. It works inside a project folder with files, shell, git, tests and browser tools.
 - **Chat** is for everyday questions, research, writing and brainstorming. It uses read-only tools and can hand work over to Code when a conversation turns into a project.
 
-You can start for free with the built-in provider, which needs no account, or run models fully offline on the device.
+You can start for free with the built-in provider, which needs no account.
 
 ## Screenshots
 
@@ -60,16 +60,15 @@ You can start for free with the built-in provider, which needs no account, or ru
 ## Highlights
 
 - **A real coding agent.** File edits, shell, git, tests, browser control and subagents. Every tool call gets a card you can open to see exactly what happened.
-- **An assistant everywhere.** Make Bekode your phone's digital assistant and ask about any screen without leaving the app you are in. Models that cannot see pictures can read the text inside them on the phone.
 - **Goals that finish the job.** `/goal` keeps the agent working turn after turn until a separate check agrees the task is done, with parts, a budget and a Resume that keeps its progress.
 - **A real shell.** Commands run through Shizuku, Wireless ADB pairing, optional root, a Termux-based Linux toolchain, or a toybox fallback. A shell policy and a secret redactor sit on top.
-- **Free to start.** The built-in keyless provider works without sign-up, and local GGUF models run offline. Cloud API keys and ChatGPT accounts are optional.
-- **Many providers.** Anthropic, Google Gemini, ChatGPT accounts, any OpenAI-compatible endpoint, and fallback chains that switch models when one fails.
+- **Free to start.** The built-in keyless provider works without sign-up. Cloud API keys are optional.
+- **Many providers.** Anthropic, Google Gemini, any OpenAI-compatible endpoint, and fallback chains that switch models when one fails.
 - **Research that reads.** Turn on any of twelve search providers; the agent picks one, falls through failures, reads the top pages and returns passages. Shaky statements can be flagged, and a question can be re-run deeper.
 - **Plugins, skills and MCP.** Install plugins from npm, GitHub, Claude marketplaces, archives or a folder on the phone, and the agent can manage them when you ask. Plugin commands, binaries and language servers run like Claude Code, and MCP servers connect over stdio or HTTP.
 - **Built for long runs.** A foreground service, resume cards, a saved message queue and optional auto-continue keep work safe when the screen turns off or the connection drops.
 - **Safe by default.** The agent stays inside the workspace, sensitive actions ask for approval, phone control is approved once per chat while destructive changes ask every time, and every change can be reviewed as a diff and undone.
-- **21 languages.** Switch the app language at any time without a restart.
+- **22 languages.** Switch the app language at any time without a restart.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full release notes.
 
@@ -77,7 +76,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full release notes.
 
 1. Install the app from [GitHub Releases](https://github.com/b3k7io-dev/Bekode/releases/latest) or build it from source.
 2. Grant file access if you want it. All files access lets the shell and file tools use real paths; without it the app works in its own folder and asks when a task needs your files.
-3. Pick a model. Use the built-in keyless provider, add an API key in Settings, or download a model in Settings → Local models.
+3. Pick a model. Use the built-in keyless provider or add an API key in Settings.
 4. Recommended: install [Shizuku](https://github.com/RikkaApps/Shizuku), pair Wireless ADB in Settings → Terminal & device, or install the Linux environment from inside the app. This lets shell commands run with proper permissions. Rooted devices can also turn on direct root there.
 
 Then open a workspace and ask for a change, or open Chat for anything that does not need a project. If something feels off, run `/doctor` to test every tool family.
@@ -99,11 +98,8 @@ A short tour of what the app can do. The complete list, with every detail, is in
 - Reminders, alarms and timers, photo paste, a single attachment tray and a full-screen gallery.
 - Personal Chat agents with their own instructions, model, tools and knowledge files.
 - Rich answers with tables, charts, diagrams, images and interactive previews.
-- Shared memory with Code, saved answers and voice input and output.
-
-**Assistant**
-- Ask about any screen from the phone's assistant gesture, over other apps, by voice or typing, with screen text sent only when the question is about it.
-- Read text in images on the phone for models that cannot see pictures.
+- Shared memory with Code and saved answers.
+- On-device text recognition reads text in image attachments for models that cannot see pictures.
 
 **Files, editor and Git**
 - File manager, tabbed code editor with syntax highlighting, search and replace, and offline language tools.
@@ -112,10 +108,8 @@ A short tour of what the app can do. The complete list, with every detail, is in
 - SSH workspaces and FTP or SFTP sync.
 
 **Models**
-- Built-in free provider, ChatGPT accounts, Anthropic, Gemini and any OpenAI-compatible API.
+- Built-in free provider, Anthropic, Gemini and any OpenAI-compatible API.
 - Up to 20 rotating API keys per provider, proxies, custom headers, key testing and fallback chains.
-- Voice providers for listening and speaking, including free Edge speech with more than 300 voices.
-- On-device GGUF models with optional GPU acceleration, plus 9Router as a local model router.
 
 **Personalization**
 - Custom color palettes, a background canvas, experimental glass effects and haptic feedback.
@@ -142,25 +136,25 @@ Root is always optional and opt-in. More detail is in [FEATURES.md](FEATURES.md#
 No. Editing, shell, git, GitHub, SSH, the models, and even building and signing APKs all happen on the phone.
 
 **Do I need an API key?**
-No. The built-in provider offers free models without an account, and local models run offline. Keys are only needed for cloud providers.
+No. The built-in provider offers free models without an account. Keys are only needed for cloud providers.
 
 **Do I need root?**
 No. Shizuku or the built-in Wireless ADB pairing gives shell-level access without unlocking the bootloader. Root is supported if you have it.
 
 **Does it work offline?**
-Local models do, once downloaded. Web search, page reading and GitHub need a connection.
+The editor, shell, git and file tools do. Model APIs, web search, page reading and GitHub need a connection.
 
 **Which languages are supported?**
 English, Simplified Chinese, Traditional Chinese, Russian, Arabic, Persian, Brazilian Portuguese, German, Spanish, Japanese, Indonesian, Sinhala, Vietnamese, Turkish, Malay, Thai, French, Hindi, Korean, Tamil, Bengali and Filipino.
 
 **Where do my chats and keys go?**
-Chat traffic goes only to the provider you choose. Credentials are stored encrypted on the device, and secrets are redacted before they reach a model. Settings backups include API keys only if you ask, and ChatGPT sign-ins are never included.
+Chat traffic goes only to the provider you choose. Credentials are stored encrypted on the device, and secrets are redacted before they reach a model. Settings backups include API keys only if you ask.
 
 **Can it damage my files?**
 The agent is limited to the workspace, every write shows up as a diff, and changes can be rewound or undone.
 
 **Which devices are supported?**
-Android 8.0 and newer. Local models need a compatible 64-bit device.
+Android 8.0 and newer.
 
 ## Build from source
 
