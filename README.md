@@ -14,7 +14,7 @@ No PC needed. No root needed.
 </p>
 
 [![Release Build](https://github.com/b3k7io-dev/Bekode/actions/workflows/release-build.yml/badge.svg)](https://github.com/b3k7io-dev/Bekode/actions/workflows/release-build.yml)
-[![Version](https://img.shields.io/badge/version-1.2-blue)](https://github.com/b3k7io-dev/Bekode/releases/latest)
+[![Version](https://img.shields.io/badge/version-1.2.1-blue)](https://github.com/b3k7io-dev/Bekode/releases/latest)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3ddc84)](https://developer.android.com/about/versions/oreo)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
